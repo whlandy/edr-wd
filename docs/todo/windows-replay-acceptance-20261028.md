@@ -3,7 +3,7 @@
 - 编制：实机验收（在 11.26 上执行回放，非离线绿）
 - 性质：**缺陷登记**——已复现「Windows 回放 observation 缺 ancestry、而录制 selector 带 ancestry」的不对称；**尚未完成成功回放验收**
 - 目标：`11.26-desktop-s917l7s-win10`（170.170.11.26，Windows 10 / EDRClient.exe）
-- 分支：`hermes-remote`（已部署最新 target/ 代码 + 重启服务，部署备份 `edr-wd.backup-20261028_020633`）
+- 分支：`hermes-remote`（已部署最新 target/ 代码 + 重启服务，部署备份 `edr-ga.backup-20261028_020633`）
 - 可复核证据：`docs/todo/windows-replay-failure-evidence-20261028/`
 - 前置：先修复并验证过「rootAutomationId-only 入口作用域」缺陷（`ReplayScope.root_automation_id` + `golden_entry_scope`），本登记聚焦**控件层**的新发现
 
@@ -11,7 +11,7 @@
 
 1. 锁定 logo1（EDRClient.exe, pid 1984, handle 590820）。
 2. 启动录制 → 真实鼠标点击扫描表格第一行 **Details**（DataItem；表格共 6 行同名 Details）→ stop 编译 → `status=ready`（golden：`evidence_022646`）。
-3. 用 `edr-wd replay golden-trace.json --profile windows_hisec --persist-screenshots` 在 11.26 上执行回放。
+3. 用 `edr-ga replay golden-trace.json --profile windows_hisec --persist-screenshots` 在 11.26 上执行回放。
 
 ## 2. 复现结果（保留完整 trace）
 
@@ -292,7 +292,7 @@
   均已被增量回归 pin 住——未发现「已实现但无回归」的离线缺口可安全补。仍未落地项需产品决策
   （多行同名消歧、key_command）或需受控实机+人工监督（正向多场景实机、发布材料）。
 - **实机只读探针（零写，evidence/live_readonly_probe_*.out）**：
-  - `edr-wd status` 全 ok（SSH / Python 3.11.9 Windows / deps / identity 验证通过）。
+  - `edr-ga status` 全 ok（SSH / Python 3.11.9 Windows / deps / identity 验证通过）。
   - `get_window_lock -> locked=false`；`recording_status -> state=stopped, workerAlive=false,
     started=false, queueDepth=0`——目标空闲、无锁、无活动录制，无残留。
   - `list_windows` → 4 窗口，其中 2 个同标题 `logo1`（EDRClient.exe pid 1984 handle 590820 vs
@@ -562,7 +562,7 @@
 
 按任务要求先重新核验 ancestry 信息不对称（上轮遗留的第 1–6 条），再推进下一最小批次：
 
-- **ancestry 部署态复验（只读实机）**：tunnel 可达（edr-wd 3.4.2）、recording stopped
+- **ancestry 部署态复验（只读实机）**：tunnel 可达（edr-ga 3.4.2）、recording stopped
   无活跃会话、locked=false 无窗口锁残留；dump_tree 10 控件 0 缺 ancestry，
   层数随树深递增（nearest-parent-first 契约在位）。离线 19 条 ancestry 回归
   （closed-loop / empty-field-parity / six-details）全绿；6×Details 同链歧义
@@ -934,7 +934,7 @@ observation 生产端契约已修（§6u/§7a 实机 84/84 探针）、HybridLoc
 6×Details 显式歧义、fingerprint 禁用锁定。
 
 **本轮交付（批次 9 打包契约，纯新增文件 + 2 行 .gitignore）**：
-- `packaging/pyinstaller/mcp.spec`：入口 `agent/cli.py`（与 `edr-wd`
+- `packaging/pyinstaller/mcp.spec`：入口 `agent/cli.py`（与 `edr-ga`
   console-script 同一 main，根 agent/+target/ 唯一事实源，无重复包树）；
   输出名 `mcp`（Windows 得 mcp.exe）；onedir COLLECT（产物可发布前审计）；
   路径全部由 SPECPATH 派生（无盘符字面量）。
@@ -981,7 +981,7 @@ smoke 五项需 Windows/CI 或受控监督轮执行——新增 `pyinstaller` �
 
 ## 7d. 2026-10-30 21:0x 追加：批次 10——真实 PyInstaller 构建+smoke 执行 + CI 工作流（定时轮）
 
-**上一轮重验**：§7c 契约测试 16/16 绿（彩排轮内含）；无并行 edr-wd 会话
+**上一轮重验**：§7c 契约测试 16/16 绿（彩排轮内含）；无并行 edr-ga 会话
 （仅 edr-cloud-recorder 会话活跃，不同仓库）。config/targets.local.json
 彩排期间临时移走、事后 SHA-256 核验字节一致恢复。
 
@@ -1021,7 +1021,7 @@ smoke 五项需 Windows/CI 或受控监督轮执行——新增 `pyinstaller` �
 ## 7e. 2026-10-30 21:3x 追加：批次 11——回放入口窗口获取拒绝语义回归（定时轮）
 
 **上一轮重验**：§7d 基线 2879/1/0 复跑一致；唯一活跃会话为
-edr-cloud-recorder（不同仓库）；edr-wd 业务文件 mtime 早于本轮，无并发。
+edr-cloud-recorder（不同仓库）；edr-ga 业务文件 mtime 早于本轮，无并发。
 
 **缺口**：`runtime.py::acquire_target_window`（connect →
 lock_window(strict, activate) → verify_window_lock，任一 ok=False →

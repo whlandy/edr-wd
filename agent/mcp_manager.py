@@ -1,5 +1,5 @@
 """
-mcp_manager.py — EDR-WD MCP Server lifecycle management from the agent side.
+mcp_manager.py — edr-gui-automation MCP Server lifecycle management from the agent side.
 
 Responsibilities (Phase 3):
   - Receive a target name or pre-resolved target config
@@ -59,7 +59,7 @@ def _mcp_initialize(url: str, timeout: float = MCP_INIT_TIMEOUT) -> tuple[bool, 
         "params": {
             "protocolVersion": MCP_PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": {"name": "edr-wd-agent", "version": "1.0"},
+            "clientInfo": {"name": "edr-ga-agent", "version": "1.0"},
         },
     }).encode("utf-8")
 

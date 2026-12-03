@@ -3,7 +3,7 @@
 Target screenshots are returned over MCP as base64.  This module persists the
 returned bytes on the agent host and writes small JSON/Markdown run reports.
 Runtime output lives under
-``~/Desktop/edr-wd-record/result-report/<UTC timestamp>`` by default.
+``~/Desktop/edr-ga-record/result-report/<UTC timestamp>`` by default.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 
-DEFAULT_RECORD_ROOT = Path.home() / "Desktop" / "edr-wd-record"
+DEFAULT_RECORD_ROOT = Path.home() / "Desktop" / "edr-ga-record"
 DEFAULT_REPORT_ROOT = DEFAULT_RECORD_ROOT / "result-report"
 
 
@@ -189,7 +189,7 @@ def write_report(run_dir: Path, report: dict[str, Any]) -> None:
 
     summary = report["summary"]
     lines = [
-        "# EDR-WD E2E Report",
+        "# edr-gui-automation E2E Report",
         "",
         f"- Target: `{report['target']}`",
         f"- Started: `{report['started_at']}`",
@@ -309,7 +309,7 @@ def _render_html_report(report: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDR-WD E2E Report · {esc(report['target'])}</title>
+<title>edr-gui-automation E2E Report · {esc(report['target'])}</title>
 <style>
 :root {{ color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }}
 body {{ margin: 0; background: #f5f7fb; color: #172033; }}
@@ -334,7 +334,7 @@ details summary {{ cursor: pointer; color: #2457a6; }}
 </style>
 </head>
 <body><main>
-<h1>EDR-WD E2E Report</h1>
+<h1>edr-gui-automation E2E Report</h1>
 <div class="meta">Target: <code>{esc(report['target'])}</code><br>
 Started: <code>{esc(report['started_at'])}</code><br>
 Finished: <code>{esc(report['finished_at'])}</code></div>

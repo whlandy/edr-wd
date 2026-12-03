@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# edr-wd.sh — Legacy shell facade for the cross-platform EDR-WD agent.
-# Prefer the installed `edr-wd` Python CLI for new workflows.
+# edr-ga.sh — Legacy shell facade for the cross-platform edr-gui-automation agent.
+# Prefer the installed `edr-ga` Python CLI for new workflows.
 #
 # Commands:
 #   up       Start the MCP server and prepare connection mode if needed
@@ -13,14 +13,14 @@
 # Environment:
 #   EDR_WD_TARGET_NAME   Target name from config (default: config.default_target)
 #   EDR_WD_LOCAL_PORT    Local tunnel port (default: 18765)
-#   EDR_WD_TARGET_DIR    Remote repo path (default: C:/path/to/edr-wd)
+#   EDR_WD_TARGET_DIR    Remote repo path (default: C:/path/to/edr-ga)
 #   EDR_WD_START_MODE    Windows start mode: auto|process|scheduled-task (default: auto)
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCAL_PORT="${EDR_WD_LOCAL_PORT:-18765}"
-EDR_WD_TARGET_DIR="${EDR_WD_TARGET_DIR:-C:/path/to/edr-wd}"
+EDR_WD_TARGET_DIR="${EDR_WD_TARGET_DIR:-C:/path/to/edr-ga}"
 START_MODE="${EDR_WD_START_MODE:-auto}"
 TARGET_NAME="${EDR_WD_TARGET_NAME:-}"
 if [ -z "$TARGET_NAME" ]; then
@@ -100,7 +100,7 @@ local_lifecycle() {
     esac
 
     # Run locally on the agent.  We need the repo root on sys.path so the
-    # 'agent' package is importable; SCRIPT_DIR is .../edr-wd/agent, so the
+    # 'agent' package is importable; SCRIPT_DIR is .../edr-ga/agent, so the
     # repo root is one level up.
     cd "$SCRIPT_DIR/.." || return
     python -c "$py_cmd"

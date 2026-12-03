@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# start_server.sh — Start the EDR-WD MCP server in the foreground.
+# start_server.sh — Start the edr-gui-automation MCP server in the foreground.
 #
 # Designed to be invoked by macOS launchd (LaunchAgent). launchd will
 # see this script's PID and its child's PID (the python server); launchd
@@ -26,7 +26,7 @@
 #   EDR_WD_TARGET_DIR         — Override target root
 #   EDR_WD_PIDFILE            — Override PID file path
 #   EDR_WD_RECORD_DIR         — Logs/screenshots root
-#                               (default: ~/Desktop/edr-wd-record)
+#                               (default: ~/Desktop/edr-ga-record)
 #
 # Exit codes:
 #   0  — server is running (either we just started it, or it was
@@ -46,7 +46,7 @@ HOST="${EDR_WD_MCP_HOST:-0.0.0.0}"
 AUTOMATION_BACKEND="${EDR_WD_AUTOMATION_BACKEND:-macos_accessibility}"
 PIDFILE="${EDR_WD_PIDFILE:-${TARGET_DIR}/logs/server.pid}"
 
-RECORD_DIR="${EDR_WD_RECORD_DIR:-${HOME}/Desktop/edr-wd-record}"
+RECORD_DIR="${EDR_WD_RECORD_DIR:-${HOME}/Desktop/edr-ga-record}"
 LOG_DIR="${RECORD_DIR}/logs"
 SCREENSHOT_DIR="${RECORD_DIR}/artifacts/screenshots"
 mkdir -p "${LOG_DIR}" "${SCREENSHOT_DIR}"

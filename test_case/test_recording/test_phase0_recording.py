@@ -647,7 +647,7 @@ def test_the_generated_conftest_supplies_the_fixtures_the_test_asks_for():
     conftest = render_conftest()
     ast.parse(conftest)
 
-    for fixture in ("edr_wd_target", "edr_wd_golden"):
+    for fixture in ("edr_ga_target", "edr_ga_golden"):
         assert f"def {fixture}(" in conftest, f"{fixture} is requested but never defined"
         assert fixture in test_source
     # The runtime is assembled by the shared builder, not a second copy.

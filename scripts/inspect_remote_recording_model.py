@@ -11,7 +11,7 @@ from agent.ssh_runner import _paramiko_connect, run_ssh
 
 out = root / 'result-report/20261024-234846-raw-probe'
 cfg = json.loads((root / 'config/targets.local.json').read_text())['targets']['11.26-desktop-s917l7s-win10']
-remote = 'C:/Users/admin/Desktop/edr-wd/recording/models.py'
+remote = 'C:/Users/admin/Desktop/edr-ga/recording/models.py'
 client = _paramiko_connect(cfg['ssh'], timeout=15)
 try:
     sftp = client.open_sftp()

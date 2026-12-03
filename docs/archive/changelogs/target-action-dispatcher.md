@@ -37,7 +37,7 @@ and must not introduce a third statistical convention.
 - **Full repo**: 325 passed, 27 skipped.
 - **Canonical baseline** (P1.1 close):
 
-      cd /Users/whl/AI-Agent/skill/edr-wd
+      cd /Users/whl/AI-Agent/skill/edr-ga
       pytest -q test_case/
 
   Expected: **315 passed, 27 skipped** (the full-repo

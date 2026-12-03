@@ -64,7 +64,7 @@ Allowed target-side writes:
 
 - `logs/` and PID files created by tracked startup scripts.
 - screenshot/artifact files under `EDR_WD_ARTIFACT_DIR` or the default
-  `~/Desktop/edr-wd-record/artifacts`
+  `~/Desktop/edr-ga-record/artifacts`
   artifact directory.
 - macOS LaunchAgent plist installation generated from the tracked template.
 - Windows scheduled-task registration using tracked scripts.
@@ -174,8 +174,8 @@ Required order:
    Windows firewall preparation for direct mode:
 
    ```powershell
-   Get-NetFirewallRule -DisplayName "EDR-WD MCP 8765" -ErrorAction SilentlyContinue
-   New-NetFirewallRule -DisplayName "EDR-WD MCP 8765" `
+   Get-NetFirewallRule -DisplayName "edr-gui-automation MCP 8765" -ErrorAction SilentlyContinue
+   New-NetFirewallRule -DisplayName "edr-gui-automation MCP 8765" `
      -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8765
    ```
 
@@ -250,14 +250,14 @@ subagent or platform lifecycle backend.
 ## Convenience Wrappers
 
 ```bash
-bash agent/edr-wd.sh up
-bash agent/edr-wd.sh status
-bash agent/edr-wd.sh smoke --gui
-bash agent/edr-wd.sh down
-bash agent/edr-wd.sh repair
+bash agent/edr-ga.sh up
+bash agent/edr-ga.sh status
+bash agent/edr-ga.sh smoke --gui
+bash agent/edr-ga.sh down
+bash agent/edr-ga.sh repair
 ```
 
-Treat `bash agent/edr-wd.sh push ...` and `agent/deploy.ps1 -Action push` as
+Treat `bash agent/edr-ga.sh push ...` and `agent/deploy.ps1 -Action push` as
 debug-only commands. Production synchronization must use tracked deployment or
 repair.
 
@@ -277,7 +277,7 @@ macOS lifecycle files:
 - `target/scripts/macos/start_server.sh`
 - `target/scripts/macos/stop_server.sh`
 - `target/scripts/macos/install_launch_agent.sh`
-- `target/scripts/macos/com.edr-wd.target.plist.template`
+- `target/scripts/macos/com.edr-ga.target.plist.template`
 
 Target runtime scripts belong under `target/scripts/`, not root `scripts/`.
 Root `scripts/` is for developer utilities only.
@@ -300,7 +300,7 @@ OpenSSH or `sshpass` paths for tunnel mode.
 The MCP initializer automatically repairs one owned stale tunnel and retries
 the handshake once. A stale tunnel is a process whose local listener still
 exists while `/mcp` no longer responds. It is safe to replace only when its PID
-file proves EDR-WD ownership; an unrelated listener on the configured port must
+file proves edr-gui-automation ownership; an unrelated listener on the configured port must
 remain untouched and produce a structured error.
 
 For normal interactive use, prefer the packaged CLI instead of temporary
@@ -316,4 +316,4 @@ edr-ga --target TARGET open-edr
 title before connecting and taking a screenshot. This prevents another window
 owned by the same process, such as `日志中心`, from becoming the screenshot
 target. The screenshot is decoded and stored on the agent under
-`~/Desktop/edr-wd-record/result-report/<timestamp>/screenshots/`.
+`~/Desktop/edr-ga-record/result-report/<timestamp>/screenshots/`.

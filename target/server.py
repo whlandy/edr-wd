@@ -4,13 +4,13 @@ server.py — fastmcp HTTP Server for cross-platform EDR GUI Automation
 
 Usage:
     # Local stdio
-    edr-wd-target
+    edr-ga-target
 
     # HTTP mode (for SSH tunnel / remote access)
-    edr-wd-target --http --port 8765
+    edr-ga-target --http --port 8765
 
     # Expose beyond localhost only when direct LAN access is required
-    edr-wd-target --http --host 0.0.0.0 --port 8765
+    edr-ga-target --http --host 0.0.0.0 --port 8765
 
 Backend selection:
     EDR_WD_AUTOMATION_BACKEND=windows_pywinauto    (default; legacy behavior)
@@ -97,7 +97,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-logger = logging.getLogger("edr-wd")
+logger = logging.getLogger("edr-ga")
 
 # ---------------------------------------------------------------------------
 # Global automation backend (singleton per server instance)
@@ -208,7 +208,7 @@ _server_port = 8765
 
 _recording_result_store = RecordingResultStore(
     Path(os.environ.get("EDR_WD_RECORDING_RESULTS",
-                        str(Path.home() / ".edr-wd" / "recording-results")))
+                        str(Path.home() / ".edr-ga" / "recording-results")))
 )
 
 _recording_service = RecordingService(
@@ -256,7 +256,7 @@ def _legacy_gui_conflict(tool_name: str) -> str | None:
 # ---------------------------------------------------------------------------
 # FastMCP server
 # ---------------------------------------------------------------------------
-mcp = FastMCP("edr-wd")
+mcp = FastMCP("edr-ga")
 
 
 @mcp.tool(
@@ -3253,7 +3253,7 @@ def _declare_dpi_awareness() -> None:
 def main():
     _declare_dpi_awareness()
     global _server_host, _server_port
-    parser = argparse.ArgumentParser(description="EDR-WD MCP Server")
+    parser = argparse.ArgumentParser(description="edr-gui-automation MCP Server")
     parser.add_argument("--http", action="store_true", help="Run in HTTP mode")
     parser.add_argument("--host", default="127.0.0.1", help="HTTP bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default: 8765)")

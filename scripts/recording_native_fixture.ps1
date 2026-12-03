@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 if (-not $InstanceId) { $InstanceId = [Guid]::NewGuid().ToString('N').Substring(0, 8) }
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "EDR-WD Native Recording QA [$InstanceId]"
+$form.Text = "edr-gui-automation Native Recording QA [$InstanceId]"
 $form.Name = 'RecordingFixture'
 # 20261026: height 420 for the row-container column (region assertion list semantics).
 $form.Size = New-Object System.Drawing.Size(640, 420)

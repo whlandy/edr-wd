@@ -16,7 +16,7 @@
 
 - 用户要求：修复优先；失败后全点计划与Agent真实重录；重录再失败方可作限定不可用结论。
 - 当前：设计完成，业务实现未交付；11已有进展不重做，0046本地验收锁定。
-- 调度：待原CC列任务并更新既有 `edr-wd-basic-actions-completion`，不得新增同树并行实现器；真实回执与首次成功执行待核实。Active不是执行成功。
+- 调度：待原CC列任务并更新既有 `edr-ga-basic-actions-completion`，不得新增同树并行实现器；真实回执与首次成功执行待核实。Active不是执行成功。
 - 权限：本地实现已授权；Windows目标/动作/部署/重置按设计10另核实。当前DS会话显示已激活REC-b9145561987a438eb9098569b9b88995，不由本任务接管/停止。
 
 | 片 | 状态 | 下一交付 |
@@ -37,7 +37,7 @@
 - 规格/事实/假设：设计12 §9 T0 三项。真实入口签名逐一核对（collection.py:112 / compiler.py:1573 / replay.py:488,1170 / execution_ledger.py:1447）；23个compile/recording issue码提取；账本 run_id/attempt_id 形态（`_next_run_id` 派生或显式传入 / `{step_id}-a{n}`）；RawRecording `_strict` 白名单=派生候选不得回填新字段进raw schema。
 - 代表失败样本：REC-647312（incomplete，8 issues：seq14/21/28/36 window-identity簇+文档级2码）——失败分类§2"轨迹缺陷类"输入；0046验收范围仍锁定不重做。
 - 能力清单/失败分类/契约映射：见 `result-report/trace-self-correction/20261107-1447/t0-capability-inventory.md`（§3复用面表、§4四类失败↔真实码、§5设计字段→真实模型落地映射+约束）。
-- 实际阶段：T0 全部（能力清单、失败分类、引用契约、WIP/hash固定、代表样本固定）；任务回执=本任务 `edr-wd-basic-actions-completion` 已enabled且本轮真实执行（nextRun 2026-11-07T07:11:17Z，jitter 257s，持久任务，Bypass permissions）。
+- 实际阶段：T0 全部（能力清单、失败分类、引用契约、WIP/hash固定、代表样本固定）；任务回执=本任务 `edr-ga-basic-actions-completion` 已enabled且本轮真实执行（nextRun 2026-11-07T07:11:17Z，jitter 257s，持久任务，Bypass permissions）。
 - 代码diff：零业务代码/测试改动；新增仅本轮报告3文件+进度账本本行（append-only）。
 - 完整命令/退出码：只读 `git status`/`shasum`/`python3 -c` 核查，全部退出码0，无回归要求（无代码变化）。
 - 标签：本地自验；未涉Windows；未消耗恢复预算（无recovery作业启动，budgetUsed全0，见 progress-lock.json）。
@@ -56,7 +56,7 @@
 - 标签：本地自验；OS fake 仅测试内；公共v3执行门保持关闭（replay_golden_trace 仍拒 v3，验证走既有 execute_v3_window_stage_real 测试入口）；未涉Windows/录制/桌面。
 - 预算与初态副作用：无recovery作业启动，budgetUsed全0；仅新增文件（trace_repair.py `2b6f37333b9e`、test_trace_repair_pipeline.py `28e5ed45d4a0`）与报告目录（append-only）；收尾复查 41项WIP byte-identical。
 - 互斥：progress-lock.json 已声明并将在本轮结束清除。
-- 下一步（T2）：raw全点提取成edr-wd动作计划（§5，含未编译成功点与显式gap）；R03/R12/R13；候选2（新观测标注型）留T5实机授权后接入。
+- 下一步（T2）：raw全点提取成edr-ga动作计划（§5，含未编译成功点与显式gap）；R03/R12/R13；候选2（新观测标注型）留T5实机授权后接入。
 
 ## T2 片（2026-11-07 17:17 上海时间，本轮 id t2-20261107-1717）
 
@@ -184,7 +184,7 @@
 
 ## 只读核查轮（2026-11-08 00:32 上海时间，本轮 id ro14-20261108-0032）
 
-- 性质：ro13（00:11）复核后 21 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；00:11 之后树内唯一修改=本账本自身 append-only 追加 + ro14 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无同树 pytest/并发写者进程（本机唯一运行 pytest 在 edr-rag 另一项目，lsof cwd 实测；ChatGPT cua worker cwd /Users/edr-test/edr-wd 空 1 条目目录非本树）；git porcelain 计数 50（18 M + 32 ??）与 ro13 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`）；0046 样本 96 文件完整、recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
+- 性质：ro13（00:11）复核后 21 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；00:11 之后树内唯一修改=本账本自身 append-only 追加 + ro14 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无同树 pytest/并发写者进程（本机唯一运行 pytest 在 edr-rag 另一项目，lsof cwd 实测；ChatGPT cua worker cwd /Users/edr-test/edr-ga 空 1 条目目录非本树）；git porcelain 计数 50（18 M + 32 ??）与 ro13 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`）；0046 样本 96 文件完整、recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
 - 互斥：只读零编辑轮（本轮唯一写入=本报告目录+账本一行），无新增锁文件。
 - 下一步（停等不变）：T5 实机授权 / 11.26 部署确认 / D3 几何与 C10 实机观测。报告 result-report/trace-self-correction/20261108-0032/readonly-audit-report.md。
 
@@ -220,13 +220,13 @@
 
 ## 只读核查轮（2026-11-08 02:31 上海时间，本轮 id ro20-20261108-0231）
 
-- 性质：ro19（02:12）复核后 19 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；02:12 之后树内唯一修改=本账本自身 append-only 追加（ro19 收尾）+ ro19 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无 pytest 进程、无同树写者进程（仅长期服务 target.server :32021 / server.py :8766 残留句柄，ChatGPT cua worker cwd 实测 /Users/edr-test/edr-wd 与 /Users/edr-test/ai-projects，非本树文件写者）；git porcelain 计数 50（18 M + 32 ??）与 ro19 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0212；11 侧账本尾部无新结论行）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
+- 性质：ro19（02:12）复核后 19 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；02:12 之后树内唯一修改=本账本自身 append-only 追加（ro19 收尾）+ ro19 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无 pytest 进程、无同树写者进程（仅长期服务 target.server :32021 / server.py :8766 残留句柄，ChatGPT cua worker cwd 实测 /Users/edr-test/edr-ga 与 /Users/edr-test/ai-projects，非本树文件写者）；git porcelain 计数 50（18 M + 32 ??）与 ro19 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0212；11 侧账本尾部无新结论行）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
 - 互斥：只读零编辑轮（本轮唯一写入=本报告目录+账本一行），无新增锁文件。
 - 下一步（停等不变）：T5 实机授权 / 11.26 部署确认 / D3 几何与 C10 实机观测。报告 result-report/trace-self-correction/20261108-0231/readonly-audit-report.md。
 
 ## 只读核查轮（2026-11-08 02:51 上海时间，本轮 id ro21-20261108-0251）
 
-- 性质：ro20（02:35）复核后 16 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；02:35 之后树内唯一修改=本账本自身 append-only 追加（ro20 收尾）+ ro20 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无同树 pytest 进程（唯一运行 pytest 为 edr-rag 另一项目）、无同树写者进程（仅长期服务 target.server :32021 / server.py :8766 / ssh_forward 残留，ChatGPT cua worker cwd /Users/edr-test/edr-wd 另一目录非本树）；git porcelain 计数 50（18 M + 32 ??）与 ro20 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0212；11 侧账本尾部无新结论行）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
+- 性质：ro20（02:35）复核后 16 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；02:35 之后树内唯一修改=本账本自身 append-only 追加（ro20 收尾）+ ro20 报告目录（预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无同树 pytest 进程（唯一运行 pytest 为 edr-rag 另一项目）、无同树写者进程（仅长期服务 target.server :32021 / server.py :8766 / ssh_forward 残留，ChatGPT cua worker cwd /Users/edr-test/edr-ga 另一目录非本树）；git porcelain 计数 50（18 M + 32 ??）与 ro20 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0212；11 侧账本尾部无新结论行）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
 - 互斥：只读零编辑轮（本轮唯一写入=本报告目录+账本一行），无新增锁文件。
 - 下一步（停等不变）：T5 实机授权 / 11.26 部署确认 / D3 几何与 C10 实机观测。报告 result-report/trace-self-correction/20261108-0251/readonly-audit-report.md。
 
@@ -262,7 +262,7 @@
 
 ## 只读核查轮（2026-11-08 04:51 上海时间，本轮 id ro27-20261108-0451）
 
-- 性质：ro26（04:32）复核后 19 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；04:33 之后树内唯一修改=本账本自身 append-only 追加（ro26 收尾，预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无 pytest 进程；同树仅长期服务句柄（server.py :8766 自 11-01、target.server :32021 自 10-24、ssh_forward 自 10-26），ChatGPT cua worker cwd /Users/edr-test/edr-wd 非本树；git porcelain 计数 50（18 M + 32 ??）与 ro26 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0432；11 侧账本尾部仍为 0513 片）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
+- 性质：ro26（04:32）复核后 19 分钟再复核，零业务代码/测试改动，零实质变化——HEAD `2292fef5aab18bffd24fa5249bf58591bb6a4ee9` 未变；04:33 之后树内唯一修改=本账本自身 append-only 追加（ro26 收尾，预期内）；三个 progress-lock.json（t0/t1/t2）mutex 均 completed、recoveryJobId=null、budgetUsed 全 0，无新鲜 busy 标记；无 pytest 进程；同树仅长期服务句柄（server.py :8766 自 11-01、target.server :32021 自 10-24、ssh_forward 自 10-26），ChatGPT cua worker cwd /Users/edr-test/edr-ga 非本树；git porcelain 计数 50（18 M + 32 ??）与 ro26 一致；T1–T4 交付 hash 8/8 SHA256前12 复核一致（trace_repair `2b6f37333b9e` / step_plan `5067017ed9fe` / rerecord_loop `8913bdd6aa50` / recovery_job `c6e7656e4323` / test_trace_repair_pipeline `28e5ed45d4a0` / test_step_plan_extraction `c7c5f7e8df51` / test_rerecord_loop `b3c177b20b11` / test_recovery_job `0e90a755fe6e`，测试路径 test_case/test_recording/）；0046 样本 96 文件完整、live-REC-6473…/recording.json sha256前12 `6d8b18343287` 复算一致；无新独立复验结论到达（trace-self-correction 树最新仍为 20261108-0432；11 侧账本尾部仍为 0513 片）。T5/11侧停等状态不变，不重跑回归（20:14 全绿基线后零代码变化）。
 - 互斥：只读零编辑轮（本轮唯一写入=本报告目录+账本一行），无新增锁文件。
 - 下一步（停等不变）：T5 实机授权 / 11.26 部署确认 / D3 几何与 C10 实机观测。报告 result-report/trace-self-correction/20261108-0451/readonly-audit-report.md。
 
@@ -661,7 +661,7 @@
 
 ## C06 部署后重录诊断（2026-11-09 03:30 上海时间，本轮 id diag-20261109-0330）
 
-- 承 diag-20261109-0240 选项①（用户确认）：WIP 录制链 6 文件部署 11.26（deploy_win26_recording_snapshot.py，备份 edr-wd.backup-20261109_031829，119 文件 SHA256 校验，windows.py 双端 `dc216441ff35`）；server 经 StartEDRMCP 计划任务重启 PID 2440→5648（恢复后需 connect 再 start，首试 recording_capture_evidence_unavailable 即此因）。
+- 承 diag-20261109-0240 选项①（用户确认）：WIP 录制链 6 文件部署 11.26（deploy_win26_recording_snapshot.py，备份 edr-ga.backup-20261109_031829，119 文件 SHA256 校验，windows.py 双端 `dc216441ff35`）；server 经 StartEDRMCP 计划任务重启 PID 2440→5648（恢复后需 connect 再 start，首试 recording_capture_evidence_unavailable 即此因）。
 - 重录 REC-996dda21：actionCount=10、25 事件、correlationErrorCount=0、droppedPackets=0。**C06 转移链实机生效**：coverage `{destroyEvents:supported, droppedEvents:31, unattributedDestroys:31}`——前轮 coverage gate 不再触发（31=0 真实流失）。
 - 编译仍 incomplete，三个新 document 级 issue：①recorderUiEvents=2（面板吞 2 输入）；②entry_identity_no_manifest_match（step-0001 目标 Log Center 窗口系录制中打开 RI-0002 origin=opened，entry 门要求起点已存在——如实拒绝）；③compile_window_source_unresolved（step-0006：seq9 点击观察目标在 logo1/EdrMainWindow，evidence.window 戳前台瞬时弹窗 RI-0005，快照根 QuarantineForbiddenAreaWindow 与 selector 根矛盾，_window_for 拒归因）。回放未执行（ready 门 fail-closed，无 GUI 派发）。
 - 判定：三 issue 均为录制内容证据结构问题，非编译器/gate 缺陷、非修复层 REPAIRABLE_CODES 类别（候选=0）。重录成立条件=操作模式改变（从 logo1 首页起步、第一步勿以新开窗口为目标、避开面板区），即设计12 §1 ②③（步骤计划+约束重录）的适用场景。

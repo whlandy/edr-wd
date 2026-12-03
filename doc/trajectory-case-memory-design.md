@@ -1,7 +1,7 @@
 # edr-gui-automation 轨迹案例库与有界自纠正闭环
 
 日期：2026-11-17。状态：设计已获实施授权，首版本地案例归档/检索开发中；训练与实机未实施。
-正式产品名 edr-gui-automation，简称 edr-ga；仓库仍为 edr-wd。
+正式产品名 edr-gui-automation，简称 edr-ga；仓库仍为 edr-ga。
 
 ## 1. 目标与结论
 

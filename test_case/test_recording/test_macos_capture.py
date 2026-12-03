@@ -567,7 +567,7 @@ def test_window_at_never_returns_the_recorders_own_window():
     resolver = MacOSAXResolver(
         _AXBackend(), native_ax=None,
         native_windows=[
-            _cg_layer_window(999, "Python", f"EDR-WD Recorder {RECORDER_UI_MARKER}", 1, w=328, h=136),
+            _cg_layer_window(999, "Python", f"edr-gui-automation Recorder {RECORDER_UI_MARKER}", 1, w=328, h=136),
             _cg_layer_window(41916, "HiSecEndpoint", "日志中心", 2874, w=880, h=560),
         ],
     )

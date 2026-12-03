@@ -22,10 +22,10 @@ def screenshot_path(path: str | None = None, label: str | None = None) -> str:
 
     ts = time.strftime("%Y%m%d-%H%M%S")
     suffix = _safe_label(label)
-    name = f"edr-wd-screenshot-{ts}{('-' + suffix) if suffix else ''}.png"
+    name = f"edr-ga-screenshot-{ts}{('-' + suffix) if suffix else ''}.png"
     record_root = Path(
         os.environ.get(
-            "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-wd-record"
+            "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-ga-record"
         )
     )
     root = Path(os.environ.get("EDR_WD_ARTIFACT_DIR", record_root / "artifacts"))

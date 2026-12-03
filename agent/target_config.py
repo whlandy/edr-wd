@@ -1,5 +1,5 @@
 """
-target_config.py — EDR-WD target registry and configuration loader.
+target_config.py — edr-gui-automation target registry and configuration loader.
 
 Runtime config is loaded from EDR_WD_CONFIG or config/targets.local.json.
 targets.example.json is only used by --init / documentation and is NEVER used
@@ -257,7 +257,7 @@ SKELETON = {
                 "python_path": "/opt/homebrew/bin/python3",
                 "root": "",
                 "backend": "macos_accessibility",
-                "launch_name": "com.edr-wd.target",
+                "launch_name": "com.edr-ga.target",
             },
         },
     },
@@ -411,10 +411,10 @@ def _validate_platform_specific(t: dict) -> list[str]:
 
 def _print_guide() -> None:
     """Print a concise config setup guide."""
-    print("EDR-WD config guide")
+    print("edr-gui-automation config guide")
     print("=" * 60)
     print("1. Generate a skeleton config:")
-    print("   edr-wd config --init")
+    print("   edr-ga config --init")
     print("")
     print("2. Edit config/targets.local.json with real values:")
     print("   - default_target")
@@ -426,20 +426,20 @@ def _print_guide() -> None:
     print("   - macos.* for platform=macos")
     print("")
     print("3. Preview or migrate target names:")
-    print("   edr-wd config --suggest-names")
-    print("   edr-wd config --rename-target <OLD_TARGET_NAME> --dry-run")
-    print("   edr-wd config --rename-target <OLD_TARGET_NAME>")
+    print("   edr-ga config --suggest-names")
+    print("   edr-ga config --rename-target <OLD_TARGET_NAME> --dry-run")
+    print("   edr-ga config --rename-target <OLD_TARGET_NAME>")
     print("")
     print("4. Validate the file:")
-    print("   edr-wd config --validate")
+    print("   edr-ga config --validate")
     print("")
     print("5. Inspect targets:")
-    print("   edr-wd config --list")
+    print("   edr-ga config --list")
     print("")
     print("6. Use the deployment entrypoints:")
     print("   Windows agent: agent/deploy.ps1")
     print("   Windows target: target/deploy.ps1")
-    print("   macOS/Linux agent: agent/edr-wd.sh")
+    print("   macOS/Linux agent: agent/edr-ga.sh")
     print("")
     print("Helpful notes:")
     print("   - Set EDR_WD_CONFIG to point at an alternate config file.")
@@ -447,7 +447,7 @@ def _print_guide() -> None:
     print("   - Inline password auth is preferred; password_env/key auth are compatibility paths.")
     print("   - TODO security hardening: move secrets out of local JSON when needed.")
     print("   - Use scripts/redact_config.py to inspect a config without secrets.")
-    print("   - Use edr-wd config --list to verify per-target platform/profile fields.")
+    print("   - Use edr-ga config --list to verify per-target platform/profile fields.")
 
 
 # ── TargetConfig class ────────────────────────────────────────────────────────
@@ -869,7 +869,7 @@ def run_config_command(args: argparse.Namespace) -> int:
         try:
             p = TargetConfig.init_config(args.config, force=args.force)
             print(f"Created: {p}")
-            print("Next: run 'edr-wd config --guide' for the setup walkthrough.")
+            print("Next: run 'edr-ga config --guide' for the setup walkthrough.")
         except FileExistsError as e:
             print(f"SKIP: {e}")
         return 0
@@ -943,7 +943,7 @@ def run_config_command(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="EDR-WD target config tools")
+    parser = argparse.ArgumentParser(description="edr-gui-automation target config tools")
     add_config_arguments(parser)
     args = parser.parse_args()
     return run_config_command(args)

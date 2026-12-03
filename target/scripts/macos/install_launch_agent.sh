@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # install_launch_agent.sh — Register a per-user LaunchAgent that runs the
-# EDR-WD MCP server in the current GUI session.
+# edr-gui-automation MCP server in the current GUI session.
 #
 # This script is invoked by the Windows/Linux/Mac agent over SSH.
 # It assumes the calling user is the same as the user that owns the
@@ -9,8 +9,8 @@
 # gui/$(id -u)).
 #
 # Arguments (set by agent/lifecycle/macos.py):
-#   --label  com.edr-wd.target          (required)
-#   --root   /Users/<u>/edr-wd/target   (required)
+#   --label  com.edr-ga.target          (required)
+#   --root   /Users/<u>/edr-ga/target   (required)
 #   --python /opt/homebrew/bin/python3  (required)
 #
 # Steps:
@@ -43,7 +43,7 @@ if [[ -z "${LABEL}" || -z "${ROOT}" || -z "${PYTHON_PATH}" ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TEMPLATE="${SCRIPT_DIR}/com.edr-wd.target.plist.template"
+TEMPLATE="${SCRIPT_DIR}/com.edr-ga.target.plist.template"
 if [[ ! -f "${TEMPLATE}" ]]; then
   echo "install_launch_agent.sh: template not found at ${TEMPLATE}" >&2
   exit 1
@@ -60,7 +60,7 @@ if [[ ! -f "${START_SCRIPT}" ]]; then
   exit 1
 fi
 
-RECORD_DIR="${EDR_WD_RECORD_DIR:-${HOME}/Desktop/edr-wd-record}"
+RECORD_DIR="${EDR_WD_RECORD_DIR:-${HOME}/Desktop/edr-ga-record}"
 LOG_DIR="${RECORD_DIR}/logs"
 mkdir -p "${LOG_DIR}"
 

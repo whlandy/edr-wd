@@ -99,7 +99,7 @@
 - 批次报告：result-report/20261026-region-ui-batch1/report.md、result-report/20261026-region-model-batch1/report.md；独立审查：docs/todo/region-assertion-independent-review-r1-20261026.md、result-report/20261026-region-assertion-regression/baseline.md。
 - 进行中：batch 2（浮窗 hide/restore 方法、向导最近动作候选显式绑定、MCP 通路接线 server.py/mcp_runtime.py、protocol_models/enums.py 追认）→ C 轨 R2 独立验收（6+1 处枚举同步核对、对照基线重跑）→ 集成回归 → 11.26 备份部署/受控重启/实机验收（真实快捷键框选多选保存→录制→编译→恢复→回放+反例）。
 - 2026-10-26 00:33 C 轨 R2 独立验收**通过**：全量 2411 passed / 614 deselected / 0 failed（+148 全为两轨新增）；recording 866 / 1 skipped / 1 deselected，与两轨宣称一致；6+1 处枚举同步全 pass；反离线绿抽查 15 项全 pass；四处旧入口移除落实；受保护成果与 result_store 防护在位。报告：result-report/20261026-region-assertion-regression/r2.md、docs/todo/region-assertion-independent-review-r2-20261026.md。
-- 2026-10-26 00:42 部署完成（仅主 session 操作）：备份点 edr-wd.backup-20261026_003501；111 文件哈希校验上传；受控重启 PID 3460→1340（StartEDRMCP）；8 个关键文件远端逐字节比对 MATCH；旧面板清零后经生产入口重开（PID 1232）。报告：result-report/20261026-region-assertion-deploy/report.md。下一项：11.26 实机验收（真实 Ctrl+Shift+Q 框选多选保存→停止→收集→编译→恢复回放+反例；离线绿不代替实机）。
+- 2026-10-26 00:42 部署完成（仅主 session 操作）：备份点 edr-ga.backup-20261026_003501；111 文件哈希校验上传；受控重启 PID 3460→1340（StartEDRMCP）；8 个关键文件远端逐字节比对 MATCH；旧面板清零后经生产入口重开（PID 1232）。报告：result-report/20261026-region-assertion-deploy/report.md。下一项：11.26 实机验收（真实 Ctrl+Shift+Q 框选多选保存→停止→收集→编译→恢复回放+反例；离线绿不代替实机）。
 
 ### 实施进展（2026-10-26 14:40，主 session 补录）
 

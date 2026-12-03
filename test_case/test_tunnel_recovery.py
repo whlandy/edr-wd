@@ -48,4 +48,4 @@ def test_ensure_tunnel_never_replaces_unowned_listener(monkeypatch):
     result = tunnel.ensure_tunnel("win-dev")
 
     assert result["ok"] is False
-    assert "non-EDR-WD" in result["error"]
+    assert "non-edr-gui-automation" in result["error"]

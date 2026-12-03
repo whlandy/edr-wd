@@ -650,7 +650,7 @@ class MacOSAccessibilityBackend:
         Capture the connected window when one is available.  A process-wide
         recording must never return an unrelated full-desktop frame.
 
-        Default location: ~/Desktop/edr-wd-record/artifacts/screenshots/.
+        Default location: ~/Desktop/edr-ga-record/artifacts/screenshots/.
         """
         try:
             import AppKit

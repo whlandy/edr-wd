@@ -17,7 +17,7 @@
 复现入口：[test_independent_acceptance.py](../../result-report/2026-10-22_23-20-15/recording-usability-review/test_independent_acceptance.py)。[反例 JUnit](../../result-report/2026-10-22_23-20-15/recording-usability-review/counterexamples.xml)、[既有集 JUnit](../../result-report/2026-10-22_23-20-15/recording-usability-review/existing-suite.xml)。
 
 ```bash
-cd /Users/edr-test/ai-projects/edr-wd
+cd /Users/edr-test/ai-projects/edr-ga
 python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/test_independent_acceptance.py -o addopts= -q --tb=short
 ```
 
@@ -120,4 +120,4 @@ Windows/11.26 本轮未部署，真实 GUI 操作截图没有新增，仍为待�
 
 下一轮按 UX1–UX9 的已确认问题交回 ZCode 原会话，要求先复现上述脚本，修复后重新提供用户入口到保存结果的集成证据、阶段状态和准确已验/待验范围。不得仅以 2139 项旧集通过认定本需求通过，不改测试期望或门槛来消红。
 
-已在原“30分钟后：edr-wd 录制易用性 U0→U3 分阶段实施”会话单次送达此轮修复。发送前确认空闲无排队；发送后界面出现新用户轮次、输入清空、“工作中”与“停止生成”。要求先接通 UX1/UX2/UX4 的最小用户闭环，再修剩余已确认问题并报告。未创建新调度，也未自行改业务代码。受审七个核心文件 SHA-256 在独立测试前后保持不变；后续修复中的工作树不沿用本轮测试结果，完成后需重新验收。
+已在原“30分钟后：edr-ga 录制易用性 U0→U3 分阶段实施”会话单次送达此轮修复。发送前确认空闲无排队；发送后界面出现新用户轮次、输入清空、“工作中”与“停止生成”。要求先接通 UX1/UX2/UX4 的最小用户闭环，再修剩余已确认问题并报告。未创建新调度，也未自行改业务代码。受审七个核心文件 SHA-256 在独立测试前后保持不变；后续修复中的工作树不沿用本轮测试结果，完成后需重新验收。

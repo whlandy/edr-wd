@@ -29,7 +29,7 @@ from target.recording.models import RawRecording
 pytestmark = pytest.mark.unit
 
 _POWERSHELL = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
-_TITLE = "EDR-WD Native Recording QA [qa-dsh-fixed-1025]"
+_TITLE = "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"
 
 
 def _variant(**overrides) -> dict:
@@ -105,7 +105,7 @@ def test_qa_fixture_capability_registered_with_minimal_actions():
     role = capability.window_roles[0]
     assert role.role == "main"
     assert role.process_names == ("powershell.exe",)
-    assert role.title_pattern == r"^EDR-WD Native Recording QA \[qa-dsh-fixed-1025\]$"
+    assert role.title_pattern == r"^edr-gui-automation Native Recording QA \[qa-dsh-fixed-1025\]$"
     assert role.root_control_ids == ("RecordingFixture",)
 
 
@@ -153,7 +153,7 @@ def _event(sequence: int, kind: str = "pointer_click") -> dict:
             "target": "target",
             "backend": "windows_pywinauto",
             "processName": "powershell.exe",
-            "windowTitle": "^EDR-WD Native Recording QA \\[qa-dsh-fixed-1025\\]$",
+            "windowTitle": "^edr-gui-automation Native Recording QA \\[qa-dsh-fixed-1025\\]$",
         },
         "input": {"button": "left", "clickCount": 1, "screenPoint": [397, 335]},
         "observedTarget": {

@@ -38,7 +38,7 @@ Register-ScheduledTask `
     -Action $action `
     -Principal $principal `
     -Settings $settings `
-    -Description 'Start EDR-WD MCP server on 0.0.0.0:8765' | Out-Null
+    -Description 'Start edr-gui-automation MCP server on 0.0.0.0:8765' | Out-Null
 
 Write-Host "[OK] Task '$TaskName' registered."
 Write-Host "  TargetRoot : $TargetRoot"

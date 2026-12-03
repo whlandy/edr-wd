@@ -107,7 +107,7 @@ For macOS targets use:
     "python_path": "/opt/homebrew/bin/python3",
     "root": "<REMOTE_REPO_ROOT>",
     "backend": "macos_accessibility",
-    "launch_name": "com.edr-wd.target"
+    "launch_name": "com.edr-ga.target"
   }
 }
 ```

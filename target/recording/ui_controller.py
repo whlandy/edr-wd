@@ -451,7 +451,7 @@ class RecorderUIController:
         """F52j：诊断日志失败绝不阻断业务入口（预检 except 再开同路径
         会二次失败上抛——复验实锤；全部诊断写改为安全助手）。"""
         try:
-            with open(r"C:\Users\admin\Desktop\edr-wd\tmp\region_debug.log",
+            with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log",
                       "a", encoding="utf-8") as _dh:
                 _dh.write(line + "\n")
         except Exception:
@@ -530,7 +530,7 @@ class RecorderUIController:
 
     def _region_call(self, action) -> dict[str, Any]:
         import traceback as _tb
-        with open(r"C:\Users\admin\Desktop\edr-wd\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
+        with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
             _dh.write("region_call enter\n")
         """遮罩内部编排（region_update/toggle/confirm）：纯控制器状态，
         不新增 service 方法（契约约定）。"""
@@ -543,10 +543,10 @@ class RecorderUIController:
         try:
             result = action(machine)
         except Exception as _exc:
-            with open(r"C:\Users\admin\Desktop\edr-wd\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
+            with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
                 _dh.write("region_call action raised: " + repr(_exc) + "\n" + _tb.format_exc() + "\n")
             raise
-        with open(r"C:\Users\admin\Desktop\edr-wd\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
+        with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
             _dh.write("region_call result ok=" + str(bool(isinstance(result, Mapping) and result.get("ok"))) + "\n")
         if not isinstance(result, Mapping) or not result.get("ok"):
             return {"ok": False, "error": str(
@@ -665,7 +665,7 @@ class RecorderPanelHost:
         self._last_error = None
         self._last_send_error = None
         _panel_err_path = _os.path.join(_os.environ.get('TEMP', _os.curdir),
-                                        'edr-wd-panel-child-stderr.log')
+                                        'edr-ga-panel-child-stderr.log')
         _panel_err = open(_panel_err_path, 'ab')
         process = subprocess.Popen(
             [sys.executable, "-c",
@@ -706,11 +706,11 @@ class RecorderPanelHost:
             target=self._consume,
             args=(process, self._stopping, gen_acks, gen_closed,
                   gen_ready, gen_error),
-            name=f"edr-wd-panel-reader-{self._generation}", daemon=True)
+            name=f"edr-ga-panel-reader-{self._generation}", daemon=True)
         self._reader.start()
         self._pusher = threading.Thread(
             target=self._push_loop, args=(process, self._stopping),
-            name=f"edr-wd-panel-pusher-{self._generation}", daemon=True)
+            name=f"edr-ga-panel-pusher-{self._generation}", daemon=True)
         self._pusher.start()
         self._send({"name": "recorder"})
         if not self._ready.wait(timeout=self._startup_timeout):

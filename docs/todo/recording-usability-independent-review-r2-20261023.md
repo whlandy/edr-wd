@@ -17,7 +17,7 @@ ZCode 自报 2150 passed 的默认全仓结果本轮未重复运行，不作为�
 本轮反例：[test_r2_acceptance.py](../../result-report/2026-10-23_00-05-33/recording-usability-review-r2/test_r2_acceptance.py)；[反例 JUnit](../../result-report/2026-10-23_00-05-33/recording-usability-review-r2/counterexamples.xml)；[录制回归 JUnit](../../result-report/2026-10-23_00-05-33/recording-usability-review-r2/recording-suite.xml)。
 
 ```bash
-cd /Users/edr-test/ai-projects/edr-wd
+cd /Users/edr-test/ai-projects/edr-ga
 python3 -m pytest result-report/2026-10-23_00-05-33/recording-usability-review-r2/test_r2_acceptance.py -o addopts= -q --tb=short
 ```
 

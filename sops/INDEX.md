@@ -1,8 +1,8 @@
-# EDR-WD SOP Catalog And Design
+# edr-gui-automation SOP Catalog And Design
 
 ## Purpose
 
-An EDR-WD SOP is a fixed, reviewable sequence of MCP operations used to verify
+An edr-gui-automation SOP is a fixed, reviewable sequence of MCP operations used to verify
 one product capability in `HisecEndpointAgent` or `EDRClient`.
 
 SOPs are evidence-driven. A tool returning `ok: true` proves only that the tool

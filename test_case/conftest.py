@@ -55,7 +55,7 @@ def pytest_configure(config) -> None:
         "operation_trace": [],
     }
     config._edr_e2e_run_dir = run_dir
-    print(f"EDR-WD E2E report: {run_dir}")
+    print(f"edr-gui-automation E2E report: {run_dir}")
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -90,7 +90,7 @@ def pytest_sessionfinish(session, exitstatus) -> None:
         for outcome in ("passed", "failed", "skipped")
     }
     report = {
-        "schema_version": "edr-wd.e2e-report.v1",
+        "schema_version": "edr-ga.e2e-report.v1",
         "target": _E2E_RUN["target"],
         "started_at": _E2E_RUN["started_at"],
         "finished_at": datetime.now().astimezone().isoformat(),
@@ -102,7 +102,7 @@ def pytest_sessionfinish(session, exitstatus) -> None:
         "operation_trace": _E2E_RUN["operation_trace"],
     }
     write_report(_E2E_RUN["run_dir"], report)
-    print(f"EDR-WD E2E report written: {_E2E_RUN['run_dir'] / 'report.md'}")
+    print(f"edr-gui-automation E2E report written: {_E2E_RUN['run_dir'] / 'report.md'}")
 
 
 @pytest.fixture(scope="session")
@@ -360,7 +360,7 @@ class McpClient:
     def initialize(self) -> dict:
         return self._do_req("initialize", {
             "protocolVersion": "2025-03-26",
-            "clientInfo": {"name": "edr-wd-test", "version": "1.0.0"},
+            "clientInfo": {"name": "edr-ga-test", "version": "1.0.0"},
             "capabilities": {},
         })
 

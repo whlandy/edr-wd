@@ -22,7 +22,7 @@ suite — it verifies FR-level end-to-end behavior across the
 agent/trace pipeline.
 
 Run:
-    cd /Users/edr-test/edr-wd
+    cd /Users/edr-test/edr-ga
     PYTHONPATH=target:. python3 -m pytest test_case/test_runs/test_acceptance.py -q
 """
 

@@ -213,7 +213,7 @@ Screenshot lifecycle:
   The generated script asked for a fixture that existed nowhere, so the
   deliverable could not be run at all; a recording directory now ships its own
   conftest and pytest.ini and is assembled by the same runtime builder as
-  `edr-wd replay`.
+  `edr-ga replay`.
 
   Full default suite passes (`1542 passed, 612 deselected`); regression passes
   (`585 passed, 1569 deselected`). Live cross-window replay is the one gate

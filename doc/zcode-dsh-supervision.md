@@ -2,7 +2,7 @@
 # heartbeat 12:16：F78复验——阻塞终局定谳核实（RegionWizardForm构造）
 
 五次同签名归一（F66/F70/F73/F75/F78）；节点截断=form-start无form-done。监督代码层补充：Form ctor本地纯dict操作无COM调用⇒阻塞源自selection映射惰性访问器，与COM假说一致但具体调用未钉——Form内部逐段日志为下步定谳关键（F62纪律）。审查27/27绿、零改动批、台账一致。已交回：Form分段→钉死→异步化修复→GUI链。
-证据：/Users/edr-test/ai-projects/edr-wd/result-report/20261027121600-indep-verify-f78/report.md
+证据：/Users/edr-test/ai-projects/edr-ga/result-report/20261027121600-indep-verify-f78/report.md
 
 # heartbeat 12:36：F79核实——监督补充采纳升级（异常陷阱在位）
 
@@ -27,12 +27,12 @@ call_tool首调探活attempt 0就绪→chain True True True+deliveryAck分层正
 # heartbeat 16:04：F89/F90/F91复验——P2d/P2e语义契约真修全绿
 
 F89 stdout定谳save未调用；F90 P2d真回写+distinct-fields移除；F91 P2e身份迁移（静默轮换移除=挂死根因源头消灭+componentKey全链）。哈希0b7401d8/c49af837一致（15:54中间态即本批WIP）。全量独立1053绿。已交回：生产链测试+保存按钮真实截图定位→保存全相位→停止原件→编译ready→初态回放+反例。
-证据：/Users/edr-test/ai-projects/edr-wd/result-report/20261027155400-indep-verify-f89f90f91/report.md
+证据：/Users/edr-test/ai-projects/edr-ga/result-report/20261027155400-indep-verify-f89f90f91/report.md
 
 # heartbeat 16:24：F92/F93/F94复验——key链全贯通三连批1056绿
 
 F92生产链测试（strict缺失键不冒充/5同text分别断言）；F93 P2f全链key（agent两文件如实不部署）；F94 P2g server清洗透传（redact不伪造保护值）。region_assertion=0ac925b1独立一致；全量独立1056绿。剩余=保存按钮真实截图定位→保存ACK→停止原件→编译ready→初态回放+反例。
-证据：/Users/edr-test/ai-projects/edr-wd/result-report/20261027162400-indep-verify-f92f93f94/report.md
+证据：/Users/edr-test/ai-projects/edr-ga/result-report/20261027162400-indep-verify-f92f93f94/report.md
 
 # heartbeat 16:44：F95核实——P2h not_exists语义修复（1057绿）
 

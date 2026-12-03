@@ -649,7 +649,7 @@
   EDRClient.exe 进程在;HiSec OneAgent Service 存在。
 - **发现并处理部署滞后**:目标 server.py 为旧版(绑定工具 0 注册,
   windowing/ 缺 binding.py)→ 新增 scripts/deploy_target_current.py
-  (先 Copy-Item 全量备份 edr-wd.backup-<stamp> → 上传 tracked+
+  (先 Copy-Item 全量备份 edr-ga.backup-<stamp> → 上传 tracked+
   untracked target/**.py 107 文件 → 每文件 sha256 回读校验,无删除);
   经既有计划任务 StartEDRMCP 重启 server(仅 python server.py 进程,
   未动 HiSec 客户端/服务)。

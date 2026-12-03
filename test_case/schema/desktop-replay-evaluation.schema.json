@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://edr-wd.local/schemas/desktop-replay-evaluation.schema.json",
+  "$id": "https://edr-ga.local/schemas/desktop-replay-evaluation.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "taskSuccess", "requiredSteps", "passedSteps", "assertionPassRate", "semanticResolutionRate", "visualFallbackCount", "coordinateFallbackCount", "extraActionCount", "retryCount", "pathFidelity", "cleanupPassed", "traceIntegrity"],

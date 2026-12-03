@@ -115,7 +115,7 @@ def run_tests(verbose: bool = False, target: str | None = None,
         app_profile = "?"
 
     print("=" * 60)
-    print(f"EDR-WD Test Runner")
+    print(f"edr-gui-automation Test Runner")
     print("=" * 60)
     print(f"  Target:      {target_name}")
     print(f"  Platform:    {platform}")
@@ -217,7 +217,7 @@ def run_tests(verbose: bool = False, target: str | None = None,
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="EDR-WD profile-aware test runner")
+    parser = argparse.ArgumentParser(description="edr-gui-automation profile-aware test runner")
     parser.add_argument("-v", "--verbose", action="store_true")
     parser.add_argument("--target", help="Target name (overrides EDR_WD_TARGET and default_target)")
     parser.add_argument("--profile",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://edr-wd.local/schemas/desktop-golden-trace.schema.json",
+  "$id": "https://edr-ga.local/schemas/desktop-golden-trace.schema.json",
   "oneOf": [
     {
       "$ref": "#/$defs/goldenV1"

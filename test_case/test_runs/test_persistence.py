@@ -14,7 +14,7 @@ Covers:
   * exports verification (all P2.3 symbols importable from agent.trace)
 
 Run:
-    cd /Users/edr-test/edr-wd
+    cd /Users/edr-test/edr-ga
     PYTHONPATH=target:. python3 -m pytest test_case/test_runs/test_persistence.py -q
 """
 

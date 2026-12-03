@@ -34,7 +34,7 @@ Decision record: ``docs/archive/changelogs/target-protocol-models.md``.
         * Same-process same-ms counter cap: `seq` is 4 hex
           characters, i.e. 65536 IDs per millisecond per process.
           Beyond that, the counter overflows and IDs may not be
-          unique within the millisecond. For the EDR-WD test
+          unique within the millisecond. For the edr-gui-automation test
           workload this is far above any realistic rate; if it
           ever becomes a constraint, the seq field should be
           widened to 6 hex (16M/ms) rather than adding a new

@@ -67,7 +67,7 @@ class NullRecordingIndicator:
 class TkRecordingIndicator:
     """Small always-on-top recorder UI running on its own Tk event loop."""
 
-    WINDOW_TITLE = f"EDR-WD Recorder {RECORDER_UI_MARKER}"
+    WINDOW_TITLE = f"edr-gui-automation Recorder {RECORDER_UI_MARKER}"
 
     def __init__(
         self,
@@ -451,7 +451,7 @@ class TkRecordingIndicator:
             pass
 
     def start(self) -> None:
-        self._thread = threading.Thread(target=self._run, name="edr-wd-recording-indicator", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="edr-ga-recording-indicator", daemon=True)
         self._thread.start()
         if not self._ready.wait(timeout=5):
             raise RecordingModelError(
@@ -660,7 +660,7 @@ class SubprocessTkIndicator:
             text=True,
         )
         self._reader = threading.Thread(
-            target=self._consume, name="edr-wd-indicator-reader", daemon=True,
+            target=self._consume, name="edr-ga-indicator-reader", daemon=True,
         )
         self._reader.start()
         self._process.stdin.write(json.dumps({

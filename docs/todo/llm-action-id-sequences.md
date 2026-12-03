@@ -37,7 +37,7 @@ For history replay, browser-use does not trust an old index alone. It stores
 evidence about the interacted element and remaps it against the new page using
 exact/stable hashes and selector/accessibility fallbacks.
 
-EDR-WD should follow the same separation. A stable action ID identifies the
+edr-gui-automation should follow the same separation. A stable action ID identifies the
 operation. A target ID identifies a window/control in one observation. They
 must never share one ID namespace.
 
@@ -67,7 +67,7 @@ The current built-in computer-use protocol follows an observation/action loop:
 therefore also does not assign fixed numeric IDs such as `A020` to action
 semantics.
 
-OpenAI explicitly supports existing custom MCP/Playwright/VNC harnesses; EDR-WD
+OpenAI explicitly supports existing custom MCP/Playwright/VNC harnesses; edr-gui-automation
 does not need to replace its mature semantic automation with raw coordinates.
 The useful pattern is the screenshot/observation feedback loop, ordered batched
 actions, call/result correlation, and confirmation at the point of risk.
@@ -80,7 +80,7 @@ Use the strongest part of each model:
   observation-local element references, and history target remapping.
 - Computer-use: ordered action batches, invocation `call_id`, post-batch
   screenshot/observation feedback, and explicit safety/confirmation boundary.
-- EDR-WD: process/window ownership, window locks, Windows UIA/macOS AX semantic
+- edr-gui-automation: process/window ownership, window locks, Windows UIA/macOS AX semantic
   selectors, and coordinate fallback only when semantic actions fail.
 
 Do not make an opaque numeric code the canonical LLM vocabulary. The canonical
@@ -88,7 +88,7 @@ ID should be a stable namespaced string such as `gui.click`; it is readable in
 traces, naturally debuggable, and matches the protocols that models are already
 trained to emit.
 
-## Current EDR-WD Gap
+## Current edr-gui-automation Gap
 
 `status.action_space` currently exposes only capability booleans:
 

@@ -20,7 +20,7 @@ if ctx['receipt'].get('code') != 'recording_session_missing' and ctx['receipt'].
 from agent.ssh_runner import run_ssh
 cfg = json.loads((root / 'config/targets.local.json').read_text())['targets']['11.26-desktop-s917l7s-win10']
 # Reuse the independently observed fixture PID; do not launch a duplicate.
-title = r'^EDR-WD Native Recording QA [[]qa-native-02[]]$'
+title = r'^edr-gui-automation Native Recording QA [[]qa-native-02[]]$'
 bound = call('05-connect', 'connect', {'title_re': title, 'pid': 7440, 'process_name': 'powershell.exe', 'timeout': 10, 'auto_activate': False})
 if not bound.get('ok'):
     raise SystemExit('Fixture connect failed')

@@ -88,7 +88,7 @@ _KNOWN_VERSIONS: frozenset[str] = frozenset({SCHEMA_VERSION})
 
 PLAN_JSON_SCHEMA: dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://edr-wd.local/schemas/plan.schema.json",
+    "$id": "https://edr-ga.local/schemas/plan.schema.json",
     "title": "LLMPlannerPlan",
     "description": (
         "Wire schema for the planner's structured-output plan. "

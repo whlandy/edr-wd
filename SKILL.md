@@ -1,6 +1,6 @@
 ---
 name: edr-gui-automation
-description: Configure, operate, develop, and test edr-gui-automation (edr-ga, formerly EDR-WD), a cross-platform MCP GUI automation system for Windows/macOS HiSecEndpoint and EDR targets. Use for target config editing and validation, SSH/deployment/lifecycle work, MCP and GUI actions, semantic window/control automation, atomic test execution, screenshots, traces, reports, recovery, planner workflows, evaluation, and live E2E debugging.
+description: Configure, operate, develop, and test edr-gui-automation (edr-ga, formerly edr-gui-automation), a cross-platform MCP GUI automation system for Windows/macOS HiSecEndpoint and EDR targets. Use for target config editing and validation, SSH/deployment/lifecycle work, MCP and GUI actions, semantic window/control automation, atomic test execution, screenshots, traces, reports, recovery, planner workflows, evaluation, and live E2E debugging.
 ---
 
 # edr-gui-automation (edr-ga)
@@ -8,10 +8,8 @@ description: Configure, operate, develop, and test edr-gui-automation (edr-ga, f
 **正式 Skill 名：`edr-gui-automation`；简称：`edr-ga`。** 完整名入口为
 `$edr-gui-automation`（Claude Code：`/edr-gui-automation`），快捷入口为
 `$edr-ga`（Claude Code：`/edr-ga`）。两者读取本文件的同一份操作规则。
-原名为 EDR-WD。命令行首选 `edr-ga`，也支持
-`edr-gui-automation`；旧的 `edr-wd` 命令仍为兼容入口，参数与行为相同。
-Git 仓库及目录仍叫 `edr-wd`；`EDR_WD_*` 环境变量、配置路径和轨迹 schema
-保持兼容，不因产品改名而替换。
+命令行使用 `edr-ga`，项目正式名为 `edr-gui-automation`。
+现有 `EDR_WD_*` 环境变量保持兼容。
 
 项目内的 `.agents/skills/`（Codex）与 `.claude/skills/`（Claude Code）
 提供完整名和短名的发现入口；短名只是转接入口，不是另一套实现。
@@ -165,7 +163,7 @@ decode screenshots, or open EDRClient. `open-edr` owns the complete EDR-specific
 workflow: ensure readiness, repair an owned stale tunnel once, activate the
 application, verify the exact EDRClient main-window title, connect that window,
 and persist the returned screenshot under agent-local
-`~/Desktop/edr-wd-record/result-report/` by default. Set
+`~/Desktop/edr-ga-record/result-report/` by default. Set
 `EDR_WD_RECORD_DIR` to override the common record root.
 
 Before deployment or restart, validate config, SSH, target identity, Python

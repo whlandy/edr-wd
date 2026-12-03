@@ -41,7 +41,7 @@ driving the real ``WindowsUIACorrelator.correlate()`` branches offline:
 
 Scope/identity tuples are taken verbatim from the f52i capture original
 (``REC-7a3965d00a114ef2bc9a72cc8d222b32``): fixture window
-``EDR-WD Native Recording QA [region01]`` hosted by ``powershell.exe``
+``edr-gui-automation Native Recording QA [region01]`` hosted by ``powershell.exe``
 (pid 1396, hwnd 1508278), clicks at (595, 360) and (700, 450).
 """
 
@@ -57,7 +57,7 @@ pytestmark = pytest.mark.unit
 
 # --- f52i original identity (verbatim) -------------------------------------
 FIXTURE_WINDOW = {
-    "windowTitle": "EDR-WD Native Recording QA [region01]",
+    "windowTitle": "edr-gui-automation Native Recording QA [region01]",
     "processName": "powershell.exe",
     "handle": 1508278,
     "pid": 1396,
@@ -72,7 +72,7 @@ FIXTURE_ROOT = {
     "controlType": "Window",
     "automationId": "RecordingFixture",
     "identifier": None,
-    "text": "EDR-WD Native Recording QA [region01]",
+    "text": "edr-gui-automation Native Recording QA [region01]",
     "rect": [520, 234, 1160, 654],
     "ownerPid": 1396,
     "ancestry": [{"controlType": "Pane", "name": "Desktop 1"}],
@@ -81,7 +81,7 @@ SCOPE = CaptureScope(
     target="target",
     backend="windows_pywinauto",
     process_name="powershell.exe",
-    window_title=r"^EDR-WD Native Recording QA \[region01\]$",
+    window_title=r"^edr-gui-automation Native Recording QA \[region01\]$",
 )
 FIXTURE_RECT = (520, 234, 1160, 654)
 CLICK_POINTS = [(595, 360), (700, 450)]
@@ -217,7 +217,7 @@ def test_in_scope_click_recorded_despite_foreign_drops():
     assert len(actions) == 1, "3 个外域键击被拒后，in-scope 点击必须照常录制"
     action = actions[0]
     assert action.observed_target.automation_id == "RecordingFixture"
-    assert action.observed_target.text == "EDR-WD Native Recording QA [region01]"
+    assert action.observed_target.text == "edr-gui-automation Native Recording QA [region01]"
     assert action.evidence["foregroundPid"] == 1396
     assert action.evidence["window"]["processName"] == "powershell.exe"
     assert action.scope.process_name == "powershell.exe"

@@ -86,17 +86,17 @@ temporary Python scripts.
 Desired examples:
 
 ```bash
-edr-wd --target win-dev window list
-edr-wd --target win-dev window inspect --title '^日志中心$'
-edr-wd --target win-dev scroll --window-title '^日志中心$' --down 5 --verify
-edr-wd --target win-dev page-next --window-title '^日志中心$' --verify
+edr-ga --target win-dev window list
+edr-ga --target win-dev window inspect --title '^日志中心$'
+edr-ga --target win-dev scroll --window-title '^日志中心$' --down 5 --verify
+edr-ga --target win-dev page-next --window-title '^日志中心$' --verify
 ```
 
 Acceptance:
 
 - CLI handles MCP result unpacking, timeouts, and error summaries.
 - CLI can persist before/action/after evidence when `--verify` is used.
-- Normal workflows do not create `/tmp/edr_wd_*.py`; temporary scripts are only
+- Normal workflows do not create `/tmp/edr_ga_*.py`; temporary scripts are only
   marked debug-only.
 
 ### P1.2 Unified Window Argument Schema
@@ -144,7 +144,7 @@ Scenario:
 1. Open target window `日志中心`.
 2. Open another window overlapping the target scroll point.
 3. Attempt window-scoped scroll.
-4. Verify EDR-WD either restores ownership safely or returns an occlusion error.
+4. Verify edr-gui-automation either restores ownership safely or returns an occlusion error.
 5. Verify the overlapping window is never scrolled by mistake.
 
 ### HiSec Paginated Logs

@@ -56,7 +56,7 @@ Acceptance gates covered here:
         override in server.py)
 
 Run:
-    cd /Users/whl/AI-Agent/skill/edr-wd
+    cd /Users/whl/AI-Agent/skill/edr-ga
     python3 -m pytest -q test_case/test_action_catalog
 """
 

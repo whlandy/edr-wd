@@ -234,7 +234,7 @@ def register_region_hotkey(
         finally:
             done.set()
 
-    threading.Thread(target=runner, name="edr-wd-region-hotkey",
+    threading.Thread(target=runner, name="edr-ga-region-hotkey",
                      daemon=True).start()
     if not done.wait(timeout=wait_timeout):
         return {
@@ -609,7 +609,7 @@ __all__ = [
 
 # ── 输入死亡安全阀（11.26 实机遮罩吞输入事件的防线） ────────────────
 
-REGION_VALVE_LOG_NAME = "edr-wd-region-valve.log"
+REGION_VALVE_LOG_NAME = "edr-ga-region-valve.log"
 REGION_INPUT_GRACE_SECONDS = 60.0     # 从未收到任何输入确认 → 到期自动取消
 REGION_MOVE_CONFIRM_SAMPLES = 3       # 指针连续移动采样数（≈3 秒判死）
 REGION_MOVE_MIN_DISTANCE_PX = 2
@@ -801,7 +801,7 @@ def _win32_release_clip() -> None:
 
 
 def region_valve_log_path(environ: Mapping[str, str] | None = None) -> str:
-    """诊断日志位置：%TEMP%/edr-wd-region-valve.log（写失败不抛出）。"""
+    """诊断日志位置：%TEMP%/edr-ga-region-valve.log（写失败不抛出）。"""
     env = environ if environ is not None else os.environ
     base = env.get("TEMP") or env.get("TMP") or tempfile.gettempdir()
     return os.path.join(base, REGION_VALVE_LOG_NAME)
@@ -825,7 +825,7 @@ class RegionInputValve:
        结束面板子进程（桌面立即解锁；host 经管道 EOF 观测到面板退出，
        可用 open_recording_ui 重新打开）。
 
-    所有事件写一行诊断日志（%TEMP%/edr-wd-region-valve.log），供实机
+    所有事件写一行诊断日志（%TEMP%/edr-ga-region-valve.log），供实机
     取证；写失败静默。
     """
 
@@ -1621,7 +1621,7 @@ def overlay_synth_enabled(environ: Mapping[str, str] | None = None) -> bool:
     通道却分叉 → bindtags 或事件注册时序）。两向都有明确修复路径。"""
     env = environ if environ is not None else os.environ
     return env.get(OVERLAY_SYNTH_ENV, "0") == "1"
-REGION_PANEL_MUTEX_NAME = "Local\\edr-wd-region-panel-instance"
+REGION_PANEL_MUTEX_NAME = "Local\\edr-ga-region-panel-instance"
 HOTKEY_ERR_ALREADY_REGISTERED = 1409
 _input_grace_env = "REGION_INPUT_GRACE"
 _panel_mutex_handle = None

@@ -38,7 +38,7 @@ class TestDirectoryContract:
             assert path.exists(), f"missing packaging deliverable: {name}"
 
     def test_root_has_no_packaging_scripts(self):
-        for name in ("mcp.spec", "mcp-edr-wd.spec", "build.ps1", "build.sh",
+        for name in ("mcp.spec", "mcp-edr-ga.spec", "build.ps1", "build.sh",
                      "smoke.ps1", "smoke.sh"):
             assert not (REPO_ROOT / name).exists(), (
                 f"{name} must live in packaging/pyinstaller/, not the repo root "

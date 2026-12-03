@@ -31,7 +31,7 @@ def _golden():
 @pytest.mark.skipif(recorder_home() is None, reason="本机没有 edr-cloud-recorder")
 def test_click_survives_the_export():
     """转换后还得是「点一下」。变成 DoNothing 就是静默丢失 ——
-    实测未导出时 maa-fw 加载 edr-wd 的原生轨迹就是全变 DoNothing。"""
+    实测未导出时 maa-fw 加载 edr-ga 的原生轨迹就是全变 DoNothing。"""
     trace, note = to_maa_nodes(_golden())
     assert note == "ok"
     assert trace["step_0001"]["action"]["type"] == "Click"

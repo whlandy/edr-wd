@@ -1,6 +1,6 @@
 # Component-Tree Click SOP
 
-Use this SOP whenever an EDR-WD task says "click a button/control/tab" or asks
+Use this SOP whenever an edr-gui-automation task says "click a button/control/tab" or asks
 for page data after a click. The goal is to act on the component tree, not on
 guessed screen coordinates.
 

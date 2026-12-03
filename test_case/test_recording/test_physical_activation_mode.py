@@ -36,7 +36,7 @@ from target.automation.physical_activation import (
 )
 
 ENV_VAR = "EDR_WD_PHYSICAL_ACTIVATION"
-QA_TITLE = "EDR-WD Native Recording QA [qa-dsh-fixed-1025]"
+QA_TITLE = "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"
 QA_RULE = f"powershell.exe|{QA_TITLE}|FixtureSave"
 
 # ---------------------------------------------------------------- Part A
@@ -68,10 +68,10 @@ def test_parse_multiple_rules_semicolon_separated():
 
 def test_parse_invalid_config_fails_loudly():
     for bad in (
-        "powershell.exe|EDR-WD Native Recording QA [qa-dsh-fixed-1025]",  # 缺 automation_id
+        "powershell.exe|edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]",  # 缺 automation_id
         "powershell.exe||FixtureSave",                                    # 空 title
-        "|EDR-WD Native Recording QA [qa-dsh-fixed-1025]|FixtureSave",     # 空 process
-        "powershell.exe|EDR-WD Native Recording QA [qa-dsh-fixed-1025]|",  # 空 automation_id
+        "|edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]|FixtureSave",     # 空 process
+        "powershell.exe|edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]|",  # 空 automation_id
         "a|b|c|d",                                                        # 段数过多
         "a|b|c;;|x|y",                                                    # 空规则段
     ):
@@ -95,10 +95,10 @@ def test_mismatched_process_is_negative():
 def test_mismatched_title_is_negative():
     rules = parse_physical_activation_spec(QA_RULE)
     assert physical_activation_required(
-        rules, "powershell.exe", "EDR-WD Native Recording QA [other]", "FixtureSave") is False
+        rules, "powershell.exe", "edr-gui-automation Native Recording QA [other]", "FixtureSave") is False
     # 子串/前缀 title 不算完整匹配
     assert physical_activation_required(
-        rules, "powershell.exe", "EDR-WD Native Recording QA", "FixtureSave") is False
+        rules, "powershell.exe", "edr-gui-automation Native Recording QA", "FixtureSave") is False
 
 
 def test_mismatched_automation_id_is_negative():
@@ -311,7 +311,7 @@ def test_default_env_keeps_uia_invoke(real_gui):
 @pytest.mark.parametrize("real_gui", [QA_RULE], indirect=True)
 def test_other_title_keeps_uia_invoke(real_gui):
     gui, _, _ = real_gui
-    gui.main_window = _FakeMainWindow(title="EDR-WD Native Recording QA [other]",
+    gui.main_window = _FakeMainWindow(title="edr-gui-automation Native Recording QA [other]",
                                       process_name="powershell.exe")
     ctrl = _FakeCtrl("FixtureSave")
     gui._find_control = lambda **kwargs: ctrl

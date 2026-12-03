@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://edr-wd.local/schemas/desktop-recording.schema.json",
+  "$id": "https://edr-ga.local/schemas/desktop-recording.schema.json",
   "oneOf": [
     {
       "$ref": "#/$defs/recordingV1"

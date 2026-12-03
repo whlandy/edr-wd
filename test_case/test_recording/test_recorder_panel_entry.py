@@ -70,7 +70,7 @@ def _windows():
     return [
         {"title": "logo1", "process_id": 2156, "class_name": "Dialog",
          "handle": 525054, "visible": True, "rect": [17, 53, 920, 600]},
-        {"title": "EDR-WD 录制面板 [recorder_ui=true]", "process_id": 1,
+        {"title": "edr-gui-automation 录制面板 [recorder_ui=true]", "process_id": 1,
          "class_name": "TkTopLevel", "handle": 1, "visible": True},
         {"title": "hidden", "process_id": 999, "class_name": "X",
          "handle": 2, "visible": False},

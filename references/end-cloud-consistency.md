@@ -3,7 +3,7 @@
 The Agent orchestrates two read-only providers. `BrowserUseCloudReader` calls
 the Browser Use-like Skill's page reader **and** API reader on every poll.
 `EDRWDClientReader` calls `MCPObservationProvider.refresh_bundle()` on the
-locked EDR-WD window and passes that observation to a product-specific
+locked edr-gui-automation window and passes that observation to a product-specific
 state/log extractor. Neither provider is inferred from the other; each raw
 read is normalized into `agent.consistency.Snapshot` with:
 
@@ -29,7 +29,7 @@ because it lacks a redacted, window-scoped image digest to prove ownership.
 The page and API readers each return a small mapping with `device_id`,
 `policy_id`, `observed_at`, `fields`, and nonempty `evidence_refs`; they may
 also provide `supporting_times` as a list of timezone-aware ISO timestamps.
-The client extractor accepts one validated, redacted, window-scoped EDR-WD
+The client extractor accepts one validated, redacted, window-scoped edr-gui-automation
 observation bundle and returns the same mapping for client state or a log
 entry, including any additional event times used to derive its fields. It may
 return `None` while the relevant event has not appeared; either cloud reader

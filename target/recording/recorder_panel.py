@@ -34,7 +34,7 @@ from .models import CaptureScope
 from .region_overlay import bindall_diag_enabled
 from .region_overlay import overlay_synth_enabled
 
-PANEL_TITLE = f"EDR-WD 录制面板 {RECORDER_UI_MARKER}"
+PANEL_TITLE = f"edr-gui-automation 录制面板 {RECORDER_UI_MARKER}"
 
 
 
@@ -118,7 +118,7 @@ class RecorderPanel:
 
             frame = ttk.Frame(root, padding=10)
             frame.grid()
-            ttk.Label(frame, text=f"EDR-WD 录制面板 · {self.name}").grid(
+            ttk.Label(frame, text=f"edr-gui-automation 录制面板 · {self.name}").grid(
                 row=0, column=0, columnspan=3, sticky="w")
             ttk.Label(
                 frame,
@@ -1500,7 +1500,7 @@ class RecorderPanel:
                     pass
 
         threading.Thread(target=run,
-                         name="edr-wd-region-valve-watchdog",
+                         name="edr-ga-region-valve-watchdog",
                          daemon=True).start()
 
     def _on_region_press(self, event) -> None:
@@ -1895,7 +1895,7 @@ class RecorderPanel:
         except Exception:
             pass
         try:
-            print("edr-wd-recorder-panel: host lost, exiting", flush=True)
+            print("edr-ga-recorder-panel: host lost, exiting", flush=True)
         except Exception:
             pass
         if root is not None:
@@ -1906,13 +1906,13 @@ class RecorderPanel:
 
 
 def _panel_log_path() -> str:
-    """F33：面板子进程诊断日志（%TEMP%/edr-wd-region-panel.log）。
+    """F33：面板子进程诊断日志（%TEMP%/edr-ga-region-panel.log）。
 
     面板子进程 stderr 不到 server 日志——F27/F32 两轮开遮罩回归「零痕迹」
     的观测黑洞。child_main 入口即重定向 stderr 到本文件（append）+ 原生
     faulthandler，任何 traceback/异常栈落盘可查。"""
     import tempfile
-    return os.path.join(tempfile.gettempdir(), "edr-wd-region-panel.log")
+    return os.path.join(tempfile.gettempdir(), "edr-ga-region-panel.log")
 
 
 def _recorder_panel_child_main() -> None:  # pragma: no cover - child entry
@@ -1951,7 +1951,7 @@ def _recorder_panel_child_main() -> None:  # pragma: no cover - child entry
             sys.stdout.flush()
         except Exception:
             pass
-        print("edr-wd-recorder-panel: another panel instance holds the "
+        print("edr-ga-recorder-panel: another panel instance holds the "
               "mutex, exiting", flush=True)
         return
     if sys.platform == "win32":

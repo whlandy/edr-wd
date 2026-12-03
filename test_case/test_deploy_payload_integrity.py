@@ -64,9 +64,9 @@ def test_deploy_stops_before_remote_io_when_local_payload_is_incomplete(monkeypa
                         lambda *_args: (_ for _ in ()).throw(ValueError("untracked: time_assertions.py")))
     monkeypatch.setattr(module, "run_ssh", lambda *_args, **_kwargs: pytest.fail("remote probe before preflight"))
     monkeypatch.setattr(module, "scp_dir_to", lambda *_args, **_kwargs: pytest.fail("upload before preflight"))
-    cfg = ({"ssh": {}, "windows": {"target_root": "C:\\edr-wd\\target"}}
+    cfg = ({"ssh": {}, "windows": {"target_root": "C:\\edr-ga\\target"}}
            if platform == "windows" else
-           {"ssh": {}, "macos": {"root": "/tmp/edr-wd-target"}})
+           {"ssh": {}, "macos": {"root": "/tmp/edr-ga-target"}})
     result = lifecycle.deploy(cfg)
     assert result["code"] == "deploy_incomplete"
     assert "time_assertions.py" in result["error"]
@@ -85,7 +85,7 @@ def test_windows_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
 
     monkeypatch.setattr(windows, "run_ssh", run_ssh)
     result = windows.WindowsLifecycle().deploy({
-        "ssh": {}, "windows": {"target_root": "C:\\edr-wd\\target"},
+        "ssh": {}, "windows": {"target_root": "C:\\edr-ga\\target"},
     })
     assert result["code"] == "deploy_incomplete"
     assert "time_assertions.py" in result["error"]
@@ -103,7 +103,7 @@ def test_macos_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
             0, "missing" if "product_specs/apps.json" in command else "found"),
     )
     result = macos.MacOSLifecycle().deploy({
-        "ssh": {}, "macos": {"root": "/tmp/edr-wd-target"},
+        "ssh": {}, "macos": {"root": "/tmp/edr-ga-target"},
     })
     assert result["code"] == "deploy_incomplete"
     assert "product_specs/apps.json" in result["error"]
@@ -142,7 +142,7 @@ def test_windows_running_server_does_not_bypass_target_payload_integrity(monkeyp
     result = lifecycle.ensure_server_running({
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765, "connect_mode": "ssh_tunnel"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     })
     assert result == expected
 
@@ -164,7 +164,7 @@ def test_macos_running_server_does_not_bypass_target_payload_integrity(monkeypat
     result = lifecycle.ensure_server_running({
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765, "connect_mode": "ssh_tunnel"},
-        "macos": {"root": "/tmp/edr-wd-target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/tmp/edr-ga-target", "launch_name": "com.edr-ga.target"},
     })
     assert result == expected
 
@@ -226,7 +226,7 @@ def test_running_server_rejects_missing_runtime_tools(monkeypatch, platform):
         monkeypatch.setattr(windows, "verify_runtime_tools", lambda _name: expected)
         cfg = {"ssh": {"host": "127.0.0.1"},
                "mcp": {"port": 8765, "connect_mode": "ssh_tunnel"},
-               "windows": {"target_root": "C:\\edr-wd\\target"},
+               "windows": {"target_root": "C:\\edr-ga\\target"},
                "_target_name": "test-target"}
     else:
         lifecycle = macos.MacOSLifecycle()
@@ -237,7 +237,7 @@ def test_running_server_rejects_missing_runtime_tools(monkeypatch, platform):
         monkeypatch.setattr(macos, "verify_runtime_tools", lambda _name: expected)
         cfg = {"ssh": {"host": "127.0.0.1"},
                "mcp": {"port": 8765, "connect_mode": "ssh_tunnel"},
-               "macos": {"root": "/tmp/edr-wd-target", "launch_name": "com.edr-wd.target"},
+               "macos": {"root": "/tmp/edr-ga-target", "launch_name": "com.edr-ga.target"},
                "_target_name": "test-target"}
     monkeypatch.setattr(lifecycle, "_target_integrity", lambda _cfg: {"ok": True})
     monkeypatch.setattr(lifecycle, "_check_gui_readiness",

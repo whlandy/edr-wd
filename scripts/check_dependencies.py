@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check EDR-WD agent and target Python dependencies.
+"""Check edr-gui-automation agent and target Python dependencies.
 
 This script is intentionally read-only. It validates local imports, optional
 test imports, target config, Paramiko SSH login, and remote target imports
@@ -309,7 +309,7 @@ def _print_text(checks: list[Check]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check EDR-WD dependencies without deploying MCP.")
+    parser = argparse.ArgumentParser(description="Check edr-gui-automation dependencies without deploying MCP.")
     parser.add_argument("--target", help="Target name from config/targets.local.json")
     parser.add_argument(
         "--platform",
@@ -336,7 +336,7 @@ def main() -> int:
     if args.json:
         print(json.dumps({"ok": all(c.ok for c in checks), "checks": [asdict(c) for c in checks]}, indent=2))
     else:
-        print(f"EDR-WD dependency check ({platform.system()} agent)")
+        print(f"edr-gui-automation dependency check ({platform.system()} agent)")
         print(f"repo: {ROOT}")
         print()
         _print_text(checks)

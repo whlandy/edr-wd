@@ -2,7 +2,7 @@
 
 设计：[录制入口与可视化断言向导](../architecture/05-recording-usability-and-assertion-picker-design.md)。
 
-2026-10-22：ZCode 自报 U0→U3 实施完毕；**独立验收暂不通过**。独立默认集 2139 passed / 614 deselected，但新增用户路径验收 11 个反例失败，覆盖启动、窗口列表、聚焦、向导保存、状态竞态等。详见[独立验收报告](recording-usability-independent-review-20261022.md)。实际仓库为 `/Users/edr-test/ai-projects/edr-wd`；改动未提交、未推送、未部署 11.26。下列“完成”保留执行器原自报，不能视为独立通过。
+2026-10-22：ZCode 自报 U0→U3 实施完毕；**独立验收暂不通过**。独立默认集 2139 passed / 614 deselected，但新增用户路径验收 11 个反例失败，覆盖启动、窗口列表、聚焦、向导保存、状态竞态等。详见[独立验收报告](recording-usability-independent-review-20261022.md)。实际仓库为 `/Users/edr-test/ai-projects/edr-ga`；改动未提交、未推送、未部署 11.26。下列“完成”保留执行器原自报，不能视为独立通过。
 
 2026-10-23 最新独立复验：上轮 11 项现已 11 passed，录制回归集 606 passed / 1 deselected，但新增下游契约反例 10 failed。**仍不通过**：失败退出码被归零、跨进程 ACK 提前成功、真实 backend 进程名缺失、PNG 文本写入失败、unknown 布尔预演假通过；组件选择/绑定原需求仍未完整交付。见[第二次独立验收](recording-usability-independent-review-r2-20261023.md)。
 **修复轮 R2（同一会话接续，已执行）**：R2-A–F 已逐项修复——失败退出码恢复非 0（成功必须服务端真实回执）、child emit 不再当成功 ACK（ACK 匹配表单 requestId，错 ID 不作用）、PNG 二进制原子落盘并接通磁盘恢复取证链（captureIssues 为空才 mark_collected，缺口保留 pending）、preview 按类型校验实际值（bool(None) 假通过修复）、生产 backend 真实 process_name（psutil，`_win_info` 与 macOS 条目规范化）且 focus 失败不继续 start、组件列表选择→身份确认→向导→服务端保存与指定动作绑定（causalId 提交点重验）已在原 U2/U3 范围内交付。复验：R2 反例 10 passed（断言未改）；R1 反例 10/11——launcher 旧断言（连接失败也返回 0）被本轮验收语义否决，正式回归副本已更新为「成功回执→0」；recording 625 passed、全仓 2169 passed。详见 [R2.md](../../result-report/20261022_192742_local/recording-usability/R2.md)。
@@ -40,7 +40,7 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 
 - 状态：**已调度**（2026-10-22 经 ZCode 原生自动化列表、任务详情及 CronList 回执核对成功；创建会话已结束）。
 - 任务标识：`automation-bdcfd17a-29f1-4077-87da-4b68d2c6de0e`
-- 名称：30分钟后：edr-wd 录制易用性 U0→U3 分阶段实施
+- 名称：30分钟后：edr-ga 录制易用性 U0→U3 分阶段实施
 - 类型：ZCode 原生自动化，**一次性**（`recurring=false`，`runCount=0`），非循环。
 - 计划开始：**2026-10-22 19:03:50 Asia/Shanghai**（以调度器实际返回的 `nextRunAt=1792667030492` 为准；先前读取系统时间与实际任务创建之间存在耗时，不用先前时间推算开始点）。
 - 任务指令已固化本轮全部边界：仓库路径（禁用旧目录）、重读设计与 AGENTS、固定 HEAD/WIP 保护、U0→U3 顺序交付与各阶段验收、不接续旧遗留、不部署远端、失败即停、progress 与 result-report 产物要求、每阶段中文阶段结果。
@@ -153,7 +153,7 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 ### 定时轮 R3-live（2026-10-28 19:37–19:5x，Asia/Shanghai）—— 受控 Windows 录制→编译→回放→断言闭环复现
 
 - 性质：**定时任务（edrwd-recording-code-review）第三轮——在本批内实机复现受控闭环并留存全套原始证据**，未改任何共享业务代码（`git status` 34 个已跟踪改动 = 既有 WIP，未新增）。
-- 分支/HEAD：`hermes-remote` / `8a5374a`；目标 11.26（Win10，edr-wd v3.4.2，隧道 18765）。
+- 分支/HEAD：`hermes-remote` / `8a5374a`；目标 11.26（Win10，edr-ga v3.4.2，隧道 18765）。
 - 实机闭环：选择确定窗口（`connect`+`lock_window{pid:7020}`，区分同标题 1984）→ `start_recording`（REC-307ab1a5…，actionCount=1，corrErr=0）→ `click_target` Security Center 强 ID 标签 → `stop_recording` → 生产 `collection+compiler` 编译 **`ready` 0 issues**（强 ID selector，无 ancestry 依赖）→ 恢复确定初态（Protection 首页）→ `agent.cli replay` → **`taskSuccess=true`，`semanticResolutionRate=1.0`，`visualFallbackCount=0`，`coordinateFallbackCount=0`** → 最终断言（`control_checked_equals passed`）在实机 dump 独立确认（SC checked=True）→ 恢复初态 → `unlock_window`/`get_window_lock`/`recording_status` 确认无残留。
 - 关键观察：回放使驱动侧窗口锁上下文失效，恢复初态需重新 `connect`+`lock_window`（「窗口锁生命周期/会话归属」商业批次待覆盖）。
 - 证据：`result-report/20261028_193726-scheduled-round3-live-verify/`（REPORT.md + 全套 golden/replay-trace/evidence/SHA-256）。

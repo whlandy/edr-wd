@@ -8,7 +8,7 @@
 #
 set -euo pipefail
 
-REPO_DIR="/Users/edr-test/ai-projects/edr-wd"
+REPO_DIR="/Users/edr-test/ai-projects/edr-ga"
 
 export EDR_WD_PYTHON="${REPO_DIR}/.venv/bin/python"
 export EDR_WD_MCP_PORT=8766

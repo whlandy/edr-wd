@@ -6,7 +6,7 @@
 - Source contract: `../architecture/01-action-trace-test-report-design.md` §24, §11, §12, §13, §14
 - Mapped checkpoints: **P1.1 Single-Action Dispatcher And Idempotency**, **P1.2 Atomic Test Executor**, **P1.3 Append-Only Trace Core**, **P1.4 Screenshot Evidence And Case Trace (MVP milestone)**
 - Completion state: **all four checkpoints UNDONE**
-- Milestone: **P1.4 is the MVP**. At that point EDR-WD can execute atomic
+- Milestone: **P1.4 is the MVP**. At that point edr-gui-automation can execute atomic
   test cases, retain trustworthy step evidence, and produce a readable
   per-case record.
 

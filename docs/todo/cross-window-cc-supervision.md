@@ -3,7 +3,7 @@
 ## 2026-11-03 02:57（Asia/Shanghai）：首次实施派发已确认
 
 - 自动化：`cc`，每 10 分钟；权威设计：`docs/architecture/09-cross-window-sequence-and-instance-binding-design.md`，含 §7.6 可回溯步骤状态。
-- 执行方：真实 `/Applications/Claude.app`，ai-projects 会话“EDR-WD 本地录制功能激活”；UI URL 为 `app://localhost/epitaxy/local_bae4c2e8-cc77-45d1-b033-bac55faa3277`。
+- 执行方：真实 `/Applications/Claude.app`，ai-projects 会话“edr-gui-automation 本地录制功能激活”；UI URL 为 `app://localhost/epitaxy/local_bae4c2e8-cc77-45d1-b033-bac55faa3277`。
 - 发送前主轮显示 `Claude finished the response`、输入空白；后台列表显示 `Finished 31`，无 Running / Queued / 待审批项。
 - 单次发送实施任务，新用户轮次 **Message 60** 已出现；输入框为空；主轮显示 `Claude is responding`、`Working…` 与 Stop 按钮，侧栏显示 Running。符合送达确认条件，禁止重复派发。
 - 当前批次：先 S0，补 A→B→A 不误报、同 selector 另一实例仍拒绝的回归，修正 collapsed-window 比较来源。要求 S0 交付后停等独立复验，再接续 S1–S5。
@@ -215,7 +215,7 @@
 
 ## 2026-11-03 19:08 用户审核轮：S3修复版4仍不放行
 
-- 同URL会话标题现EDR-WD，主轮结束/Prompt空/后台Finished113，无队列或审批后复验。HEAD不变，status/tracked diff/四摘要前后一致，diff-check通过。未改业务实现或产品测试/原件，未操作Windows/部署/提交权限。
+- 同URL会话标题现edr-gui-automation，主轮结束/Prompt空/后台Finished113，无队列或审批后复验。HEAD不变，status/tracked diff/四摘要前后一致，diff-check通过。未改业务实现或产品测试/原件，未操作Windows/部署/提交权限。
 - 认可只读重验归属+身份锁存、非产品路径聚焦前拒绝、新target_ref两步语义链（保留真实GuardedBackend独立gui.click恰一次）、正常/异常/过期内存清理。已修问题不重复退回。
 - 真实GuardedBackend+真实server/policy/WindowSession/dispatcher、仅fake OS的反例仍有3组：LOST保留权威锁，标题恢复后直接dispatcher输入1；focus归属失败仍BOUND且路径恢复可输入1（归为同一失效撤销缺口）；observe/ref准备阶段dispatcher0却executed=unknown；生产包装下真正hook unlock抛错被忽略，end纯ok=true。错误token对照被guard保护、unlock0，不以裸fake初步现象冒称生产漏洞。
 - 独立显式五文件132 passed/4.52s（再次完整落盘132/3.77s）；录制1570 passed/1 skipped/1 deselected/97.32s；默认全库3140 passed/1 skipped/614 deselected/122.81s。完整输出已读，证据`result-report/cross-window-supervision/20261103-1908/independent-review.md`及脚本/输出/完整测试日志/快照。
@@ -242,7 +242,7 @@
 ## 2026-11-03 20:14 用户明确要求接续全部剩余需求
 
 - 用户原话“指挥cc接着干活吧需求全部写完吧”。本次授权接续09及§7.6、10正文R1的全部剩余本地实现/回归/验收准备，覆盖此前单轮“不扩S4/S5代码”的限制；不扩大真实WindowsGUI/部署/服务/权限授权。
-- 派发前核对同一URL（现标题EDR-WD）主轮finished、Prompt空、后台仅Finished136，无队列/审批；原会话另有用户询问总体状态及Claude停等答复，没有新的实施在途。
+- 派发前核对同一URL（现标题edr-gui-automation）主轮finished、Prompt空、后台仅Finished136，无队列/审批；原会话另有用户询问总体状态及Claude停等答复，没有新的实施在途。
 - 交回1956撤锁切片独立通过证据，明确不得因此自宣S3整体放行；要求核对S3完整矩阵/生产能力与生命周期，顺序实现S4效果/业务断言/cleanup、§7.6持久attempt与带图报告、10号drag正负例、S5无凭据fixture及验收准备。持续推进可本地完成的工作，不把方案或单片自测当全部完成。
 - 不改GuardedBackend权限/原件/WIP，不提交推送部署，不新建会话/定时任务；真实实机缺授权时列具体目标与动作并继续本地工作。独立验收前维持v3公共拒绝门与诚实能力声明。
 - 接续派发已确认：原会话新用户Message138、Prompt清空、responding/Working/Stop。此后用户粘贴11.26实机交付要求审核，进入以下轮次。

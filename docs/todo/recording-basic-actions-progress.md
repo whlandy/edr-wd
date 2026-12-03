@@ -29,15 +29,15 @@
 
 ## 唯一执行与定时任务
 
-- owner：原Claude.app/ai-projects EDR-WD，URL `app://localhost/epitaxy/local_bae4c2e8-cc77-45d1-b033-bac55faa3277`。
-- 另一既有EDR-WD-ds不得并行编辑同树；迁移owner需用户明确。
+- owner：原Claude.app/ai-projects edr-gui-automation，URL `app://localhost/epitaxy/local_bae4c2e8-cc77-45d1-b033-bac55faa3277`。
+- 另一既有edr-gui-automation-ds不得并行编辑同树；迁移owner需用户明确。
 - 任务状态：**已创建并核实**（2026-11-06 03:40 上海时间，原CC在owner会话内执行）。
-- 实际任务ID：`edr-wd-basic-actions-completion`；标题 `EDR-WD 基础操作完整录制回放收尾`；路径 `/Users/edr-test/.claude/scheduled-tasks/edr-wd-basic-actions-completion/SKILL.md`。
+- 实际任务ID：`edr-ga-basic-actions-completion`；标题 `edr-gui-automation 基础操作完整录制回放收尾`；路径 `/Users/edr-test/.claude/scheduled-tasks/edr-ga-basic-actions-completion/SKILL.md`。
 - 频率：cron `7,27,47 * * * *`（每20分钟，:07/:27/:47，避开整点并与其他任务错开）；jitter 257s；`enabled: true`；实际nextRun `2026-11-05T19:51:17.000Z`（= 上海 2026-11-06 03:51）。
 - 持久性：持久（写入 `.claude/scheduled-tasks/`，app 重启后仍生效）；仅当 app 开启时运行（关闭期间的到期任务在下次启动补跑一次）；无固定有效期（recurring 任务按应用机制运行，可随时手动删除/停用）。通知：关闭（notifyOnCompletion=false，符合§12.2"无实质变化不通知"）。
 - 权限模式说明：任务保存为 Bypass permissions 模式（随本会话继承）；prompt 内已明确禁止 Windows/部署/提交/推送等操作作为运行时边界。用户可在 app 的 Scheduled 区修改任务或模式。
 - 创建前已列既有 5 个任务（edrwd-recording-code-review / edr-cloud-recorder-quality-2 / entry-recovery-r0-loop / edr-cloud-recorder-divergent-testing / edr-s5-continuation-selfreview），全部 disabled，无匹配项 → 新建唯一任务，未重复建监督。
-- 仓库：`/Users/edr-test/ai-projects/edr-wd`。
+- 仓库：`/Users/edr-test/ai-projects/edr-ga`。
 
 ## 阶段
 

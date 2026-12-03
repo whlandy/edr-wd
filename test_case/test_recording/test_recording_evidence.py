@@ -61,7 +61,7 @@ class _ScreenshotBackend:
 
     def list_windows(self):
         return {"ok": True, "windows": [{
-            "title": "EDR-WD Recorder [recorder_ui=true]",
+            "title": "edr-gui-automation Recorder [recorder_ui=true]",
             "rectangle": {"x": 300, "y": 300, "w": 50, "h": 40},
         }]}
 
@@ -460,7 +460,7 @@ def test_replay_capture_paints_out_protected_controls_before_returning():
 
 def test_replay_capture_masks_the_recorder_window():
     backend = _RedactionBackend(windows=[{
-        "title": "EDR-WD Recorder [recorder_ui=true]",
+        "title": "edr-gui-automation Recorder [recorder_ui=true]",
         "rectangle": {"x": 20, "y": 0, "w": 20, "h": 30},
     }])
 
@@ -558,7 +558,7 @@ def test_the_native_path_still_masks_the_recorders_own_window():
 
         def list_windows(self):
             return {"ok": True, "windows": [
-                {"title": "EDR-WD Recorder [recorder_ui=true]",
+                {"title": "edr-gui-automation Recorder [recorder_ui=true]",
                  "rectangle": {"x": 1696, "y": 856, "w": 328, "h": 136}},
             ]}
 

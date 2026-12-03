@@ -1,5 +1,5 @@
 """
-ssh_runner.py — Paramiko-based SSH/SFTP execution for EDR-WD.
+ssh_runner.py — Paramiko-based SSH/SFTP execution for edr-gui-automation.
 
 All SSH command execution and file transfer goes through Paramiko:
   - password auth → Paramiko password
@@ -32,7 +32,7 @@ ssh_config shape (key auth):
         "user": "<TARGET_USER>",
         "auth": {
             "type": "key",
-            "key_path": "~/.ssh/id_edr_wd"
+            "key_path": "~/.ssh/id_edr_ga"
         }
     }
 """
@@ -135,7 +135,7 @@ def _remote_join(base: str, *parts: str) -> str:
         *parts: additional path components
 
     Returns:
-        Joined path with forward slashes, e.g. 'C:/Users/admin/Desktop/edr-wd/target'
+        Joined path with forward slashes, e.g. 'C:/Users/admin/Desktop/edr-ga/target'
     """
     # Normalize base: convert backslashes to forward slashes, strip trailing slash
     base = base.replace("\\", "/").rstrip("/")
@@ -431,7 +431,7 @@ def scp_dir_to(ssh_config: dict, local_dir: str | os.PathLike,
     Args:
         ssh_config:      SSH connection config
         local_dir:      Absolute path to the local source directory
-        remote_dir:     Remote destination directory (e.g. ``C:/Users/foo/edr-wd``)
+        remote_dir:     Remote destination directory (e.g. ``C:/Users/foo/edr-ga``)
         timeout:        Per-file upload timeout in seconds
         tracked_only:   If True (default), only upload files returned by
                         ``git ls-files <local_dir>``. If False, upload the

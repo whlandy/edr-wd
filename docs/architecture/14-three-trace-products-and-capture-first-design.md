@@ -11,7 +11,7 @@
 建议采用“一次采集、一个事实源、三种用途投影”，而不是三次录制、三个执行器或同一动作序列的多个历史版本。
 
 1. **原子操作轨迹**：给人和 Skill/Agent 看，表达每个实际操作点、目标、顺序、预期、来源与缺口。
-2. **EDR-WD 原生回放轨迹**：新产物统一 `edr.desktop-golden-trace/v3`，简单与复杂场景共用一个格式、一个受控执行链。
+2. **edr-gui-automation 原生回放轨迹**：新产物统一 `edr.desktop-golden-trace/v3`，简单与复杂场景共用一个格式、一个受控执行链。
 3. **MAA 操作轨迹**：由同一原生轨迹投影到 maa-fw/指定 MaaFramework runtime 真正可执行的节点与资源包；不能只“能加载”。
 
 raw 原件、运行账本和报告仍必须保留，但它们是来源与执行证据，不是让 Skill 选择的第四种轨迹。
@@ -40,7 +40,7 @@ raw 原件、运行账本和报告仍必须保留，但它们是来源与执行�
 | `desktop_to_v2.py` | 当前只接收golden v1；不能靠把v3的schema改成v1来导出 |
 | MAA动作与断言 | 当前转换器对Drag/部分验证仅作scope标注；`MaaNodeRunner`有executor/verifier注入点，但这些能力尚未证明覆盖全部v3窗口/断言契约 |
 
-重要区分：MAA产物目前使用的 `edr.success-trace/v2` 是另一种节点格式的内部版本，不是又一份 EDR-WD golden v2。面向用户显示“MAA轨迹”，不再按这个数字让 Skill 猜该选哪个。
+重要区分：MAA产物目前使用的 `edr.success-trace/v2` 是另一种节点格式的内部版本，不是又一份 edr-gui-automation golden v2。面向用户显示“MAA轨迹”，不再按这个数字让 Skill 猜该选哪个。
 
 ## 3. 三种产物各自的契约
 
@@ -62,7 +62,7 @@ raw 原件、运行账本和报告仍必须保留，但它们是来源与执行�
 
 ### 3.2 原生回放轨迹：`replay.json`
 
-这是“当前功能正常、能够由EDR-WD回放”的主要入口。新生成内容统一为 golden v3，不再默认输出 golden v1/v2、case、pytest 等多份近似产物供 Skill 挑选。
+这是“当前功能正常、能够由edr-gui-automation回放”的主要入口。新生成内容统一为 golden v3，不再默认输出 golden v1/v2、case、pytest 等多份近似产物供 Skill 挑选。
 
 简单与复杂只是同一v3里的能力需求不同：
 
@@ -85,16 +85,16 @@ raw 原件、运行账本和报告仍必须保留，但它们是来源与执行�
 是同一计划的目标runtime投影，不是另一份独立维护的业务脚本。
 
 - 记录source replay hash、sourceStepId→nodeId/子节点映射、动作/定位/断言/cleanup映射、资源引用与runtime版本。
-- 支持真实模板识别、OCR、动作节点等目标格式；复用已有权威`trace_schema.py`与转换器，不在edr-wd再抄一份。
+- 支持真实模板识别、OCR、动作节点等目标格式；复用已有权威`trace_schema.py`与转换器，不在edr-ga再抄一份。
 - 每个动作及必需断言均有支持判定；存在缺口时输出完整诊断和非可执行状态，而不是丢弃节点/变成DoNothing/把required断言skipped后声称成功。
 - `loaded`、`actions_executed`、`business_verified`分别标记。目标交付是最后一种，不是“JSON能加载”。
 
 必须区分两种运行模式，并写入manifest：
 
 1. `maa-native`：目标MAA runtime实际支持全部必要动作、窗口约束与验证时直接执行。
-2. `maa-edr-bridge`：MAA负责节点调度/识别，通过适配器调用EDR-WD已有的窗口绑定、动作与验证能力。利用MaaNodeRunner现有executor/verifier缝隙，补齐必要的step上下文与三态传播；不能只把windowSequence放进attach却无人执行。
+2. `maa-edr-bridge`：MAA负责节点调度/识别，通过适配器调用edr-gui-automation已有的窗口绑定、动作与验证能力。利用MaaNodeRunner现有executor/verifier缝隙，补齐必要的step上下文与三态传播；不能只把windowSequence放进attach却无人执行。
 
-复杂桌面流优先用桥接补齐，减少重写和首次失败。桥接模式必须明确依赖EDR-WD，不能宣称“纯MAA原生”。同一动作只有一个派发者，同一run持有唯一GUI租约；unknown不得被MAA自动重试，on_error不能绕过已失败的必需断言。
+复杂桌面流优先用桥接补齐，减少重写和首次失败。桥接模式必须明确依赖edr-gui-automation，不能宣称“纯MAA原生”。同一动作只有一个派发者，同一run持有唯一GUI租约；unknown不得被MAA自动重试，on_error不能绕过已失败的必需断言。
 
 maa-fw中的MaaFramework-style节点runner与官方MaaFramework SDK引擎也要分别标runtimeId，不用前者的单测冒充后者实机验收。具体桥接接口以目标runtime实装为准，缺接口列精确改造项，不发明已存在的API。
 
@@ -198,7 +198,7 @@ maa-fw中的MaaFramework-style节点runner与官方MaaFramework SDK引擎也要�
 拟定manifest对Skill只暴露`operations`、`native`、`maa`三个purpose及各自path/status/runtime/capability-gaps/validatedRunRef。schema号留给loader，不让Skill根据文件名v1/v2/v3猜入口。
 
 - “解释/整理/重录计划” → operations。
-- “用EDR-WD回放” → native。
+- “用edr-gui-automation回放” → native。
 - “用MAA操作” → maa，并确认runtime模式和支持状态。
 - 任一可执行产物不可用时返回精确缺口与实际已执行阶段，不自动换另一份近似轨迹或换被测通道。
 

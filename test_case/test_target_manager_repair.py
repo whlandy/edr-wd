@@ -69,7 +69,7 @@ def test_ensure_server_running_repair_true_clears_target_port(monkeypatch):
 
         def get_resolved_target(self, name):
             cfg = self.get_target(name)
-            cfg["windows"] = {"target_root": "C:\\edr-wd", "task_name": "StartEDRMCP"}
+            cfg["windows"] = {"target_root": "C:\\edr-ga", "task_name": "StartEDRMCP"}
             return cfg
 
     class FakeLifecycle:
@@ -106,7 +106,7 @@ def test_ensure_server_running_repair_false_does_not_clear_ports(monkeypatch):
 
         def get_resolved_target(self, name):
             cfg = self.get_target(name)
-            cfg["macos"] = {"root": "/tmp/edr-wd", "launch_name": "com.edr-wd.target"}
+            cfg["macos"] = {"root": "/tmp/edr-ga", "launch_name": "com.edr-ga.target"}
             return cfg
 
     class FakeLifecycle:

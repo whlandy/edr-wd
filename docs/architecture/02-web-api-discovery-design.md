@@ -4,7 +4,7 @@
 
 - State: proposed implementation design
 - Scope: agent-side browser API discovery
-- Intended implementer: EDR-WD maintainers or a coding agent
+- Intended implementer: edr-gui-automation maintainers or a coding agent
 - Initial schema version: `1.0.0`
 - Related architecture:
   - [`00-overview.md`](00-overview.md)
@@ -12,7 +12,7 @@
 - Motivating page: HiSec Endpoint `策略配置 -> 通用策略`
 
 This document is the implementation contract for adding an automated website
-API discovery mode to EDR-WD. It is deliberately detailed to function and
+API discovery mode to edr-gui-automation. It is deliberately detailed to function and
 dependency level so implementation can proceed without rediscovering module
 ownership or inventing parallel trace/report models.
 
@@ -24,7 +24,7 @@ shared, or unrelated to the current page. A crawler that clicks every visible
 control can accidentally submit forms, cross into sibling pages, preserve dirty
 form state, or attribute a shared request to the wrong nested component.
 
-EDR-WD needs one controlled discovery workflow that:
+edr-gui-automation needs one controlled discovery workflow that:
 
 1. records browser HTTP, HTTPS, Fetch, XHR, and WebSocket activity;
 2. models pages as nested UI states instead of a flat list of controls;
@@ -46,7 +46,7 @@ EDR-WD needs one controlled discovery workflow that:
 5. Detect APIs that are preloaded before a nested control is opened.
 6. Extract endpoint definitions and call sites from loaded JavaScript bundles.
 7. Produce an endpoint inventory with confidence and provenance.
-8. Reuse existing EDR-WD trace, evidence, redaction, and report directories.
+8. Reuse existing edr-gui-automation trace, evidence, redaction, and report directories.
 9. Support a CLI entry point that can later be exposed through MCP.
 
 ## 3. Non-Goals For V1
@@ -508,7 +508,7 @@ def stop_playwright_har(handle: PlaywrightContextHandle) -> None: ...
 def perform_playwright_action(handle: PlaywrightContextHandle, action: BrowserAction) -> BrowserActionResult: ...
 ```
 
-V1 implementation order should be CDP first because existing EDR-WD browser
+V1 implementation order should be CDP first because existing edr-gui-automation browser
 work already relies on CDP sessions. Playwright follows as an adapter, not a
 rewrite.
 
@@ -844,7 +844,7 @@ The redaction audit stores rule IDs and digests, not original values.
 Default output:
 
 ```text
-~/Desktop/edr-wd-record/api-discovery/<timestamp>/
+~/Desktop/edr-ga-record/api-discovery/<timestamp>/
   manifest.json
   config.redacted.json
   discovery.json
@@ -975,7 +975,7 @@ def finalize(result, artifacts) -> DiscoveryResult:
 Extend `agent/cli.py`:
 
 ```text
-edr-wd api-discover URL
+edr-ga api-discover URL
   --scope-url-prefix PREFIX
   --scope-tab TEXT
   --browser-backend cdp|playwright
@@ -1031,7 +1031,7 @@ class MitmproxyRecorder:
 ```
 
 The browser must explicitly use the proxy and trust its CA through an approved
-test profile. EDR-WD must not install a CA into the user's normal browser or
+test profile. edr-gui-automation must not install a CA into the user's normal browser or
 system trust store automatically.
 
 Proxy exchanges are merged with browser exchanges by method, canonical URL,
@@ -1072,7 +1072,7 @@ api-discovery-proxy = [
 
 Exact versions must be validated against the repository's supported Python
 version during implementation. Import failures must produce actionable CLI
-messages and never affect normal EDR-WD commands.
+messages and never affect normal edr-gui-automation commands.
 
 ## 21. Function Dependency Graph
 
@@ -1319,7 +1319,7 @@ The design is implemented when:
 3. Export OpenAPI 3.1 immediately or retain the richer internal schema first.
    Recommendation: internal schema first, lossy OpenAPI export in Phase E.
 4. Keep mitmproxy as a subprocess or library. Recommendation: subprocess with
-   an EDR-WD addon and explicit lifecycle ownership.
+   an edr-gui-automation addon and explicit lifecycle ownership.
 5. Attach to the user's browser or launch an isolated profile by default.
    Recommendation: isolated profile by default; explicit `--attach` for a
    user-authenticated CDP session.

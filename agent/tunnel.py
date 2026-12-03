@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paramiko local port forwarding for EDR-WD tunnel mode."""
+"""Paramiko local port forwarding for edr-gui-automation tunnel mode."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from agent.target_config import TargetConfig
 PID_DIR = Path(os.environ.get("EDR_WD_TUNNEL_PID_DIR", "/tmp"))
 _RECORD_ROOT = Path(
     os.environ.get(
-        "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-wd-record"
+        "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-ga-record"
     )
 )
 LOG_DIR = Path(os.environ.get("EDR_WD_TUNNEL_LOG_DIR", _RECORD_ROOT / "logs"))
@@ -55,11 +55,11 @@ def _cfg(target: str) -> tuple[dict, int, int]:
 
 
 def _pid_file(local_port: int) -> Path:
-    return PID_DIR / f"edr-wd-tunnel-{local_port}.pid"
+    return PID_DIR / f"edr-ga-tunnel-{local_port}.pid"
 
 
 def _log_file(local_port: int) -> Path:
-    return Path(os.environ.get("EDR_WD_TUNNEL_LOG") or LOG_DIR / f"edr-wd-tunnel-{local_port}.log")
+    return Path(os.environ.get("EDR_WD_TUNNEL_LOG") or LOG_DIR / f"edr-ga-tunnel-{local_port}.log")
 
 
 def _port_open(port: int) -> bool:
@@ -97,7 +97,7 @@ def _owned_tunnel_pid(local_port: int) -> int | None:
 
 
 def _terminate_owned_tunnel(local_port: int) -> int | None:
-    """Stop only the EDR-WD process recorded for ``local_port``."""
+    """Stop only the edr-gui-automation process recorded for ``local_port``."""
     pid = _read_pid(local_port)
     if not pid:
         return None
@@ -220,7 +220,7 @@ def ensure_tunnel(target: str | None = None, *, timeout: float = 10.0) -> dict:
             return {
                 "ok": False,
                 "target": target,
-                "error": f"Port {local_port} is already in use by a non-EDR-WD process",
+                "error": f"Port {local_port} is already in use by a non-edr-gui-automation process",
             }
         if _mcp_responding(local_port):
             return {
@@ -301,7 +301,7 @@ def status(args: argparse.Namespace) -> int:
     pid = _owned_tunnel_pid(local_port)
     if _port_open(local_port):
         if not pid:
-            print(f"Port {local_port} is open, but not owned by EDR-WD tunnel")
+            print(f"Port {local_port} is open, but not owned by edr-gui-automation tunnel")
             return 1
         status_code = _mcp_status(local_port)
         if status_code in (404, 406):

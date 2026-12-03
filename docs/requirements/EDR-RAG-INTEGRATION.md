@@ -1,7 +1,7 @@
 # edr-rag Integration Boundary
 
 `edr-rag` is intentionally maintained as a separate package/repository from
-`edr-wd`.
+`edr-ga`.
 
 Responsibility split:
 
@@ -12,7 +12,7 @@ edr-rag:
   action catalog generation
   feedback collection
 
-edr-wd:
+edr-ga:
   target lifecycle
   GUI automation
   PowerShell execution
@@ -31,7 +31,7 @@ edr-rag MCP:
   get_action
   submit_feedback
 
-edr-wd MCP:
+edr-ga MCP:
   connect
   dump_tree
   click_target
@@ -43,7 +43,7 @@ Agent workflow:
 ```text
 1. Use edr-rag to decide what to do.
 2. Check risk and confirmation policy from edr-rag.
-3. Use edr-wd to execute GUI/PowerShell steps.
+3. Use edr-ga to execute GUI/PowerShell steps.
 4. Send failures or corrections back to edr-rag feedback.
 ```
 

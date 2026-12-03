@@ -5,7 +5,7 @@
 - State: **proposed implementation design** — Round 1 reviewed
   (APPROVED WITH DESIGN CONDITIONS); awaiting doc patch for
   Round 2 review
-- Review owner: EDR-WD maintainers (edr-test)
+- Review owner: edr-gui-automation maintainers (edr-test)
 - Round 1 review: APPROVED WITH 5 CONDITIONS + 3 ADDITIONAL CHANGES
   (see §11 for the decision log)
 - Implements requirements: [`../requirements/P2-recovery-production.md`](../requirements/P2-recovery-production.md) §P2.2 (lines 188-340)...

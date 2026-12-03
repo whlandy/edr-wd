@@ -47,7 +47,7 @@ def test_macos_deploy_uses_scp_dir_to_with_tracked_only(monkeypatch, tmp_path):
     lifecycle_obj = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     result = lifecycle_obj.deploy(cfg)
@@ -60,7 +60,7 @@ def test_macos_deploy_uses_scp_dir_to_with_tracked_only(monkeypatch, tmp_path):
         f"tracked_only must be True to prevent untracked file upload. "
         f"Got: {call}"
     )
-    assert str(call["remote_dir"]) == "/Users/admin/edr-wd/target"
+    assert str(call["remote_dir"]) == "/Users/admin/edr-ga/target"
 
 
 def test_macos_deploy_does_not_call_scp_to_for_directory(monkeypatch):
@@ -88,7 +88,7 @@ def test_macos_deploy_does_not_call_scp_to_for_directory(monkeypatch):
     lifecycle_obj = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     result = lifecycle_obj.deploy(cfg)
@@ -113,7 +113,7 @@ def test_macos_deploy_propagates_scp_dir_to_failure(monkeypatch):
     lifecycle_obj = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     result = lifecycle_obj.deploy(cfg)
@@ -187,7 +187,7 @@ def test_macos_deploy_excludes_untracked_files(monkeypatch, tmp_path):
     lifecycle_obj = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     # Patch LOCAL_TARGET to point at our tmp_path tree

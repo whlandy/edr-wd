@@ -1,4 +1,4 @@
-# EDR-WD Packaging
+# edr-gui-automation Packaging
 
 This directory is the home for executable packaging work.
 

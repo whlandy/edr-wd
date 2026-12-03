@@ -16,7 +16,7 @@
 
 | 检查 | 方式 | 期望 |
 |---|---|---|
-| 目标可达 | edr-wd-target 服务 status | ok,backend=windows_pywinauto |
+| 目标可达 | edr-ga-target 服务 status | ok,backend=windows_pywinauto |
 | HiSec 客户端进程 | 只读进程枚举 | EDRClient.exe 存在 |
 | UI 服务 | 只读 sc query(不 start) | RUNNING;stopped 时**报告并停**,不自动启动 |
 | 产品 profile | INSTALLED_PRODUCT_SPECS 含 (windows_hisec, windows_pywinauto) | path/entry_path 与实机一致 |

@@ -1,4 +1,4 @@
-# EDR-WD 待办事项汇总
+# edr-gui-automation 待办事项汇总
 
 所有剩余工作的统一入口。整合自本目录下的三份专题文档，以及全仓库范围内的代码/文档标记。
 
@@ -46,7 +46,7 @@
 - 每次调用恰好触发一次语义化的下一页点击（A020）。
 - 首行时间戳或分页标记在操作前后发生变化。
 - 报告中展示操作前/操作/操作后三段证据及验证结果。
-- 正常路径下不产生临时的 `/tmp/edr_wd_*.py` 脚本。
+- 正常路径下不产生临时的 `/tmp/edr_ga_*.py` 脚本。
 
 来源：`scroll-and-paged-table-actions.md`、`window-scoped-scroll-and-verification.md`
 
@@ -54,7 +54,7 @@
 
 场景：另一个窗口遮住了目标滚动区域的坐标。
 
-- EDR-WD 要么安全地恢复窗口归属，要么返回遮挡错误。
+- edr-gui-automation 要么安全地恢复窗口归属，要么返回遮挡错误。
 - 绝不会误将滚动操作作用到被遮挡的其他窗口上。
 - 结果负载中显式标注验证结果为降级状态。
 
@@ -111,7 +111,7 @@ packaging/pyinstaller/smoke.sh
 - 使用可移植路径，不能有 Windows 专属的路径字面量。
 - 排除测试、本地配置、截图、日志、缓存、生成的报告。
 - 包含 FastMCP 运行时所需的元数据。
-- 不要原样照搬桌面原型的根级 `mcp-edr-wd.spec`。
+- 不要原样照搬桌面原型的根级 `mcp-edr-ga.spec`。
 
 来源：`packaging/README.md`、`packaging/pyinstaller/README.md`
 

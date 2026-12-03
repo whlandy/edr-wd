@@ -1,6 +1,6 @@
 # MCP File Transfer
 
-EDR-WD exposes chunked file transfer between an MCP client and a target. The
+edr-gui-automation exposes chunked file transfer between an MCP client and a target. The
 tools intentionally expose only a dedicated sandbox, not the target's general
 filesystem.
 
@@ -15,7 +15,7 @@ EDR_WD_TRANSFER_DIR
 If unset, the default is:
 
 ```text
-~/Desktop/edr-wd-record/transfers
+~/Desktop/edr-ga-record/transfers
 ```
 
 Every tool accepts a relative path inside this directory. Absolute paths,
@@ -79,8 +79,8 @@ Paramiko SFTP implementation when the MCP service or transfer tools are
 unavailable:
 
 ```bash
-edr-wd --target win-dev file-upload ./input.zip cases/input.zip
-edr-wd --target win-dev file-download results/output.zip ./output.zip
+edr-ga --target win-dev file-upload ./input.zip cases/input.zip
+edr-ga --target win-dev file-download results/output.zip ./output.zip
 ```
 
 The JSON result always reports `transport: "mcp"` or `transport: "scp"`.
@@ -89,6 +89,6 @@ The JSON result always reports `transport: "mcp"` or `transport: "scp"`.
 doing so would bypass the MCP transfer contract.
 
 SCP fallback is implemented with Paramiko SFTP, consistent with the rest of
-EDR-WD. It writes under the same transfer root. Set
+edr-gui-automation. It writes under the same transfer root. Set
 `file_transfer.remote_root` in the target config when the target-side
 `EDR_WD_TRANSFER_DIR` differs from the default location.

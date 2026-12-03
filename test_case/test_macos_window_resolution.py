@@ -407,12 +407,12 @@ def test_list_windows_enriches_system_events_window_with_cg_rectangle(monkeypatc
         macos_accessibility,
         "_run_osascript",
         lambda _script, timeout=15: (
-            0, "Python\t321\tEDR-WD Recorder [recorder_ui=true]\n",
+            0, "Python\t321\tedr-gui-automation Recorder [recorder_ui=true]\n",
         ),
     )
     monkeypatch.setattr(backend, "_list_windows_cg", lambda: [{
         "app_name": "Python",
-        "window_title": "EDR-WD Recorder [recorder_ui=true]",
+        "window_title": "edr-gui-automation Recorder [recorder_ui=true]",
         "pid": 321,
         "rectangle": {"x": 400, "y": 100, "w": 300, "h": 120},
         "source": "cgwindowlist",

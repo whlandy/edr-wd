@@ -28,7 +28,7 @@ agent_pkg = REPO_ROOT / "agent"
 target_pkg = REPO_ROOT / "target"
 if not (agent_pkg / "cli.py").exists() or not (target_pkg / "server.py").exists():
     raise SystemExit(
-        "mcp.spec must run from packaging/pyinstaller/ inside the edr-wd "
+        "mcp.spec must run from packaging/pyinstaller/ inside the edr-ga "
         "repository (agent/ and target/ must exist at the repo root)."
     )
 
@@ -89,8 +89,8 @@ excludes = [
     "pyobjc",
     "Quartz",
     "AppKit",
-    "edr_wd",
-    "mcp_edr_wd",
+    "edr_ga",
+    "mcp_edr_ga",
 ]
 
 a = Analysis(

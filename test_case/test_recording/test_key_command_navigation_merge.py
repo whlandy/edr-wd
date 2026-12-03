@@ -19,7 +19,7 @@ from target.recording.models import RawRecording
 
 pytestmark = pytest.mark.unit
 
-_WINDOW = {"title": "EDR-WD Native Recording QA [qa-dsh-fixed-1025]", "processName": "powershell.exe", "handle": 394122}
+_WINDOW = {"title": "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]", "processName": "powershell.exe", "handle": 394122}
 
 
 def _edit_target(sequence: int, *, fingerprint: str = "sha256:edit-input", protected: bool | None = False) -> dict:
@@ -45,7 +45,7 @@ def _event(sequence: int, kind: str, *, target: dict | None = None, input_: dict
             "target": "target",
             "backend": "windows_pywinauto",
             "processName": "powershell.exe",
-            "windowTitle": "^EDR-WD Native Recording QA \\[qa-dsh-fixed-1025\\]$",
+            "windowTitle": "^edr-gui-automation Native Recording QA \\[qa-dsh-fixed-1025\\]$",
         },
         "input": input_ or {},
         "observedTarget": target if target is not None else _edit_target(sequence),

@@ -7,7 +7,7 @@
 - Mapped checkpoints: **P2.1 Transition Detection And Checkpoint Policy**, **P2.2 Recovery Branches**, **P2.3 Run-Level Report And Reruns**, **P2.4 Production Hardening**
 - Completion state: **all four checkpoints UNDONE**
 - Milestone: **P2.4 is the production-ready milestone for human-authored
-  test cases**. After P2.4, EDR-WD can run a multi-case suite, retain
+  test cases**. After P2.4, edr-gui-automation can run a multi-case suite, retain
   trustworthy evidence, aggregate a run report, and survive target
   restarts without silently losing or replaying work.
 

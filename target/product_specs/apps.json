@@ -114,7 +114,7 @@
     },
     {
       "app_id": "qa_recording_fixture",
-      "name": "EDR-WD 录制 QA 隔离 fixture（powershell WinForms 窗口，非 EDR 产品）",
+      "name": "edr-gui-automation 录制 QA 隔离 fixture（powershell WinForms 窗口，非 EDR 产品）",
       "profiles": [
         {
           "profile_id": "qa_recording_fixture",
@@ -127,10 +127,10 @@
             {
               "role": "main",
               "name": "录制 QA 固定窗口（唯一标题，root=RecordingFixture）",
-              "names": ["EDR-WD Native Recording QA [qa-dsh-fixed-1025]"],
+              "names": ["edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"],
               "window_path": "main",
               "process_names": ["powershell.exe"],
-              "title_pattern": "^EDR-WD Native Recording QA \\[qa-dsh-fixed-1025\\]$",
+              "title_pattern": "^edr-gui-automation Native Recording QA \\[qa-dsh-fixed-1025\\]$",
               "root_control_ids": ["RecordingFixture"]
             }
           ],

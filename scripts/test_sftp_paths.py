@@ -88,7 +88,7 @@ def main() -> int:
             src = Path(tmp) / "server.py"
             src.write_text("print('ok')\r\n", encoding="utf-8")
 
-            remote_file = "C:/Users/admin/Desktop/edr-wd/target/server.py"
+            remote_file = "C:/Users/admin/Desktop/edr-ga/target/server.py"
             rc, msg = ssh_runner.scp_to({}, src, remote_file)
 
             check("file upload succeeds", rc == 0, msg)
@@ -99,7 +99,7 @@ def main() -> int:
             )
             check(
                 "remote parent directory was created",
-                "C:/Users/admin/Desktop/edr-wd/target" in fake_sftp.dirs,
+                "C:/Users/admin/Desktop/edr-ga/target" in fake_sftp.dirs,
                 f"dirs: {sorted(fake_sftp.dirs)}",
             )
             check(

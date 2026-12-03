@@ -4,19 +4,19 @@
 
 - State: proposed implementation design
 - Intended implementer: Hermes or another coding agent
-- Review owner: EDR-WD maintainers
+- Review owner: edr-gui-automation maintainers
 - Related remaining work: [`../todo/llm-action-id-sequences.md`](../todo/llm-action-id-sequences.md)
 - Initial protocol version: `1.0.0`
 
 This document is the implementation contract for adding versioned action IDs,
 LLM-generated action sequences, atomic test execution, chained traces,
 transition-aware checkpoints, screenshot evidence, and Markdown reports to
-EDR-WD. The TODO now keeps only the remaining live acceptance work; this
+edr-gui-automation. The TODO now keeps only the remaining live acceptance work; this
 document defines how the finished system should behave.
 
 ## 1. Problem Statement
 
-EDR-WD currently exposes individual MCP tools and a Boolean
+edr-gui-automation currently exposes individual MCP tools and a Boolean
 `status.action_space`. A caller can discover whether `click` or `screenshot` is
 available, but cannot reliably:
 
@@ -92,7 +92,7 @@ ownership changes, and irreversible effects.
 
 ## 5. Deployment And Ownership Boundaries
 
-EDR-WD keeps the existing agent/target split.
+edr-gui-automation keeps the existing agent/target split.
 
 ```text
 LLM or test author
@@ -1139,7 +1139,7 @@ Review package:
 - golden Markdown, screenshot policy matrix, digest and redaction tests;
 - visual inspection of `trace.md` on at least one real target when available.
 
-`P1.4` is the MVP milestone. At this point EDR-WD can execute atomic test cases,
+`P1.4` is the MVP milestone. At this point edr-gui-automation can execute atomic test cases,
 retain trustworthy step evidence, and produce a readable per-case record.
 
 ### P2: Recovery, Run Reports, And Hardening

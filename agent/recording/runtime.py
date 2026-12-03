@@ -1,6 +1,6 @@
 """One way to build a replay runtime, shared by the CLI and generated tests.
 
-A generated pytest and `edr-wd replay` must drive the same runtime. Assembling
+A generated pytest and `edr-ga replay` must drive the same runtime. Assembling
 it twice is how the two drift: the CLI gained a per-call timeout and per-step
 window focus that a second implementation would silently lack, and the
 divergence only shows up against a live target.

@@ -36,9 +36,9 @@ fi
 
 LOCAL_PORT="${EDR_WD_LOCAL_PORT:-18765}"
 REMOTE_PORT="${EDR_WD_REMOTE_PORT:-8765}"
-HOST_ALIAS="edr-wd"
+HOST_ALIAS="edr-ga"
 
-echo "=== EDR-WD Mac Setup ==="
+echo "=== edr-gui-automation Mac Setup ==="
 echo "Windows IP: $WIN_IP"
 echo "Windows user: $WIN_USER"
 echo ""

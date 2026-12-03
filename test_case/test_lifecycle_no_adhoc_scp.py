@@ -70,7 +70,7 @@ def test_windows_ensure_refuses_when_payload_incomplete(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle.ensure_server_running(cfg)
@@ -113,7 +113,7 @@ def test_windows_ensure_proceeds_when_payload_complete(monkeypatch):
         if "Get-ScheduledTask" in command:
             return (
                 0,
-                "cmd=C:\\edr-wd\\target\\scripts\\start_server.ps1\n"
+                "cmd=C:\\edr-ga\\target\\scripts\\start_server.ps1\n"
                 "logonType=Interactive",
             )
         if "schtasks" in command:
@@ -143,7 +143,7 @@ def test_windows_ensure_proceeds_when_payload_complete(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle.ensure_server_running(cfg)
@@ -188,7 +188,7 @@ def test_windows_stop_refuses_when_payload_incomplete(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle.stop_server(cfg)
@@ -259,7 +259,7 @@ def test_macos_ensure_refuses_when_payload_incomplete(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765, "connect_mode": "tunnel"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     result = lifecycle.ensure_server_running(cfg)
@@ -304,7 +304,7 @@ def test_macos_stop_refuses_when_payload_incomplete(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765, "connect_mode": "tunnel"},
-        "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+        "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
     }
 
     result = lifecycle.stop_server(cfg)

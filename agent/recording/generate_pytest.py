@@ -16,7 +16,7 @@ def render_pytest_ini() -> str:
     """Make the directory its own pytest root.
 
     Without it the test inherits whatever marker filter the surrounding
-    repository configures — `edr-wd` deselects anything unmarked — and a
+    repository configures — `edr-ga` deselects anything unmarked — and a
     delivered recording silently runs zero tests instead of replaying.
     """
     return (
@@ -38,7 +38,7 @@ def render_conftest() -> str:
     return (
         '"""Target wiring for the generated replay test.\n\n'
         "Run with:  pytest <this directory>\n\n"
-        "`edr-wd` must be importable — install it, or set PYTHONPATH to the\n"
+        "`edr-ga` must be importable — install it, or set PYTHONPATH to the\n"
         "repository root.\n\n"
         "    EDR_WD_CONFIG   target config path (default config/targets.local.json)\n"
         "    EDR_WD_TARGET   target name        (default: the config's default_target)\n"
@@ -55,10 +55,10 @@ def render_conftest() -> str:
         "from agent.subagent.target_agent import TargetSubAgent\n"
         "from agent.target_config import TargetConfig\n\n\n"
         "@pytest.fixture(scope=\"session\")\n"
-        "def edr_wd_golden():\n"
+        "def edr_ga_golden():\n"
         "    return load_golden_trace(Path(__file__).parent / \"golden-trace.json\")\n\n\n"
         "@pytest.fixture(scope=\"session\")\n"
-        "def edr_wd_target(edr_wd_golden):\n"
+        "def edr_ga_target(edr_ga_golden):\n"
         "    config = TargetConfig(os.environ.get(\"EDR_WD_CONFIG\"))\n"
         "    target = os.environ.get(\"EDR_WD_TARGET\") or config.get_default_target()\n"
         "    agent = TargetSubAgent(target, config=config)\n"
@@ -67,7 +67,7 @@ def render_conftest() -> str:
         "        pytest.skip(f\"target {target} is not reachable: {ready}\")\n"
         "    profile = (\n"
         "        os.environ.get(\"EDR_WD_PROFILE\")\n"
-        "        or edr_wd_golden.environment.get(\"profile\")\n"
+        "        or edr_ga_golden.environment.get(\"profile\")\n"
         "        or config.get_target_app_profile(target)\n"
         "        or \"default\"\n"
         "    )\n"
@@ -75,13 +75,13 @@ def render_conftest() -> str:
         "        step.action_id in {\"gui.click\", \"gui.click_target\"}\n"
         "        and step.selector is not None and not step.selector.control\n"
         "        and step.selector.visual is not None\n"
-        "        for step in (*edr_wd_golden.steps, *edr_wd_golden.cleanup)\n"
+        "        for step in (*edr_ga_golden.steps, *edr_ga_golden.cleanup)\n"
         "    )\n"
         "    replay_mode = (os.environ.get(\"EDR_WD_REPLAY_MODE\")\n"
         "                   or (\"semantic_first\" if image_only else \"semantic_only\"))\n"
         "    return build_replay_runtime(\n"
         "        agent,\n"
-        "        edr_wd_golden,\n"
+        "        edr_ga_golden,\n"
         "        profile=profile,\n"
         "        replay_mode=replay_mode,\n"
         "        asset_root=Path(__file__).parent,\n"
@@ -93,7 +93,7 @@ def render_pytest(name: str) -> str:
     function_name = "test_" + safe_test_name(name)
     return (
         "from agent.recording.replay import replay_golden_trace\n\n\n"
-        f"def {function_name}(edr_wd_target, edr_wd_golden):\n"
-        "    result = replay_golden_trace(edr_wd_target, edr_wd_golden)\n"
+        f"def {function_name}(edr_ga_target, edr_ga_golden):\n"
+        "    result = replay_golden_trace(edr_ga_target, edr_ga_golden)\n"
         "    assert result.task_success, result.summary\n"
     )

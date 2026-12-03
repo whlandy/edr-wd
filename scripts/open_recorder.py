@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""双击打开本机的 EDR-WD 录制面板（目标机本地入口）。
+"""双击打开本机的 edr-gui-automation 录制面板（目标机本地入口）。
 
 这是给「在目标机前操作的人」用的入口，不经过 Agent、不经过 LLM：
 
@@ -41,11 +41,11 @@ def _host_reachable(url: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--url", default="http://127.0.0.1:8765/mcp",
-                        help="本机 EDR-WD MCP 服务地址")
+                        help="本机 edr-gui-automation MCP 服务地址")
     args = parser.parse_args(argv)
 
     if not _host_reachable(args.url):
-        print("EDR-WD 目标服务没有在运行，未能打开录制面板。")
+        print("edr-gui-automation 目标服务没有在运行，未能打开录制面板。")
         print("启动指引：在目标机上执行 `python server.py`（或既有的服务安装方式），")
         print(f"确认 {args.url} 可达后再运行本脚本。")
         return 1   # 未能打开面板就是失败；指引不冒充操作成功

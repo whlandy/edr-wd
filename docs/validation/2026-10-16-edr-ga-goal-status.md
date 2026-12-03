@@ -1,4 +1,4 @@
-# EDR-WD goal validation — 2026-10-16
+# edr-gui-automation goal validation — 2026-10-16
 
 This is a current-state validation record, not a completion certificate.
 The working tree contains the implementation under review and is not yet
@@ -412,7 +412,7 @@ rejection, but no 11.26 replay success is claimed.
 When a target is reachable, run target status/identity probe, deploy via the
 normal repair path, then perform the live checks above. If the cloud session
 is available, bind the Browser Use page and API reads to
-`BrowserUseCloudReader` and the locked EDR-WD observation to
+`BrowserUseCloudReader` and the locked edr-gui-automation observation to
 `EDRWDClientReader`; use the same device/policy IDs and explicit event-time
 window. Do not store raw page content, credentials or screenshots in the
 comparison fields.
@@ -520,7 +520,7 @@ operator action recorded in the previous entry.
 
 Fourth 2026-10-20 round: the normal repair path was run against 11.26
 (now SSH-reachable). `deploy` passed (payload uploaded to
-`C:\Users\admin\Desktop\edr-wd`, required files verified). `install`
+`C:\Users\admin\Desktop\edr-ga`, required files verified). `install`
 reproduced a real quoting defect: `install_cmd` wrapped `-File` /
 `-TaskName` / `-TargetRoot` in single quotes, but the Windows OpenSSH
 default shell (cmd.exe) passes single quotes through verbatim, so
@@ -1099,7 +1099,7 @@ keyboard/Enter recording fix, committed as its own change at the operator's
 choice) and `1775283` (the assertion spec), pushed
 `0db1f67..1775283`. Left untouched in the working tree: an in-flight
 `mcp_server.py` change plus `test/test_replay_check_mcp.py` (parallel
-work, deliberately not committed). edr-wd product code was not changed this
+work, deliberately not committed). edr-ga product code was not changed this
 round; its suites remain at the sixteenth-round numbers. 端云一致性 stays
 blocked on an authenticated Browser Use session (operator item); the
 upgraded web assertions are what that gate will replay once unblocked.
@@ -1169,7 +1169,7 @@ rendered strings. Full evidence and re-verification commands:
 `output/dsh-fix-20261021.md`.
 
 Constraints held this round: minimal fixes only; no baseline re-freeze;
-no product changes in edr-wd, trace-eval, or the ZCode orchestration
+no product changes in edr-ga, trace-eval, or the ZCode orchestration
 (`scripts/mcp_server.py` + `test/test_replay_check_mcp.py` left untouched);
 no deploy, no new schedules, **no commit or push** — the mixed working
 tree is handed back for independent re-verification. Live gate status
@@ -1452,7 +1452,7 @@ disambiguation silently changed the pure visual_only replay contract:
 with identical pixels (1.0/0.99) and an identical observation, only the
 recorded control name decided whether a refused-margin step materialized
 (30,30) vs (120,30) or refused, and `text_confirmed` never reached the
-real trace events. Fixes, all inside edr-wd locator routing/evidence:
+real trace events. Fixes, all inside edr-ga locator routing/evidence:
 (1) visual_only restored to the strict pixel-margin refusal — the text
 confirmation is now an explicit opt-in (`allow_text_confirmation=False`
 by default) that the visual_only call site never sets, so its outcome is
@@ -1499,7 +1499,7 @@ pure-semantic cleanup dispatch consumed it unconditionally — its real
 action_requested event (resolution=semantic, snapshot OBS-FRESH-4) then
 carried the main step's uia_control_text/text_confirmed/margin, a pure
 audit-provenance distortion (no mis-click, no gate bypass). Minimal
-lifecycle fix per the review's suggestion, all inside edr-wd evidence
+lifecycle fix per the review's suggestion, all inside edr-ga evidence
 routing: (1) every materialization entry — semantic, assertion, cleanup,
 retry and failure paths — clears the slot first, so a confirmation-
 refused or otherwise undispatched action can never lend its provenance

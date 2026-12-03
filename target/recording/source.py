@@ -417,7 +417,7 @@ class QueuedCaptureSource:
         self._flushed = False
         self._worker = threading.Thread(
             target=self._run,
-            name="edr-wd-recording-correlator",
+            name="edr-ga-recording-correlator",
             daemon=True,
         )
         self._worker.start()

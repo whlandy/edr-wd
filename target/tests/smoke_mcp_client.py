@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke test for the EDR-WD MCP HTTP server.
+"""Smoke test for the edr-gui-automation MCP HTTP server.
 
 This script validates the live server workflow end-to-end:
 1. Establish an MCP session over HTTP.
@@ -131,7 +131,7 @@ def parse_tool_json(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Smoke test the EDR-WD MCP server")
+    parser = argparse.ArgumentParser(description="Smoke test the edr-gui-automation MCP server")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument(
         "--gui",
@@ -151,7 +151,7 @@ def main():
         {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "edr-wd-smoke-test", "version": "1.0"},
+            "clientInfo": {"name": "edr-ga-smoke-test", "version": "1.0"},
         },
         1,
     )

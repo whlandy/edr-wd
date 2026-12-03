@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://edr-wd.local/schemas/targets.schema.json",
-  "title": "EDR-WD target configuration",
+  "$id": "https://edr-ga.local/schemas/targets.schema.json",
+  "title": "edr-gui-automation target configuration",
   "type": "object",
   "required": ["default_target", "targets"],
   "properties": {

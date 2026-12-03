@@ -42,7 +42,7 @@ from agent.ssh_runner import run_ssh, scp_to, scp_dir_to, SSHAuthError
 from agent.target_config import verify_observed_identity
 from .payload import WINDOWS_REQUIRED_FILES, validate_local_payload, verify_runtime_tools
 
-AGENT_ROOT = Path(__file__).resolve().parents[2]  # .../edr-wd
+AGENT_ROOT = Path(__file__).resolve().parents[2]  # .../edr-ga
 LOCAL_SCRIPTS = AGENT_ROOT / "target" / "scripts"
 LOCAL_TARGET = AGENT_ROOT / "target"
 
@@ -122,7 +122,7 @@ def _ps_quote(value: str) -> str:
 
     Required because `Test-Path -LiteralPath`, `Get-ScheduledTask`, and
     similar cmdlets receive user-controlled target_root values that may
-    legitimately contain a single quote (e.g. `C:\\Users\\O'Brien\\edr-wd`).
+    legitimately contain a single quote (e.g. `C:\\Users\\O'Brien\\edr-ga`).
     Without this escape, an unescaped quote would terminate the string and
     cause a parse error (or, worse, inject a PowerShell command).
     """
@@ -134,7 +134,7 @@ def _ps_quote(value: str) -> str:
 # enums, NOT numbers (install_task.ps1 sets `Interactive`).
 #
 # Rejected values:  None, Group, ServiceAccount, Batch — none of them give
-# the scheduled task a desktop session usable by EDR-WD GUI automation.
+# the scheduled task a desktop session usable by edr-gui-automation GUI automation.
 # Unknown / empty values are also rejected (fail closed).
 ACCEPTED_LOGON_TYPES: frozenset[str] = frozenset({
     "Password",
@@ -210,7 +210,7 @@ class WindowsLifecycle:
                 "probe",
                 "python_dependencies_missing",
                 (
-                    "Target Python cannot import required EDR-WD runtime "
+                    "Target Python cannot import required edr-gui-automation runtime "
                     f"dependencies: {out[:300]}"
                 ),
                 details=stages,
@@ -272,7 +272,7 @@ class WindowsLifecycle:
         ssh_cfg = cfg["ssh"]
         mcp_cfg = cfg["mcp"]
         port = int(mcp_cfg.get("port", 8765))
-        rule_name = f"EDR-WD MCP {port}"
+        rule_name = f"edr-gui-automation MCP {port}"
         cmd = (
             'powershell -NoProfile -Command "'
             f'$name = \\"{rule_name}\\"; '

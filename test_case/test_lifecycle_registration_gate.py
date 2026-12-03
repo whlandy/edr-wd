@@ -32,7 +32,7 @@ def test_windows_ensure_returns_task_integrity_error(monkeypatch):
     result = lifecycle.ensure_server_running({
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     })
 
     assert result["code"] == "scheduled_task_invalid"
@@ -68,8 +68,8 @@ def test_macos_ensure_returns_launchagent_integrity_error(monkeypatch):
         "ssh": {"host": "127.0.0.1"},
         "mcp": {"port": 8765, "connect_mode": "tunnel"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     })
 

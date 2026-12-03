@@ -168,7 +168,7 @@ def test_generated_fixture_selects_a_replay_mode_that_can_run_its_trace(
     monkeypatch.delenv("EDR_WD_REPLAY_MODE", raising=False)
     fixture_file = tmp_path / "conftest.py"
     fixture_file.write_text(render_conftest(), encoding="utf-8")
-    fixture = runpy.run_path(str(fixture_file))["edr_wd_target"].__wrapped__
+    fixture = runpy.run_path(str(fixture_file))["edr_ga_target"].__wrapped__
     selector = ReplaySelector(
         window={"processName": "EDRClient.exe", "titleRegex": "^EDRClient$"},
         control={} if image_only else {"automationId": "btnApply"},

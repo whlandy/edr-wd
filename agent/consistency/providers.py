@@ -1,4 +1,4 @@
-"""Adapters for Browser Use-like page/API reads and EDR-WD MCP observations.
+"""Adapters for Browser Use-like page/API reads and edr-gui-automation MCP observations.
 
 Both external integrations are injected, so this module does not depend on a
 particular browser Skill transport or product-specific log selector.

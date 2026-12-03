@@ -35,7 +35,7 @@ MACOS_REQUIRED_FILES = CORE_REQUIRED_FILES + (
     "scripts/macos/start_server.sh",
     "scripts/macos/stop_server.sh",
     "scripts/macos/install_launch_agent.sh",
-    "scripts/macos/com.edr-wd.target.plist.template",
+    "scripts/macos/com.edr-ga.target.plist.template",
 )
 
 

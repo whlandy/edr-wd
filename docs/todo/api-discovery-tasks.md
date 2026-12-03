@@ -85,7 +85,7 @@ tracker only, so it never disturbs unrelated uncommitted changes.
 - [ ] Unit tests: `test_case/test_api_discovery/test_orchestrator.py`
 
 ### P3.2 — Artifacts + reports (`artifacts.py`, `report.py`)
-- [ ] `artifacts.py`: run directory `~/Desktop/edr-wd-record/api-discovery/<ts>/`, atomic writes
+- [ ] `artifacts.py`: run directory `~/Desktop/edr-ga-record/api-discovery/<ts>/`, atomic writes
 - [ ] `report.py`: Markdown / HTML / JSON (+ HAR) inventory renderers with provenance & confidence
 - [ ] Unit tests: `test_case/test_api_discovery/test_report.py`
 

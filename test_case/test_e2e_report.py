@@ -66,7 +66,7 @@ def test_write_report_creates_json_and_markdown(tmp_path):
     assert "1 passed, 0 failed, 0 skipped" in markdown
     assert "screenshots/after.png" in markdown
     html_report = (run_dir / "report.html").read_text()
-    assert "EDR-WD E2E Report" in html_report
+    assert "edr-gui-automation E2E Report" in html_report
     assert '<img loading=\'lazy\' src=\'screenshots/after.png\'' in html_report
     assert "1</b>Passed" in html_report
     assert "Operation trace" in html_report

@@ -68,7 +68,7 @@ tests, none of which the P2.1 or P2.2 changes touch).
 Reproduce the baseline:
 
 ```bash
-cd /Users/edr-test/edr-wd
+cd /Users/edr-test/edr-ga
 PYTHONPATH=target:. pytest test_case/ --ignore=test_case/test_e2e -q
 ```
 

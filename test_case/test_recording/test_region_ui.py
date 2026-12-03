@@ -2747,7 +2747,7 @@ def test_child_main_mutex_exit_path_reported(monkeypatch, capsys):
 
     monkeypatch.setattr(rp, "RecorderPanel", FakePanel)
     monkeypatch.setattr(ro, "acquire_panel_instance_mutex",
-                        lambda: (False, "Local\\edr-wd-region-panel-instance"))
+                        lambda: (False, "Local\\edr-ga-region-panel-instance"))
     rp._recorder_panel_child_main()
     assert created == []                     # 不构造面板（不抢热键）
     out = capsys.readouterr().out
@@ -3057,7 +3057,7 @@ def test_child_main_stderr_redirects_to_panel_log(monkeypatch, tmp_path):
 def test_panel_log_path_in_temp():
     from target.recording.recorder_panel import _panel_log_path
     path = _panel_log_path()
-    assert "edr-wd-region-panel.log" in path         # 固定可查的运维入口
+    assert "edr-ga-region-panel.log" in path         # 固定可查的运维入口
 
 
 # ── F34：热键链全量观测（fired/render-fired/loop-exit）────────────────

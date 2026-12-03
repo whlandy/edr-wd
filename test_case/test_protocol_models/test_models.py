@@ -3,7 +3,7 @@ P0.2 acceptance gate — strict models + round-trip + canonical JSON
 (architecture §10 step 1, FR-P0.2-01, FR-P0.2-02, FR-P0.2-08).
 
 Run:
-    cd /Users/whl/AI-Agent/skill/edr-wd
+    cd /Users/whl/AI-Agent/skill/edr-ga
     python3 -m pytest -q test_case/test_protocol_models
 
 Covers:

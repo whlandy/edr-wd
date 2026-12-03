@@ -3,7 +3,7 @@
 The repair layer (trace_repair.py) rewrites what a failed compilation
 already produced; this layer prepares the rerecord: it maps EVERY raw
 business input point — not just the subset the compiler accepted — to an
-edr-wd executable step plan. Events the compiler folded, bound away, or
+edr-ga executable step plan. Events the compiler folded, bound away, or
 refused still appear here, either as their own step or explicitly
 classified as capture lifecycle; the coverage triple (raw events,
 planned, capture-lifecycle) must add up or construction fails, so a

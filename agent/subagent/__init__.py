@@ -1,5 +1,5 @@
 """
-Target-scoped subagents for EDR-WD.
+Target-scoped subagents for edr-gui-automation.
 
 Each TargetSubAgent owns one target's lifecycle/MCP state. The main agent
 should ask the pool for a target agent instead of juggling global sessions.

@@ -27,7 +27,7 @@ def transfer_root() -> Path:
     """Return the only directory exposed by MCP file transfer tools."""
     record_root = Path(
         os.environ.get(
-            "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-wd-record"
+            "EDR_WD_RECORD_DIR", Path.home() / "Desktop" / "edr-ga-record"
         )
     )
     root = Path(os.environ.get("EDR_WD_TRANSFER_DIR", record_root / "transfers"))
@@ -70,7 +70,7 @@ def _sha256(path: Path) -> str:
 
 
 def _staging_path(path: Path) -> Path:
-    return path.with_name(f".{path.name}.edr-wd-upload")
+    return path.with_name(f".{path.name}.edr-ga-upload")
 
 
 def _error(exc: TransferError) -> dict:

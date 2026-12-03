@@ -31,7 +31,7 @@ Windows/macOS 2/2 指向 EDR；显式选择非 EDR 2/2 保持；目标端未知�
 EDRClient 的 Windows/macOS 角色与动作清单现已移到 `target/product_specs/`，与
 Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要和窗口所有权校验；
 `EDRClientAdapter` 只保留 HiSec 特殊启动与日志中心业务意图。`app_profile`
-或命令行 `--profile` 选产品，`edr-wd products` 列出本地已安装项，
+或命令行 `--profile` 选产品，`edr-ga products` 列出本地已安装项，
 `open-app` 用通用的激活→角色聚焦→截图流程。`open-edr` 为兼容旧用法保留。
 
 新增产品的原子实施与量化验收：
@@ -40,7 +40,7 @@ Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要�
 |---|---|---|
 | 1 描述能力 | `target/product_specs/apps.json`、`register_app_catalog()` | 每个应用有安装路径及完整已知窗口表；角色进程非空、角色唯一、动作 ID 均在 backend catalog，非法输入拒绝且不部分注册 |
 | 2 本地装载 | `load_installed_product_specs()`、`get_capability()` | Agent/target 读取同一描述，`profile_id/backend/version/roles/actions` 摘要一致；目标未安装时 `begin_product_run()` 拒绝 |
-| 3 选择产品 | `supported_profiles()`、`get_product_adapter()`、`edr-wd products/open-app` | 正确平台可选，错误平台与未知 ID 明确失败；非 EDR 不调用 `activate_edr` |
+| 3 选择产品 | `supported_profiles()`、`get_product_adapter()`、`edr-ga products/open-app` | 正确平台可选，错误平台与未知 ID 明确失败；非 EDR 不调用 `activate_edr` |
 | 4 意图映射 | `GenericProductAdapter.resolve_intent()`、`execute_intent()` | 一次语义点击、独立结果断言；同窗意图不误判为“已打开”，跨窗角色必须唯一 |
 | 5 实机验收 | `focus_window_role()`、`HybridLocator.resolve()`、目标动作守卫 | 指定进程、窗口、锁和遮挡检查全部通过后才注入；连续两次成功且输出 trace，异常窗口 0 次误点 |
 
@@ -65,7 +65,7 @@ Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要�
 
 - 实时 `execute_live_action()` 接受经摘要验证的脱敏模板，由当前窗口观察动态产生视觉候选，并与控件/OCR 候选一起交给 `HybridLocator`；适配器意图可声明可选视觉模板，但 EDRClient 日志中心尚无审定模板资产。
 - Windows 录制窗口事件订阅以同一安装根目录识别跨进程子窗口，保留真实进程归属；仍需 11.26 目标机验证。
-- `agent/consistency/` 新增端云快照关联、字段对比与限时轮询；Browser Use 取数绑定、EDR-WD 实机抽取及端云联测仍待接入验收。
+- `agent/consistency/` 新增端云快照关联、字段对比与限时轮询；Browser Use 取数绑定、edr-gui-automation 实机抽取及端云联测仍待接入验收。
 - 录制断言新增 `text_time_range` / `window_text_time_range`，支持时间前缀与 `durationSeconds`，并修正 ID 回放被录制时动态文本卡住的问题；离线双模式两轮回放测试已增加。目标机 SSH 状态探测仍超时，不能宣称实机完成。
 - target 新文件已用 Git intent-to-add 纳入 tracked-only 部署清单；未提交也未部署，正式发布必须提交并在目标机完成两轮录制/回放验收。
 
@@ -213,7 +213,7 @@ Windows 现有 `window_scope.py` 的纯函数可作为统一守卫的起点；�
 
 窗口已经打开时，适配器先判断是否满足结果状态，避免重复点击；若打开但内容错误，返回明确失败并保存证据。`edrclient.log_center.select_tab` 等意图依照相同模式声明页签、页面可见性或日志行变化断言。业务文本、别名和期望状态属于适配器，不能硬编码进 `HybridLocator` 或 OS backend。
 
-云端控制台与端侧一致性场景可在更高层编排：浏览器侧 Skill 获取云端状态或接口响应，EDR-WD 提供终端观察与断言，按设备/策略/时间窗口关联并等待同步；该编排不改变本设计中的客户端定位与窗口安全边界。
+云端控制台与端侧一致性场景可在更高层编排：浏览器侧 Skill 获取云端状态或接口响应，edr-gui-automation 提供终端观察与断言，按设备/策略/时间窗口关联并等待同步；该编排不改变本设计中的客户端定位与窗口安全边界。
 
 ## 9. 实施顺序与验收
 

@@ -1,4 +1,4 @@
-# Contributing to edr-wd
+# Contributing to edr-ga
 
 ## 开发规范
 

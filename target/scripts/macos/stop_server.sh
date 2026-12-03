@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# stop_server.sh — Stop the EDR-WD MCP server.
+# stop_server.sh — Stop the edr-gui-automation MCP server.
 #
 # Stops in this order, all best-effort:
 #   1. PID file (logs/server.pid by default).  Verifies the recorded
@@ -17,7 +17,7 @@
 #   0  — at least one matching process was stopped, or nothing was running
 #   1  — lsof not available AND no pidfile to fall back on
 #   2  — bad arguments
-#   3  — conflict: a non-edr-wd process is holding the port and was
+#   3  — conflict: a non-edr-ga process is holding the port and was
 #        left alone (reported, not killed)
 
 set -euo pipefail
@@ -112,7 +112,7 @@ if command -v lsof >/dev/null 2>&1; then
     fi
   done
   if [[ -n "${conflicts}" ]]; then
-    echo "stop_server.sh: NOT killing non-edr-wd processes on port ${PORT}:${conflicts}" >&2
+    echo "stop_server.sh: NOT killing non-edr-ga processes on port ${PORT}:${conflicts}" >&2
     echo "stop_server.sh: run 'lsof -iTCP:${PORT} -sTCP:LISTEN' to identify them" >&2
   fi
 else

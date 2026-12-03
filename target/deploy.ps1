@@ -16,7 +16,7 @@ function Get-TargetRoot {
 }
 
 function Write-Guide {
-    Write-Host "EDR-WD target deploy" -ForegroundColor Cyan
+    Write-Host "edr-gui-automation target deploy" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "Typical workflow:" -ForegroundColor Gray
     Write-Host "  1. Register the scheduled task:" -ForegroundColor Gray

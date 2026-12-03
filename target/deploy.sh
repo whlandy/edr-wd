@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — macOS unified deployment entry point for EDR-WD MCP server.
+# deploy.sh — macOS unified deployment entry point for edr-gui-automation MCP server.
 #
 # Mirrors target/deploy.ps1 (Windows) in interface and behaviour.
 # Does NOT install Python dependencies; fastmcp must be set up separately
@@ -26,7 +26,7 @@
 #   3  — dependency check failed (fastmcp missing)
 #   4  — LaunchAgent not registered (install first)
 #   5  — server not reachable
-#   6  — port conflict (non-edr-wd process on port)
+#   6  — port conflict (non-edr-ga process on port)
 
 set -euo pipefail
 
@@ -76,7 +76,7 @@ if [[ -n "${PYTHON_PATH}" ]]; then
 fi
 
 SCRIPTS_DIR="${TARGET_ROOT}/scripts/macos"
-LABEL="com.edr-wd.target"
+LABEL="com.edr-ga.target"
 LOG_DIR="${TARGET_ROOT}/logs"
 
 # ── Helpers ────────────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ check_mcp_responding() {
     curl -s --max-time 5 -X POST "${url}" \
       -H "Content-Type: application/json" \
       -H "Accept: application/json, text/event-stream" \
-      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"edr-wd-deploy","version":"1.0"}}}' \
+      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"edr-ga-deploy","version":"1.0"}}}' \
       2>/dev/null || true
   )"
   if [[ -z "${body}" ]]; then
@@ -165,7 +165,7 @@ if not result.get("protocolVersion"):
 # ── Actions ─────────────────────────────────────────────────────────────────
 
 do_guide() {
-  echo "EDR-WD target deploy (macOS)"
+  echo "edr-gui-automation target deploy (macOS)"
   echo ""
   echo "Usage: $0 --action <ACTION> [OPTIONS]"
   echo ""
@@ -201,7 +201,7 @@ do_guide() {
   echo "  3 — fastmcp not installed (run: pip install -e .)"
   echo "  4 — LaunchAgent not registered (run: --action install first)"
   echo "  5 — server not reachable"
-  echo "  6 — port conflict (non-edr-wd process holding the port)"
+  echo "  6 — port conflict (non-edr-ga process holding the port)"
   exit 0
 }
 

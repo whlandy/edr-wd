@@ -18,7 +18,7 @@ packaging/pyinstaller/
 
 ## Spec contract (mcp.spec)
 
-- entry point: `agent/cli.py` — the same `edr-wd` console-script `main`.
+- entry point: `agent/cli.py` — the same `edr-ga` console-script `main`.
 - output name: `mcp` (Windows bootloader appends `.exe`), onedir COLLECT
   layout so bundle contents stay auditable before a release.
 - paths derive from `SPECPATH` — no drive-letter literals.

@@ -1,5 +1,5 @@
 """
-target_manager.py — Multi-target lifecycle management for EDR-WD.
+target_manager.py — Multi-target lifecycle management for edr-gui-automation.
 
 Orchestrates target selection, server lifecycle (install/ensure/stop),
 health checking. Delegates SSH to ssh_runner, MCP to mcp_manager, and

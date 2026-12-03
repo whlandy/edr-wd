@@ -289,7 +289,7 @@ class WindowsLowLevelHookDriver:
         self._emit = emit
         self._ready.clear()
         self._startup_error = None
-        self._thread = threading.Thread(target=self._run, name="edr-wd-windows-hooks", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="edr-ga-windows-hooks", daemon=True)
         self._thread.start()
         if not self._ready.wait(timeout=5):
             raise RecordingModelError("recording_permission_missing", "Windows hook startup timed out")
@@ -3130,7 +3130,7 @@ class WindowsWinEventDriver:
         self._startup_error = None
         self._titles.clear()
         self._thread = threading.Thread(
-            target=self._run, name="edr-wd-recording-window-events", daemon=True,
+            target=self._run, name="edr-ga-recording-window-events", daemon=True,
         )
         self._thread.start()
         if not self._ready.wait(timeout=5):

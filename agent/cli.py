@@ -401,7 +401,7 @@ def _decision_block(
 
 def _render_evidence_md(evidence: dict) -> str:
     lines = [
-        "# EDR-WD CLI Evidence",
+        "# edr-gui-automation CLI Evidence",
         "",
         f"- Target: `{evidence.get('target')}`",
         f"- Tool: `{evidence.get('tool')}`",
@@ -1526,7 +1526,7 @@ def _recover_result_store():
     from target.recording.result_store import RecordingResultStore
     return RecordingResultStore(Path(_os.environ.get(
         "EDR_WD_RECORDING_RESULTS",
-        str(Path.home() / ".edr-wd" / "recording-results"))))
+        str(Path.home() / ".edr-ga" / "recording-results"))))
 
 
 def _recover_attempt_ledger(root):

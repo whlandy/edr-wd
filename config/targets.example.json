@@ -34,11 +34,11 @@
         }
       },
       "file_transfer": {
-        "remote_root": "C:\\Users\\<TARGET_USER>\\Desktop\\edr-wd-record\\transfers"
+        "remote_root": "C:\\Users\\<TARGET_USER>\\Desktop\\edr-ga-record\\transfers"
       },
       "windows": {
         "python_path": "C:\\Program Files\\Python313\\python.exe",
-        "target_root": "C:\\Users\\<TARGET_USER>\\Desktop\\edr-wd\\target",
+        "target_root": "C:\\Users\\<TARGET_USER>\\Desktop\\edr-ga\\target",
         "task_name": "StartEDRMCP",
         "run_with_highest_privileges": true
       }
@@ -72,13 +72,13 @@
         }
       },
       "file_transfer": {
-        "remote_root": "/Users/<TARGET_USER>/Desktop/edr-wd-record/transfers"
+        "remote_root": "/Users/<TARGET_USER>/Desktop/edr-ga-record/transfers"
       },
       "macos": {
         "python_path": "/opt/homebrew/bin/python3",
-        "root": "/Users/<TARGET_USER>/edr-wd/target",
+        "root": "/Users/<TARGET_USER>/edr-ga/target",
         "backend": "macos_accessibility",
-        "launch_name": "com.edr-wd.target"
+        "launch_name": "com.edr-ga.target"
       }
     }
   }

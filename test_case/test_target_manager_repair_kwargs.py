@@ -39,7 +39,7 @@ def test_stop_server_repair_false_does_not_cascade(monkeypatch):
                 "platform": "macos",
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
-                "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+                "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
             }
 
     class FakeLifecycle:
@@ -82,7 +82,7 @@ def test_stop_server_repair_true_cascades_on_incomplete(monkeypatch):
                 "platform": "macos",
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
-                "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+                "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
             }
 
     class FakeLifecycle:
@@ -143,7 +143,7 @@ def test_stop_server_repair_true_recoverable_flag_set(monkeypatch):
                 "platform": "macos",
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
-                "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+                "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
             }
 
     class FakeLifecycle:
@@ -185,8 +185,8 @@ def test_stop_server_failed_repair_is_not_recoverable(monkeypatch):
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
                 "macos": {
-                    "root": "/Users/admin/edr-wd/target",
-                    "launch_name": "com.edr-wd.target",
+                    "root": "/Users/admin/edr-ga/target",
+                    "launch_name": "com.edr-ga.target",
                 },
             }
 
@@ -226,7 +226,7 @@ def test_stop_server_non_cascade_errors_have_no_recoverable_flag(monkeypatch):
                 "platform": "macos",
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
-                "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+                "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
             }
 
     class FakeLifecycle:
@@ -262,7 +262,7 @@ def test_stop_server_repair_true_does_not_cascade_on_other_errors(monkeypatch):
                 "platform": "macos",
                 "ssh": {"host": "127.0.0.1"},
                 "mcp": {"port": 8765, "connect_mode": "tunnel"},
-                "macos": {"root": "/Users/admin/edr-wd/target", "launch_name": "com.edr-wd.target"},
+                "macos": {"root": "/Users/admin/edr-ga/target", "launch_name": "com.edr-ga.target"},
             }
 
     class FakeLifecycle:

@@ -145,7 +145,7 @@
       "type": "object"
     }
   },
-  "$id": "https://edr-wd.local/schemas/plan.schema.json",
+  "$id": "https://edr-ga.local/schemas/plan.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Wire schema for the planner's structured-output plan. Schema version `plan_schema.v1`.",

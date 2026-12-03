@@ -23,7 +23,7 @@
 
 ## 2. 现状与占用基线
 
-核查仓库：`/Users/edr-test/ai-projects/edr-wd`，代码快照 `e8afe18`。
+核查仓库：`/Users/edr-test/ai-projects/edr-ga`，代码快照 `e8afe18`。
 
 | 已盘点目录 | 文件数 | 逻辑字节 | 目录内部完全相同的重复字节 |
 | --- | ---: | ---: | ---: |
@@ -35,13 +35,13 @@
 
 这是扫描集合的理论上限，不是承诺可直接释放的空间：其中有独立审计、实验和测试材料，不能全部当作某一轨迹的可删副本。硬链接/文件系统压缩也会影响物理占用，验收须同时报告逻辑大小与实际分配块数。
 
-另有 `/Users/edr-test/Desktop/edr-wd-record/`，`du -sk` 为 15,200 KiB，未包含在上述去重统计。Windows 端持久结果也未纳入本机统计，不能据此声称全环境节省量。
+另有 `/Users/edr-test/Desktop/edr-ga-record/`，`du -sk` 为 15,200 KiB，未包含在上述去重统计。Windows 端持久结果也未纳入本机统计，不能据此声称全环境节省量。
 
 实际入口分散：
 
 - `agent/recording/artifacts.py`：`output_root/safe_test_name(name)` 下同时写 raw/case/golden/compile-report/pytest/MAA；同名路径可能复用。
 - `agent/recording/collection.py`：已有真实收集链，应继续复用。
-- `agent/e2e_report.py`：默认写桌面 `edr-wd-record/result-report/<时间>/`，默认生成 JSON/Markdown/HTML。
+- `agent/e2e_report.py`：默认写桌面 `edr-ga-record/result-report/<时间>/`，默认生成 JSON/Markdown/HTML。
 - `agent/trace/runs.py`：已有 `RunContext`/manifest/attempt 布局，不另造第二本运行账。
 - `target/artifacts.py`：截图默认写桌面根的 `artifacts/screenshots/`。
 - `target/recording/result_store.py`：目标机按 session 持久 raw/captures，收集后只标记、不自动删除。
@@ -52,7 +52,7 @@
 默认复用现有 `EDR_WD_RECORD_DIR` 根，不再增加另一个默认根：
 
 ```text
-<EDR_WD_RECORD_DIR>/                    # 默认 ~/Desktop/edr-wd-record
+<EDR_WD_RECORD_DIR>/                    # 默认 ~/Desktop/edr-ga-record
   trajectories/
     TRJ-<uuid>/                        # 稳定ID；名称仅作显示，不作唯一键
       manifest.json                    # 版本、来源、路径、hash、状态、关联ID

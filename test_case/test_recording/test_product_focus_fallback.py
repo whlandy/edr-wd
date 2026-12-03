@@ -35,7 +35,7 @@ from agent.trace.store import TraceStore
 
 pytestmark = pytest.mark.unit
 
-TITLE = "EDR-WD Native Recording QA [qa-dsh-fixed-1025]"
+TITLE = "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"
 TITLE_REGEX = r"^EDR\-WD Native Recording QA \[qa\-dsh\-fixed\-1025\]$"
 PROCESS = "powershell.exe"
 

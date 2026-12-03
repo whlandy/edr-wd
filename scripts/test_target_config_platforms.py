@@ -96,9 +96,9 @@ def main() -> int:
         "mcp": {"host": "0.0.0.0", "port": 8765, "path": "/mcp", "connect_mode": "direct", "tunnel": {"enabled": False, "local_port": 18765}},
         "macos": {
             "python_path": "/opt/homebrew/bin/python3",
-            "root": "/Users/x/edr-wd/target",
+            "root": "/Users/x/edr-ga/target",
             "backend": "macos_accessibility",
-            "launch_name": "com.edr-wd.target",
+            "launch_name": "com.edr-ga.target",
         },
     }
     errs = _validate_platform_specific(_normalize_target(dict(macos_raw)))

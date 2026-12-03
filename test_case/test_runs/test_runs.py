@@ -11,7 +11,7 @@ Covers:
   * test_manifest_schema_version
 
 Run:
-    cd /Users/edr-test/edr-wd
+    cd /Users/edr-test/edr-ga
     PYTHONPATH=target:. python3 -m pytest test_case/test_runs -q
 """
 

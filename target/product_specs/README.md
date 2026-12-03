@@ -3,7 +3,7 @@
 All registered applications are managed in one target-owned file:
 [`apps.json`](apps.json). `default_app` is `edrclient`; when a target omits
 `app_profile`, the platform's EDRClient profile is selected. An explicit
-`app_profile` still selects another application. `edr-wd products` shows the
+`app_profile` still selects another application. `edr-ga products` shows the
 registered apps, platform paths, and complete declared window inventory.
 
 Each `apps[]` entry has an `app_id`, display `name`, and one or more platform
@@ -22,7 +22,7 @@ Each `apps[]` entry has an `app_id`, display `name`, and one or more platform
   explicit result assertions; longer workflows need a reviewed adapter.
 
 To add software, add an `apps[]` entry (or a new platform profile under an
-existing app), validate it with the offline tests and `edr-wd products`, then
+existing app), validate it with the offline tests and `edr-ga products`, then
 deploy the tracked target payload. Do not put credentials, shell commands, or
 runtime PID/HWND values in the catalog. The target uses only its locally
 installed path; an MCP caller cannot supply an arbitrary executable path.

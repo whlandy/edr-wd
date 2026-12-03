@@ -43,7 +43,7 @@ def test_install_file_argument_uses_double_quotes_not_single(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\Users\\admin\\Desktop\\edr-wd",
+            "target_root": "C:\\Users\\admin\\Desktop\\edr-ga",
             "task_name": "StartEDRMCP",
         },
     }
@@ -65,7 +65,7 @@ def test_install_file_path_is_pure_backslash_windows_path(monkeypatch):
         "ssh": {"host": "127.0.0.1"},
         "windows": {
             # Forward-slash config must also arrive as a Windows path.
-            "target_root": "C:/Users/admin/Desktop/edr-wd",
+            "target_root": "C:/Users/admin/Desktop/edr-ga",
             "task_name": "StartEDRMCP",
         },
     }
@@ -74,11 +74,11 @@ def test_install_file_path_is_pure_backslash_windows_path(monkeypatch):
 
     assert result["ok"] is True
     cmd = _install_cmd_for(commands)
-    assert "C:\\Users\\admin\\Desktop\\edr-wd\\scripts\\install_task.ps1" in cmd, (
+    assert "C:\\Users\\admin\\Desktop\\edr-ga\\scripts\\install_task.ps1" in cmd, (
         f"-File path must be pure-backslash; got: {cmd}"
     )
     # -TargetRoot is a PowerShell-side value: backslash form, double-quoted.
-    assert '-TargetRoot "C:\\Users\\admin\\Desktop\\edr-wd"' in cmd, cmd
+    assert '-TargetRoot "C:\\Users\\admin\\Desktop\\edr-ga"' in cmd, cmd
     assert '-TaskName "StartEDRMCP"' in cmd, cmd
 
 
@@ -99,7 +99,7 @@ def test_install_missing_python_does_not_upload_or_register_task(monkeypatch):
 
     result = lifecycle.install({
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\Users\\admin\\Desktop\\edr-wd"},
+        "windows": {"target_root": "C:\\Users\\admin\\Desktop\\edr-ga"},
     })
 
     assert not result["ok"] and result["stage"] == "install"

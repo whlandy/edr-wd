@@ -33,7 +33,7 @@ def _config(name: str = "2.26-edr-win26-win11") -> dict:
                 },
                 "windows": {
                     "python_path": "C:/Python/python.exe",
-                    "target_root": "C:/edr-wd/target",
+                    "target_root": "C:/edr-ga/target",
                     "task_name": "StartEDRMCP",
                 },
             }

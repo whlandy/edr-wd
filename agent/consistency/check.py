@@ -1,7 +1,7 @@
-"""Correlate Browser-Use cloud evidence with EDR-WD client observations.
+"""Correlate Browser-Use cloud evidence with edr-gui-automation client observations.
 
 The caller supplies two read-only fetch functions. The cloud fetcher is the
-Browser-Use Skill boundary; the client fetcher is the EDR-WD MCP boundary.
+Browser-Use Skill boundary; the client fetcher is the edr-gui-automation MCP boundary.
 This module never stores raw page content, credentials, or screenshots.
 """
 

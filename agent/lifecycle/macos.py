@@ -16,7 +16,7 @@ Scripts uploaded by install() (target/scripts/macos/):
   - install_launch_agent.sh
   - start_server.sh
   - stop_server.sh
-  - com.edr-wd.target.plist.template
+  - com.edr-ga.target.plist.template
 
 Start trigger:  `launchctl kickstart -k gui/$(id -u)/<launch_name>`
 Stop by port:   `lsof -tiTCP:<port> -sTCP:LISTEN | xargs -r kill -TERM`
@@ -175,7 +175,7 @@ class MacOSLifecycle:
                 "probe",
                 "python_dependencies_missing",
                 (
-                    "Target Python cannot import required EDR-WD runtime "
+                    "Target Python cannot import required edr-gui-automation runtime "
                     f"dependencies: {out[:300]}"
                 ),
                 details=stages,
@@ -761,7 +761,7 @@ class MacOSLifecycle:
             "start_server.sh",
             "stop_server.sh",
             "install_launch_agent.sh",
-            "com.edr-wd.target.plist.template",
+            "com.edr-ga.target.plist.template",
         ]:
             local = LOCAL_SCRIPTS / script
             if not local.exists():

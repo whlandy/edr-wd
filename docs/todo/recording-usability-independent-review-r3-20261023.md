@@ -1,6 +1,6 @@
 # ZCode R2 产出独立复验（R3）
 
-2026-10-23；仓库 `/Users/edr-test/ai-projects/edr-wd`；HEAD `8a5374afff5180041fd9cfe41584191ec3790fc7`。本轮仅检查，不修业务代码、不修改测试期望、不下发返工、不推送或部署。
+2026-10-23；仓库 `/Users/edr-test/ai-projects/edr-ga`；HEAD `8a5374afff5180041fd9cfe41584191ec3790fc7`。本轮仅检查，不修业务代码、不修改测试期望、不下发返工、不推送或部署。
 
 ## 结论
 

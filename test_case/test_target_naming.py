@@ -1,4 +1,4 @@
-"""Contract tests for canonical EDR-WD target names."""
+"""Contract tests for canonical edr-gui-automation target names."""
 
 import json
 
@@ -80,7 +80,7 @@ def _write_windows_config(tmp_path, name):
                         },
                         "windows": {
                             "python_path": "python",
-                            "target_root": "C:\\edr-wd\\target",
+                            "target_root": "C:\\edr-ga\\target",
                             "task_name": "StartEDRMCP",
                         },
                     }

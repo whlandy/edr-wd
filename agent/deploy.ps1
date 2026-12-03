@@ -63,7 +63,7 @@ function Invoke-PythonSnippet {
 }
 
 function Write-Guide {
-    Write-Host "EDR-WD agent deploy" -ForegroundColor Cyan
+    Write-Host "edr-gui-automation agent deploy" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "Configuration workflow:" -ForegroundColor Gray
     Write-Host "  1. Generate config skeleton:" -ForegroundColor Gray
@@ -87,7 +87,7 @@ function Write-Guide {
     Write-Host "Notes:" -ForegroundColor Gray
     Write-Host "  - Uses config/targets.local.json or EDR_WD_CONFIG." -ForegroundColor Gray
     Write-Host "  - Windows and macOS targets share the same Python orchestration." -ForegroundColor Gray
-    Write-Host "  - For Windows shell users, agent/edr-wd.sh remains available on POSIX hosts." -ForegroundColor Gray
+    Write-Host "  - For Windows shell users, agent/edr-ga.sh remains available on POSIX hosts." -ForegroundColor Gray
 }
 
 $RepoRoot = Get-RepoRoot

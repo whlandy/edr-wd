@@ -37,7 +37,7 @@ except ImportError:
         physical_activation_required,
     )
 
-logger = logging.getLogger("edr_wd.pywinauto_client")
+logger = logging.getLogger("edr_ga.pywinauto_client")
 
 try:
     from automation.native_pointer import send_left_click

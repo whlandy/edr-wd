@@ -1,4 +1,4 @@
-# EDR-WD Architecture Overview
+# edr-gui-automation Architecture Overview
 
 This document describes the current architecture. Completed phase plans and
 implementation notes should not live here; keep them out of the repository once
@@ -6,7 +6,7 @@ their rules are captured in `SKILL.md`, `references/`, tests, or code.
 
 ## Core Model
 
-`edr-wd` separates the agent machine from the target machine.
+`edr-ga` separates the agent machine from the target machine.
 
 ```text
 agent
@@ -33,7 +33,7 @@ lifecycle and automation path.
 
 ## Connection Modes
 
-EDR-WD keeps three connection modes:
+edr-gui-automation keeps three connection modes:
 
 | Mode | Purpose |
 |---|---|

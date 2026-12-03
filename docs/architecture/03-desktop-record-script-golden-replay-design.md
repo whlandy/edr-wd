@@ -3,8 +3,8 @@
 ## Status
 
 - State: active implementation design (progress is tracked separately)
-- Intended implementer: EDR-WD maintainers or a coding agent
-- Review owner: EDR-WD maintainers
+- Intended implementer: edr-gui-automation maintainers or a coding agent
+- Review owner: edr-gui-automation maintainers
 - Initial recording schema: `edr.desktop-recording/v1`
 - Initial compiled-case schema: `edr.desktop-recorded-case/v1`
 - Initial golden schema: `edr.desktop-golden-trace/v1`
@@ -14,7 +14,7 @@
 > `docs/todo/desktop-recording-golden-replay.md`. “当前缺口” below describes
 > the baseline when this design was approved, not the latest code state.
 
-本文定义 EDR-WD 补齐以下三个能力的实现契约：
+本文定义 edr-gui-automation 补齐以下三个能力的实现契约：
 
 1. 捕获用户在桌面应用中的人工操作；
 2. 将录制结果生成可审阅、可执行的测试脚本；
@@ -25,7 +25,7 @@ evidence 和 report，不创建第二套 GUI 执行框架。
 
 ## 1. 当前缺口
 
-EDR-WD 已经能够：
+edr-gui-automation 已经能够：
 
 - 通过 Windows UIA 或 macOS Accessibility 观察窗口和控件；
 - 执行 `gui.click`、`gui.type_text`、`gui.select`、scroll、drag 等动作；
@@ -153,19 +153,19 @@ Pause/Resume、显式断言入口和 agent heartbeat 都续租，纯噪声或作
 ### 6.2 CLI
 
 ```bash
-edr-wd --target TARGET record start \
+edr-ga --target TARGET record start \
   --name policy-flow \
   --process-name EDRClient.exe \
   --window-title '^EDRClient$'
 
-edr-wd --target TARGET record status
-edr-wd --target TARGET record pause
-edr-wd --target TARGET record resume
-edr-wd --target TARGET record assert
-edr-wd --target TARGET record stop
+edr-ga --target TARGET record status
+edr-ga --target TARGET record pause
+edr-ga --target TARGET record resume
+edr-ga --target TARGET record assert
+edr-ga --target TARGET record stop
 
-edr-wd record compile recordings/policy-flow/recording.json
-edr-wd --target TARGET replay recordings/policy-flow/golden-trace.json
+edr-ga record compile recordings/policy-flow/recording.json
+edr-ga --target TARGET replay recordings/policy-flow/golden-trace.json
 ```
 
 `record start` 必须先完成 connect、window lock 和 ownership verification。作用域缺失、
@@ -462,7 +462,7 @@ ready 测试。事件中显式 `captureError` 同样使对应步骤 incomplete�
 
 - recorder 状态指示器中的“添加断言”；
 - 全局快捷键，例如 `Ctrl+Shift+A` / `Cmd+Shift+A`；
-- `edr-wd --target TARGET record assert` 管理命令。
+- `edr-ga --target TARGET record assert` 管理命令。
 
 入口打开 target-local assertion editor，默认选择鼠标悬停或当前 focused control，但只有
 用户点击“确认”后才保存。
@@ -576,7 +576,7 @@ ID 作为当前事件的 `beforeCapture`。因此第一个步骤的 before 指�
 ### 11.1 产物目录
 
 ```text
-~/Desktop/edr-wd-record/recordings/<flow>/
+~/Desktop/edr-ga-record/recordings/<flow>/
   recording.json
   case.json
   golden-trace.json
@@ -646,13 +646,13 @@ Compiler 不允许：
 from agent.recording.replay import replay_golden_trace
 
 
-def test_policy_flow(edr_wd_target, edr_wd_golden):
-    result = replay_golden_trace(edr_wd_target, edr_wd_golden)
+def test_policy_flow(edr_ga_target, edr_ga_golden):
+    result = replay_golden_trace(edr_ga_target, edr_ga_golden)
     assert result.task_success, result.summary
 ```
 
 两个 fixture 由同目录的 `conftest.py` 提供，runtime 由
-`agent/recording/runtime.py:build_replay_runtime` 组装 —— `edr-wd replay` 走的是同一个
+`agent/recording/runtime.py:build_replay_runtime` 组装 —— `edr-ga replay` 走的是同一个
 函数。**这里不允许出现第二份组装实现**：两份必然分叉，而分叉只在真机上暴露（per-call
 timeout 和逐步窗口聚焦都是后加的，第二份实现必然漏掉）。
 
@@ -1020,7 +1020,7 @@ click/type/select 同批进行。
 
 ## 20. 验收标准
 
-以下全部满足后，才能宣称 EDR-WD 具备这三个能力：
+以下全部满足后，才能宣称 edr-gui-automation 具备这三个能力：
 
 ### 捕获人工操作
 
@@ -1033,7 +1033,7 @@ click/type/select 同批进行。
 ### 生成可执行脚本
 
 - 每次录制生成 `case.json`、golden trace 和 pytest；
-- 脚本通过公共 EDR-WD runner 执行，不含私有临时代码；
+- 脚本通过公共 edr-gui-automation runner 执行，不含私有临时代码；
 - 不含 observation-local IDs、固定 PID 或未声明绝对坐标；
 - unsupported/ambiguous/secret review 使产物 incomplete；
 - 同一 canonical input 的生成结果确定且可重建。

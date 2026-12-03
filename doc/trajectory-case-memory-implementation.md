@@ -4,7 +4,7 @@
 
 - `public`：`ddedb77c5fa0d9fc382294adb7b44e0a926572b9`，本次开发前的已提交代码，不包含案例记忆功能。保留原有 recovery，未改变 GitHub 仓库可见性。
 - `feat/trajectory-case-memory`：首版功能提交 `fb647ea`，独立 worktree `/Users/edr-test/ai-projects/edr-ga-case-memory`。本报告作为后续文档提交，不改变受测运行代码。
-- 原 `/Users/edr-test/ai-projects/edr-wd` 仍在 hermes-remote；菜单修复及其他未提交 WIP 未合入本功能，也未被移动、覆盖或清理。
+- 原 `/Users/edr-test/ai-projects/edr-ga` 仍在 hermes-remote；菜单修复及其他未提交 WIP 未合入本功能，也未被移动、覆盖或清理。
 
 ## 已实现
 
@@ -52,7 +52,7 @@
 
 ```bash
 cd /Users/edr-test/ai-projects/edr-ga-case-memory
-/Users/edr-test/ai-projects/edr-wd/.venv/bin/python -m agent.cli \
+/Users/edr-test/ai-projects/edr-ga/.venv/bin/python -m agent.cli \
   memory --record-root recordings search compile_transition_unbound
 ```
 

@@ -36,7 +36,7 @@ def test_windows_target_integrity_all_present(monkeypatch):
     lifecycle = WindowsLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -74,7 +74,7 @@ def test_windows_target_integrity_partial_missing(monkeypatch):
     lifecycle = WindowsLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -103,7 +103,7 @@ def test_windows_target_integrity_strips_whitespace_and_lowercases(monkeypatch):
     lifecycle = WindowsLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -126,7 +126,7 @@ def test_windows_task_integrity_task_missing(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\edr-wd\\target",
+            "target_root": "C:\\edr-ga\\target",
             "task_name": "StartEDRMCP",
         },
     }
@@ -155,7 +155,7 @@ def test_windows_task_integrity_action_command_mismatch(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\edr-wd\\target",
+            "target_root": "C:\\edr-ga\\target",
             "task_name": "StartEDRMCP",
         },
     }
@@ -175,7 +175,7 @@ def test_windows_task_integrity_logon_type_none(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (
             0,
-            "cmd=C:\\edr-wd\\target\\scripts\\start_server.ps1\nlogonType=None",
+            "cmd=C:\\edr-ga\\target\\scripts\\start_server.ps1\nlogonType=None",
         )
 
     monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
@@ -184,7 +184,7 @@ def test_windows_task_integrity_logon_type_none(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\edr-wd\\target",
+            "target_root": "C:\\edr-ga\\target",
             "task_name": "StartEDRMCP",
         },
     }
@@ -207,7 +207,7 @@ def test_windows_task_integrity_valid(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (
             0,
-            "cmd=C:\\edr-wd\\target\\scripts\\start_server.ps1\nlogonType=Interactive",
+            "cmd=C:\\edr-ga\\target\\scripts\\start_server.ps1\nlogonType=Interactive",
         )
 
     monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
@@ -216,7 +216,7 @@ def test_windows_task_integrity_valid(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\edr-wd\\target",
+            "target_root": "C:\\edr-ga\\target",
             "task_name": "StartEDRMCP",
         },
     }
@@ -239,7 +239,7 @@ def test_windows_task_integrity_accepts_script_in_powershell_arguments(monkeypat
         lambda *_args, **_kwargs: (
             0,
             "cmd=powershell.exe\n"
-            "args=-NoProfile -File \"C:\\edr-wd\\target\\scripts\\start_server.ps1\"\n"
+            "args=-NoProfile -File \"C:\\edr-ga\\target\\scripts\\start_server.ps1\"\n"
             "logonType=InteractiveToken",
         ),
     )
@@ -247,7 +247,7 @@ def test_windows_task_integrity_accepts_script_in_powershell_arguments(monkeypat
         {
             "ssh": {"host": "127.0.0.1"},
             "windows": {
-                "target_root": "C:\\edr-wd\\target",
+                "target_root": "C:\\edr-ga\\target",
                 "task_name": "StartEDRMCP",
             },
         }
@@ -276,7 +276,7 @@ def test_macos_target_integrity_all_present(monkeypatch):
     lifecycle = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target"},
+        "macos": {"root": "/Users/admin/edr-ga/target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -301,7 +301,7 @@ def test_macos_target_integrity_partial_missing(monkeypatch):
     lifecycle = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target"},
+        "macos": {"root": "/Users/admin/edr-ga/target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -328,8 +328,8 @@ def test_macos_launchagent_integrity_plist_missing(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -351,7 +351,7 @@ def test_macos_launchagent_integrity_label_mismatch(monkeypatch):
     <string>com.wrong-label</string>
     <key>ProgramArguments</key>
     <array>
-      <string>/Users/admin/edr-wd/target/scripts/macos/start_server.sh</string>
+      <string>/Users/admin/edr-ga/target/scripts/macos/start_server.sh</string>
     </array>
   </dict>
 </plist>"""
@@ -365,8 +365,8 @@ def test_macos_launchagent_integrity_label_mismatch(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -389,8 +389,8 @@ def test_macos_launchagent_label_must_match_label_field(monkeypatch):
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/Users/admin/edr-wd/target/scripts/macos/start_server.sh</string>
-    <string>com.edr-wd.target</string>
+    <string>/Users/admin/edr-ga/target/scripts/macos/start_server.sh</string>
+    <string>com.edr-ga.target</string>
   </array>
 </dict>
 </plist>"""
@@ -403,8 +403,8 @@ def test_macos_launchagent_label_must_match_label_field(monkeypatch):
     result = MacOSLifecycle()._launchagent_integrity({
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     })
 
@@ -421,7 +421,7 @@ def test_macos_launchagent_integrity_program_mismatch(monkeypatch):
 <plist>
   <dict>
     <key>Label</key>
-    <string>com.edr-wd.target</string>
+    <string>com.edr-ga.target</string>
     <key>ProgramArguments</key>
     <array>
       <string>/some/other/path/start_server.sh</string>
@@ -438,8 +438,8 @@ def test_macos_launchagent_integrity_program_mismatch(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -458,11 +458,11 @@ def test_macos_launchagent_integrity_valid(monkeypatch):
 <plist>
   <dict>
     <key>Label</key>
-    <string>com.edr-wd.target</string>
+    <string>com.edr-ga.target</string>
     <key>ProgramArguments</key>
     <array>
       <string>/bin/bash</string>
-      <string>/Users/admin/edr-wd/target/scripts/macos/start_server.sh</string>
+      <string>/Users/admin/edr-ga/target/scripts/macos/start_server.sh</string>
     </array>
   </dict>
 </plist>"""
@@ -476,8 +476,8 @@ def test_macos_launchagent_integrity_valid(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -485,13 +485,13 @@ def test_macos_launchagent_integrity_valid(monkeypatch):
 
     assert result["ok"] is True
     assert result["stage"] == "launchagent"
-    assert result["data"]["label"] == "com.edr-wd.target"
-    assert result["data"]["target_root"] == "/Users/admin/edr-wd/target"
+    assert result["data"]["label"] == "com.edr-ga.target"
+    assert result["data"]["target_root"] == "/Users/admin/edr-ga/target"
     # The matched argument should reference the start script
     assert "start_server" in result["data"]["matched_program_arg"]
     assert result["data"]["program_arguments"] == [
         "/bin/bash",
-        "/Users/admin/edr-wd/target/scripts/macos/start_server.sh",
+        "/Users/admin/edr-ga/target/scripts/macos/start_server.sh",
     ]
 
 
@@ -511,7 +511,7 @@ def test_windows_target_integrity_ssh_exception(monkeypatch):
     lifecycle = WindowsLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -538,7 +538,7 @@ def test_windows_target_integrity_ssh_nonzero_rc(monkeypatch):
     lifecycle = WindowsLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "windows": {"target_root": "C:\\edr-wd\\target"},
+        "windows": {"target_root": "C:\\edr-ga\\target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -562,7 +562,7 @@ def test_windows_task_integrity_ssh_exception(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "windows": {
-            "target_root": "C:\\edr-wd\\target",
+            "target_root": "C:\\edr-ga\\target",
             "task_name": "StartEDRMCP",
         },
     }
@@ -587,7 +587,7 @@ def test_macos_target_integrity_ssh_exception(monkeypatch):
     lifecycle = MacOSLifecycle()
     cfg = {
         "ssh": {"host": "127.0.0.1"},
-        "macos": {"root": "/Users/admin/edr-wd/target"},
+        "macos": {"root": "/Users/admin/edr-ga/target"},
     }
 
     result = lifecycle._target_integrity(cfg)
@@ -610,8 +610,8 @@ def test_macos_launchagent_integrity_ssh_exception(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -635,8 +635,8 @@ def test_macos_launchagent_integrity_invalid_xml(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -661,12 +661,12 @@ def test_macos_launchagent_integrity_tolerates_bash_c_form(monkeypatch):
 <plist>
   <dict>
     <key>Label</key>
-    <string>com.edr-wd.target</string>
+    <string>com.edr-ga.target</string>
     <key>ProgramArguments</key>
     <array>
       <string>/bin/bash</string>
       <string>-c</string>
-      <string>cd /Users/admin/edr-wd/target/scripts/macos; ./start_server.sh</string>
+      <string>cd /Users/admin/edr-ga/target/scripts/macos; ./start_server.sh</string>
     </array>
   </dict>
 </plist>"""
@@ -680,8 +680,8 @@ def test_macos_launchagent_integrity_tolerates_bash_c_form(monkeypatch):
     cfg = {
         "ssh": {"host": "127.0.0.1"},
         "macos": {
-            "root": "/Users/admin/edr-wd/target",
-            "launch_name": "com.edr-wd.target",
+            "root": "/Users/admin/edr-ga/target",
+            "launch_name": "com.edr-ga.target",
         },
     }
 
@@ -689,7 +689,7 @@ def test_macos_launchagent_integrity_tolerates_bash_c_form(monkeypatch):
 
     assert result["ok"] is True
     assert result["data"]["matched_program_arg"] == (
-        "cd /Users/admin/edr-wd/target/scripts/macos; ./start_server.sh"
+        "cd /Users/admin/edr-ga/target/scripts/macos; ./start_server.sh"
     )
 
 

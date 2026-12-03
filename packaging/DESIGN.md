@@ -2,8 +2,8 @@
 
 ## Status
 
-Todo design. This document reviews the local desktop `edr-wd` prototype that
-contains packaging, `src/mcp_edr_wd/`, and relay MCP work. The review is based
+Todo design. This document reviews the local desktop `edr-ga` prototype that
+contains packaging, `src/mcp_edr_ga/`, and relay MCP work. The review is based
 only on local files and must not connect to CodeHub or any other remote.
 
 The packaging direction should be preserved. The relay/MCP-to-MCP direction
@@ -12,7 +12,7 @@ redesigned before it can be merged into the current `hermes` line.
 
 ## Current Decision
 
-MCP-to-MCP is acceptable for EDR-WD when it accelerates the already-installed
+MCP-to-MCP is acceptable for edr-gui-automation when it accelerates the already-installed
 target path:
 
 ```text
@@ -45,12 +45,12 @@ with clear names, explicit user intent, and auditable results.
 Desktop prototype paths reviewed:
 
 - `pyproject.toml`
-- `mcp-edr-wd.spec`
-- `src/mcp_edr_wd/relay/`
-- `src/mcp_edr_wd/server/`
-- `src/mcp_edr_wd/target/`
-- `src/mcp_edr_wd/protocol/`
-- `src/mcp_edr_wd/tests/test_relay_manager.py`
+- `mcp-edr-ga.spec`
+- `src/mcp_edr_ga/relay/`
+- `src/mcp_edr_ga/server/`
+- `src/mcp_edr_ga/target/`
+- `src/mcp_edr_ga/protocol/`
+- `src/mcp_edr_ga/tests/test_relay_manager.py`
 - `SKILL.md`
 - `references/widget-info.md`
 
@@ -109,8 +109,8 @@ Required design:
 The desktop prototype contains both:
 
 - root-level `agent/` and `target/`
-- package-level `src/mcp_edr_wd/agent/`, `src/mcp_edr_wd/target/`,
-  `src/mcp_edr_wd/server/`
+- package-level `src/mcp_edr_ga/agent/`, `src/mcp_edr_ga/target/`,
+  `src/mcp_edr_ga/server/`
 
 Risk:
 
@@ -130,7 +130,7 @@ Required design:
 ### P0: `relay/__init__.py` Contains Duplicate And Invalid Imports
 
 The prototype `relay/__init__.py` has two module headers and two `__all__`
-blocks. The second block imports through `src.mcp_edr_wd...` and references
+blocks. The second block imports through `src.mcp_edr_ga...` and references
 `RelayManager`, which does not match the reviewed manager class name.
 
 Risk:
@@ -140,16 +140,16 @@ Risk:
 
 Required design:
 
-- use only package imports rooted at `mcp_edr_wd`.
+- use only package imports rooted at `mcp_edr_ga`.
 - export `LifecycleAwareRelayManager`, not a nonexistent or stale
   `RelayManager`.
 - add an import smoke test for the installed package and the frozen executable.
 
 ### P1: PyInstaller Spec Is Valuable But Too Broad
 
-The prototype `mcp-edr-wd.spec` is worth keeping because it establishes a
+The prototype `mcp-edr-ga.spec` is worth keeping because it establishes a
 one-file executable target. However, it currently copies the whole
-`src/mcp_edr_wd` tree as `datas` and uses a Windows path literal for the entry
+`src/mcp_edr_ga` tree as `datas` and uses a Windows path literal for the entry
 script.
 
 Risk:
@@ -186,14 +186,14 @@ Required design:
 
 - add `rich` explicitly if Typer console output depends on it.
 - decide whether CLI packaging belongs to base dependencies or an extra such as
-  `edr-wd[cli]`.
+  `edr-ga[cli]`.
 
 ### P1: Tool Modules Use Inconsistent Import Roots
 
 The package prototype mixes import styles:
 
-- `from src.mcp_edr_wd...`
-- `from mcp_edr_wd...`
+- `from src.mcp_edr_ga...`
+- `from mcp_edr_ga...`
 - `from target...`
 - `from backends...`
 
@@ -205,12 +205,12 @@ Risk:
 
 Required design:
 
-- package modules must import from `mcp_edr_wd...`.
+- package modules must import from `mcp_edr_ga...`.
 - root-level direct execution wrappers may adjust `sys.path`, but package code
   should not import through `src`.
 - add tests for:
-  - `python -m mcp_edr_wd.relay.cli --help`
-  - `python -m mcp_edr_wd.target.server --help`
+  - `python -m mcp_edr_ga.relay.cli --help`
+  - `python -m mcp_edr_ga.target.server --help`
   - installed console script import
   - PyInstaller executable startup
 
@@ -255,9 +255,9 @@ Keep these ideas from the desktop prototype:
 
 - PyInstaller packaging goal.
 - executable goal, named `mcp.exe` for Windows builds.
-- console script goal for development use, likely named `edr-wd` or
-  `mcp-edr-wd`, as long as it points at the same executable entrypoint.
-- `src/mcp_edr_wd/protocol/` style typed constants/errors, after cleanup.
+- console script goal for development use, likely named `edr-ga` or
+  `mcp-edr-ga`, as long as it points at the same executable entrypoint.
+- `src/mcp_edr_ga/protocol/` style typed constants/errors, after cleanup.
 - `references/widget-info.md` as candidate product/component knowledge, after
   review and redaction.
 - package import smoke tests.
@@ -353,14 +353,14 @@ packaging/
 
 Rules:
 
-- root `mcp-edr-wd.spec` from the desktop prototype should be migrated to
+- root `mcp-edr-ga.spec` from the desktop prototype should be migrated to
   `packaging/pyinstaller/mcp.spec`, then renamed around the final `mcp.exe`
   artifact.
 - build scripts belong in `packaging/pyinstaller/`, not root `scripts/`.
 - generated `dist/`, `build/`, `artifacts/`, `outputs/`, and frozen executables
   stay ignored unless a release process explicitly publishes them.
 - packaging must import the current source of truth; it must not copy a
-  long-lived duplicate `src/mcp_edr_wd/agent` or `src/mcp_edr_wd/target` tree.
+  long-lived duplicate `src/mcp_edr_ga/agent` or `src/mcp_edr_ga/target` tree.
 
 ### `uv.lock` Policy
 
@@ -404,7 +404,7 @@ copy the desktop `uv.lock` into mainline yet.
    - add build and smoke tests.
 
 4. Decide package source of truth:
-   - either migrate root code into `src/mcp_edr_wd` in one controlled branch, or
+   - either migrate root code into `src/mcp_edr_ga` in one controlled branch, or
    - keep root code and make package CLI import it.
 
 5. Redesign relay:
@@ -420,8 +420,8 @@ copy the desktop `uv.lock` into mainline yet.
 
 - `python -m py_compile` for packaging/relay modules.
 - package import smoke:
-  - `python -c "import mcp_edr_wd"`
-  - `python -m mcp_edr_wd.relay.cli --help`
+  - `python -c "import mcp_edr_ga"`
+  - `python -m mcp_edr_ga.relay.cli --help`
 - CLI no-write tests:
   - health/status do not call deploy/install.
   - target tool calls do not call deploy/install.

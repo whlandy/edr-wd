@@ -16,7 +16,7 @@ commit-completion review (records showed 218 / 252 / 262 / 263
 across different verbosity modes), the canonical baseline for
 P0.3 verification is:
 
-    cd /Users/whl/AI-Agent/skill/edr-wd
+    cd /Users/whl/AI-Agent/skill/edr-ga
     pytest -q test_case/
 
 Expected output at P0.3 close (commits 52bc787 + b1e7724):

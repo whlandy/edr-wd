@@ -41,9 +41,8 @@ markers = [
 [project.scripts]
 edr-ga = "agent.cli:main"
 edr-gui-automation = "agent.cli:main"
-edr-wd = "agent.cli:main"
-edr-wd-config = "agent.target_config:main"
-edr-wd-target = "target.server:main"
+edr-ga-config = "agent.target_config:main"
+edr-ga-target = "target.server:main"
 
 [build-system]
 requires = ["hatchling"]

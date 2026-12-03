@@ -337,7 +337,7 @@ class ControlInventory:
             raise RuntimeError("control inventory already started")
         self._stopping = False
         self._thread = threading.Thread(
-            target=self._run, name="edr-wd-recording-inventory", daemon=True,
+            target=self._run, name="edr-ga-recording-inventory", daemon=True,
         )
         self._thread.start()
 

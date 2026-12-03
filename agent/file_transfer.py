@@ -43,8 +43,8 @@ def _remote_root(cfg: dict) -> str:
             "file_transfer.remote_root is required when ssh.user cannot define a home directory"
         )
     if cfg.get("platform", "windows") == "windows":
-        return f"C:/Users/{user}/Desktop/edr-wd-record/transfers"
-    return f"/Users/{user}/Desktop/edr-wd-record/transfers"
+        return f"C:/Users/{user}/Desktop/edr-ga-record/transfers"
+    return f"/Users/{user}/Desktop/edr-ga-record/transfers"
 
 
 def _remote_path(cfg: dict, relative_path: str) -> str:
@@ -92,7 +92,7 @@ def _scp_upload(
 ) -> dict:
     remote = _remote_path(cfg, relative_path)
     remote_parent, remote_name = remote.rsplit("/", 1)
-    with tempfile.TemporaryDirectory(prefix="edr-wd-transfer-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="edr-ga-transfer-") as temp_dir:
         staged = Path(temp_dir) / remote_name
         shutil.copy2(local_path, staged)
         rc, message = scp_to(
@@ -251,7 +251,7 @@ def download_file(
         )
 
     local.parent.mkdir(parents=True, exist_ok=True)
-    staging = local.with_name(f".{local.name}.edr-wd-download")
+    staging = local.with_name(f".{local.name}.edr-ga-download")
     offset = 0
     expected_sha256 = None
     try:

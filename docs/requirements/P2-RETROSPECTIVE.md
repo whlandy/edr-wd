@@ -6,8 +6,8 @@
 - **Milestone**: production-ready for human-authored test cases.
 - **Status**: closed; P3.1 design gate in progress.
 
-P2 is the production-ready milestone for EDR-WD. After P2.4
-closed, EDR-WD can run a multi-case suite, retain trustworthy
+P2 is the production-ready milestone for edr-gui-automation. After P2.4
+closed, edr-gui-automation can run a multi-case suite, retain trustworthy
 evidence, aggregate a run report, and survive target restarts
 without silently losing or replaying work.
 

@@ -35,11 +35,11 @@ def _observation():
         "active_window": {"process_name": "powershell.exe"},
         "window_identity": {"native_id": "w-1", "generation": 1,
                             "process_name": "powershell.exe", "title": TITLE
-                            if (TITLE := "EDR-WD Native Recording QA [qa-dsh-fixed-1025]") else ""},
+                            if (TITLE := "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]") else ""},
         "controls": [{
             "target_id": "T0002",
             "process_name": "powershell.exe",
-            "window_title": "EDR-WD Native Recording QA [qa-dsh-fixed-1025]",
+            "window_title": "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]",
             "control_type": "Edit",
             "automation_id": "FixtureInput",
             "name": "QA input",
@@ -127,7 +127,7 @@ def test_dispatch_routes_automation_identity_to_backend_type_text(monkeypatch):
 
         def get_window_lock(self):
             return {"locked": True, "process_name": "powershell.exe",
-                    "window_title": "EDR-WD Native Recording QA [qa-dsh-fixed-1025]"}
+                    "window_title": "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"}
 
     # 包属性 `target.action_dispatcher.dispatch` 被 __init__ 导出的同名函数
     # 遮蔽；用 import_module 取 sys.modules 里的真实模块再打补丁。

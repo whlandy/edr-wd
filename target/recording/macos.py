@@ -310,7 +310,7 @@ class MacOSEventTapDriver:
             self._emit = gated
         self._ready.clear()
         self._startup_error = None
-        self._thread = threading.Thread(target=self._run, name="edr-wd-macos-event-tap", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="edr-ga-macos-event-tap", daemon=True)
         self._thread.start()
         if not self._ready.wait(timeout=5):
             raise RecordingModelError("recording_permission_missing", "CGEventTap startup timed out")
@@ -1183,7 +1183,7 @@ class MacOSWindowEventDriver:
         self._emit = emit
         self._stop.clear()
         self._thread = threading.Thread(
-            target=self._run, name="edr-wd-recording-macos-windows", daemon=True,
+            target=self._run, name="edr-ga-recording-macos-windows", daemon=True,
         )
         self._thread.start()
 

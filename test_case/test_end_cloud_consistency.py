@@ -1,4 +1,4 @@
-"""Browser-Use/EDR-WD provider contract tests without external services."""
+"""Browser-Use/edr-gui-automation provider contract tests without external services."""
 
 import base64
 import hashlib

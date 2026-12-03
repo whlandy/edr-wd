@@ -18,7 +18,7 @@ test_windows_hisec_e2e.py — Windows HiSec EDR 端到端测试。
 
 前置条件：
   - Windows 目标机已有已登录的本地/RDP 桌面会话
-  - 已运行 bash agent/edr-wd.sh up（远程启动 Windows server + 建立 SSH 隧道）
+  - 已运行 bash agent/edr-ga.sh up（远程启动 Windows server + 建立 SSH 隧道）
 
 注意：
   这个文件是 Windows-only。macOS HiSec E2E 在

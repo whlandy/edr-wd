@@ -609,7 +609,7 @@ class TrajectoryLayout:
             "1. 原子操作说明: 读当前修订下的 `views/steps.md` "
             "(如 [%s/views/steps.md](%s/views/steps.md)); "
             "未编译成可执行步骤的原始操作在其中显示为明确 gap。\n"
-            "2. EDR-WD 录制与回放: 读当前修订下的 `trace.v3.json` "
+            "2. edr-gui-automation 录制与回放: 读当前修订下的 `trace.v3.json` "
             "(如 [%s/trace.v3.json](%s/trace.v3.json)) — 唯一主轨迹。\n"
             "3. MAA 执行: 读当前修订下的 `exports/maa/pipeline.json` "
             "(属 D 阶段片, 生成前该文件不存在, 不预建占位)。\n"

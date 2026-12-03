@@ -124,7 +124,7 @@ Recorded per architecture §P0.2:
      can violate the total order. The 8-hex random suffix
      (~32 bits of entropy) mitigates accidental collisions.
    - Same-process cap: 65536 IDs per millisecond per process
-     (4-hex `seq`). Comfortable headroom for EDR-WD workload;
+     (4-hex `seq`). Comfortable headroom for edr-gui-automation workload;
      widen to 6 hex if ever needed.
    - Implementation is stdlib-only: `time.time_ns()` + `secrets.token_hex`
      + a `threading.Lock`-guarded per-millisecond counter.

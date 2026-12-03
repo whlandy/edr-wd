@@ -1,4 +1,4 @@
-# EDR-WD Documentation Map
+# edr-gui-automation Documentation Map
 
 This page is for maintainers. Operators should start with `SKILL.md` and load
 one reference for the task at hand.
