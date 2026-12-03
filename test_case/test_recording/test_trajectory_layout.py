@@ -715,8 +715,17 @@ def _migration_source(tmp_path):
         windows=[tg._MAIN]), instances=("RI-0001",))
     result = compile_recording(recording, profile="windows_hisec")
     out = tmp_path / "record"
-    _artifacts.write_compilation_artifacts(out, recording, result)
-    return out / "trajectories" / "TRJ-0001"
+    # Migration tests exercise copying existing exports, not the optional
+    # converter in the separate edr-cloud-recorder checkout. Supply its
+    # boundary deterministically, while keeping artifact persistence real.
+    from unittest.mock import patch
+    pipeline = {"entry": {"action": "DoNothing", "attach": {}}}
+    with patch("agent.recording.maa_export.to_maa_nodes",
+               return_value=(pipeline, "migration test export")):
+        _artifacts.write_compilation_artifacts(out, recording, result)
+    source = out / "trajectories" / "TRJ-0001"
+    assert (source / "revisions/REV-0001/exports/maa/pipeline.json").is_file()
+    return source
 
 
 def test_migration_plan_reports_facts_without_writing(tmp_path):
@@ -824,6 +833,7 @@ def test_migration_rewrite_keeps_internal_references_consistent(tmp_path):
         "revisions/REV-0001/exports/maa/capabilities.json",
     ]
     for rel in machine_files:
+        assert (dst / rel).read_bytes() == (src / rel).read_bytes()
         text = (dst / rel).read_text(encoding="utf-8")
         assert "TRJ-0001" not in text and "TRJ-0002" not in text, rel
     # 4) 旧 id 残留面仅 README 人读标题(write-once,如实标注边界)。
