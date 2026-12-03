@@ -231,8 +231,8 @@ def build_visual_resolver(asset_root: Path) -> SafeVisualResolver:
     )
 
 
-def _validate_visual_assets(golden: GoldenTrace, asset_root: Path,
-                            replay_mode: str) -> None:
+def validate_visual_assets(golden: GoldenTrace, asset_root: Path,
+                           replay_mode: str) -> None:
     """Reject missing/tampered templates before any target-side action."""
     for step in (*golden.steps, *golden.cleanup):
         selector = step.selector
@@ -408,7 +408,7 @@ def build_replay_runtime(
             path="replay.asset_root",
         )
     if replay_mode != "semantic_only":
-        _validate_visual_assets(golden, Path(asset_root).expanduser().resolve(), replay_mode)
+        validate_visual_assets(golden, Path(asset_root).expanduser().resolve(), replay_mode)
     tool_listing = agent.tools_list() if callable(getattr(agent, "tools_list", None)) else {}
     tool_names = {item.get("name") for item in tool_listing.get("tools", ())
                   if isinstance(item, dict)} if isinstance(tool_listing, dict) else set()

@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Union
 
 __all__ = ["TrajectoryLayout", "source_map_payload_from_diagnostics",
-           "from_manifest", "plan_migration", "execute_migration"]
+           "from_manifest", "from_revision", "plan_migration", "execute_migration"]
 
 #: Fixed layout under the trajectory root, relative to it.
 _FIXED_DIRS = ("sources", "assets/sha256", "runs", "recovery")
@@ -90,6 +90,17 @@ def from_manifest(trajectory_root: Union[str, Path]) -> Path:
             "current revision %r has no %s — the manifest pointer alone "
             "is not a consumable trace: %s" % (pointer, _TRACE_NAME,
                                                trace_path))
+    return trace_path
+
+
+def from_revision(trajectory_root: Union[str, Path], revision: str) -> Path:
+    """Resolve a pinned revision using only a canonical folder-relative path."""
+    if not re.fullmatch(r"REV-[0-9]{4,}", revision):
+        raise ValueError("expected a revision ID such as REV-0001")
+    root = Path(trajectory_root).resolve()
+    trace_path = root / _REVISIONS_DIR / revision / _TRACE_NAME
+    if trace_path.resolve() != trace_path or not trace_path.is_file():
+        raise ValueError(f"no canonical trace file for {revision} in {root}")
     return trace_path
 
 

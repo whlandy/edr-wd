@@ -363,8 +363,8 @@ def test_v3_execution_paths_refuse_before_any_gui_side_effect():
     assert excinfo.value.code == "window_sequence_execution_unsupported"
 
 
-def test_generated_pytest_refuses_v3():
-    """生成/写出层对 v3 显式 unsupported;核心产物先完整落盘。"""
+def test_v3_compile_report_advertises_explicit_pytest_export():
+    """v3 编译报告列出按需导出入口，默认只写核心产物。"""
     from agent.recording import artifacts as artifacts_mod
     import tempfile
     from pathlib import Path
@@ -380,15 +380,13 @@ def test_generated_pytest_refuses_v3():
         files = sorted(p.name for p in (Path(tmp) / "out").rglob("*")
                        if p.is_file())
         assert "compile-report.json" in files
-        pytest_files = [f for f in files if f.startswith("test_")]
-        for pf in pytest_files:
-            content = (Path(tmp) / "out" / "flow" / pf).read_text()
-            executable = [ln for ln in content.splitlines()
-                          if ln.strip() and not ln.strip().startswith("#")]
-            assert not executable, f"占位必须不可执行: {pf}"
+        assert not any(f.startswith("test_") for f in files)
         report = json.load(open(
             Path(tmp) / "out" / "flow" / "compile-report.json"))
-        assert report.get("pytestExport", {}).get("supported") is False
+        assert report["pytestExport"] == {
+            "supported": True, "generated": False,
+            "command": "edr-ga record export-pytest",
+        }
 
 
 # ---- 0747 复验反例(先红后绿,第二轮修复)----
@@ -524,8 +522,8 @@ def test_0747_direct_replay_and_test_case_refuse_v3():
         golden_to_test_case(golden)
 
 
-def test_0747_artifacts_write_report_before_export_refusal():
-    """0747 P1-4b:核心产物先完整落盘;可选导出占位不可执行+unsupported 标记。"""
+def test_0747_artifacts_write_report_without_pytest_export():
+    """v3 编译不导出 pytest 时仍保留核心报告和来源事件。"""
     import tempfile
     from pathlib import Path
     from agent.recording import artifacts as artifacts_mod
@@ -541,14 +539,9 @@ def test_0747_artifacts_write_report_before_export_refusal():
         files = sorted(p.name for p in (Path(tmp) / "out").rglob("*")
                        if p.is_file())
         assert "compile-report.json" in files
-        for pf in [f for f in files if f.startswith("test_")]:
-            content = (Path(tmp) / "out" / "flow" / pf).read_text()
-            executable = [ln for ln in content.splitlines()
-                          if ln.strip() and not ln.strip().startswith("#")]
-            assert not executable, f"占位必须不可执行: {pf}"
         report = json.load(open(
             Path(tmp) / "out" / "flow" / "compile-report.json"))
-        assert report.get("pytestExport", {}).get("supported") is False
+        assert report["pytestExport"]["generated"] is False
         assert "sourceEvents" in report.get("diagnostics", {})
 
 
@@ -2919,10 +2912,7 @@ def test_v3_trajectory_folder_survives_full_folder_move_and_stays_consumable():
 
 
 def test_v3_compilation_skips_default_pytest_scaffold_repeat():
-    """减容(§4.2 默认不再重复生成 pytest):v3 编译的 pytest 导出显式
-    UNSUPPORTED,平铺 conftest.py/pytest.ini/test_<name>.py 三件脚手架
-    只服务不存在的 pytest 导出——v3 门内不再默认写;v1 平面照旧
-    (既有 phase0 断言不回退);核心产物与 TRJ 面零扰动。"""
+    """v3 按需导出 pytest，编译默认不写测试脚手架。"""
     import tempfile
     from pathlib import Path
     from agent.recording import artifacts as artifacts_mod
@@ -2947,7 +2937,7 @@ def test_v3_compilation_skips_default_pytest_scaffold_repeat():
         assert (out / "trajectories" / "TRJ-0001" / "revisions" / "REV-0001"
                 / "trace.v3.json").is_file()
         report = json.loads(artifacts.compile_report.read_text())
-        assert report.get("pytestExport", {}).get("supported") is False
+        assert report["pytestExport"]["generated"] is False
 
 
 def test_v1_compilation_keeps_pytest_scaffold_flat_files():

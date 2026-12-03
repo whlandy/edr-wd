@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from target.recording.models import RecordingModelError
+
+from .models import GoldenTrace
+from .trajectory_layout import from_manifest, from_revision
 
 
 def safe_test_name(name: str) -> str:
@@ -64,7 +73,7 @@ def render_conftest() -> str:
         "    agent = TargetSubAgent(target, config=config)\n"
         "    ready = agent.ensure_ready()\n"
         "    if not ready.get(\"ok\"):\n"
-        "        pytest.skip(f\"target {target} is not reachable: {ready}\")\n"
+        "        pytest.fail(\"configured replay target is not reachable\", pytrace=False)\n"
         "    profile = (\n"
         "        os.environ.get(\"EDR_WD_PROFILE\")\n"
         "        or edr_ga_golden.environment.get(\"profile\")\n"
@@ -97,3 +106,80 @@ def render_pytest(name: str) -> str:
         "    result = replay_golden_trace(edr_ga_target, edr_ga_golden)\n"
         "    assert result.task_success, result.summary\n"
     )
+
+
+def preflight_pinned_trace(golden: GoldenTrace, root: Path, replay_mode: str) -> None:
+    """Validate the fixed replay inputs locally before connecting to a target."""
+    if replay_mode not in {"semantic_only", "semantic_first", "visual_only"}:
+        raise ValueError(f"unsupported replay mode: {replay_mode!r}")
+    if golden.window_sequence is None or golden.status != "ready":
+        raise RecordingModelError(
+            "pytest_export_trace_not_ready", "a ready v3 trajectory is required",
+            path="golden.status",
+        )
+    if replay_mode == "semantic_only":
+        for step in (*golden.steps, *golden.cleanup):
+            selector = step.selector
+            if (step.action_id in {"gui.click", "gui.click_target"} and selector
+                    and selector.visual and not selector.control):
+                raise RecordingModelError(
+                    "replay_selector_semantic_missing",
+                    "image-only click requires semantic_first or visual_only replay",
+                    path=f"golden.steps.{step.step_id}.selector",
+                )
+    else:
+        from .runtime import validate_visual_assets
+
+        validate_visual_assets(golden, root, replay_mode)
+
+
+def export_v3_pytest(trajectory_root: str | Path, *, replay_mode: str) -> Path:
+    """Publish a portable pytest entry next to the trajectory's immutable data."""
+    root = Path(trajectory_root).expanduser().resolve()
+    trace = from_manifest(root)
+    revision = trace.parent.name
+    if trace != from_revision(root, revision):
+        raise ValueError("the manifest must point to a canonical v3 revision")
+    data = trace.read_bytes()
+    golden = GoldenTrace.from_dict(json.loads(data.decode("utf-8")))
+    preflight_pinned_trace(golden, root, replay_mode)
+
+    digest = hashlib.sha256(data).hexdigest()
+    destination = root / "tests" / revision / replay_mode
+    if destination.resolve() != destination:
+        raise ValueError("pytest export path must not contain symbolic links")
+    test_file = destination / "test_trajectory.py"
+    source = (
+        '"""Run a pinned edr-ga trajectory against the configured test target."""\n'
+        "import os\n"
+        "from pathlib import Path\n\n"
+        "import pytest\n\n"
+        "from agent.cli import main\n\n\n"
+        "def test_trajectory():\n"
+        '    target = os.environ.get("EDR_WD_TARGET", "").strip()\n'
+        '    if not target:\n'
+        '        pytest.fail("set EDR_WD_TARGET to the test target", pytrace=False)\n'
+        '    root = Path(__file__).resolve().parents[3]\n'
+        '    exit_code = main(["--target", target, "replay", str(root),\n'
+        f'                      "--revision", {revision!r},\n'
+        f'                      "--trace-sha256", {digest!r},\n'
+        f'                      "--replay-mode", {replay_mode!r}])\n'
+        '    assert exit_code == 0, "edr-ga replay failed; see captured output"\n'
+    )
+    config = render_pytest_ini()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".pytest-", dir=destination.parent) as staging:
+        pending = Path(staging) / "export"
+        pending.mkdir()
+        (pending / test_file.name).write_text(source, encoding="utf-8")
+        (pending / "pytest.ini").write_text(config, encoding="utf-8")
+        try:
+            pending.rename(destination)
+        except OSError:
+            if not destination.is_dir():
+                raise
+            if (not test_file.is_file() or not (destination / "pytest.ini").is_file()
+                    or test_file.read_text(encoding="utf-8") != source
+                    or (destination / "pytest.ini").read_text(encoding="utf-8") != config):
+                raise ValueError(f"conflicting pytest export already exists: {destination}")
+    return test_file

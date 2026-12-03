@@ -1253,6 +1253,136 @@ def _v3_cli_env(monkeypatch, tmp_path, agent):
     return backend
 
 
+def test_exported_v3_pytest_runs_pinned_revision_and_refuses_changed_bytes(
+        monkeypatch, tmp_path, capsys):
+    import json
+    import runpy
+    from agent.recording.trajectory_layout import TrajectoryLayout
+
+    agent = _MCPAgent()
+    _v3_cli_env(monkeypatch, tmp_path, agent)
+    monkeypatch.setenv("EDR_WD_TARGET", "win-dev")
+    doc = json.loads(_compile_v3_golden_same_window(tmp_path).read_text())
+    layout = TrajectoryLayout.create(tmp_path, "pinned")
+    first_trace = layout.write_revision_trace("REV-0001", doc)
+
+    args = ["record", "export-pytest", str(layout.root)]
+    assert cli.main(args) == 0
+    script = Path(json.loads(capsys.readouterr().out)["testFile"])
+    assert cli.main(args) == 0  # Same revision and mode are idempotent.
+    assert Path(json.loads(capsys.readouterr().out)["testFile"]) == script
+    assert script.with_name("pytest.ini").is_file()
+
+    layout.write_revision_trace("REV-0002", {**doc, "status": "incomplete"})
+    layout.publish_revision("REV-0002")
+    test = runpy.run_path(str(script))["test_trajectory"]
+    test()  # The current revision cannot replay, so this must have used REV-0001.
+    result = json.loads(capsys.readouterr().out)
+    assert [step["outcome"] for step in result["steps"]] == ["pass", "pass"]
+    assert result["end"]["ok"] is True
+
+    first_trace.write_bytes(first_trace.read_bytes() + b"\n")
+    target_calls = list(agent.calls)
+    with pytest.raises(AssertionError, match="edr-ga replay failed"):
+        test()
+    assert json.loads(capsys.readouterr().out)["code"] == "golden_trace_digest_mismatch"
+    assert agent.calls == target_calls
+
+
+def test_pinned_v3_replay_checks_visual_assets_before_target_setup(
+        monkeypatch, tmp_path, capsys):
+    import json
+    from PIL import Image
+    from agent.recording.trajectory_layout import TrajectoryLayout
+
+    layout = TrajectoryLayout.create(tmp_path, "visual-pinned")
+    template_name = "assets/sha256/apply.png"
+    template = layout.root / template_name
+    Image.new("RGB", (20, 20), "red").save(template)
+    doc = json.loads(_compile_v3_golden_same_window(tmp_path).read_text())
+    selector = doc["steps"]["step-0001"]["selector"]
+    selector["control"] = {}
+    selector["visual"] = {
+        "template": template_name,
+        "elementSha256": "sha256:" + hashlib.sha256(template.read_bytes()).hexdigest(),
+        "redacted": True, "relativePoint": [0.5, 0.5],
+    }
+    trace = layout.write_revision_trace("REV-0001", doc)
+    target_setups = []
+    monkeypatch.setattr(cli, "_target_agent", lambda *args: target_setups.append(args))
+    assert cli.main(["record", "export-pytest", str(layout.root),
+                     "--replay-mode", "semantic_first"]) == 0
+    capsys.readouterr()
+    template.unlink()
+
+    assert cli.main(["--target", "win-dev", "replay", str(layout.root),
+                     "--revision", "REV-0001", "--trace-sha256",
+                     hashlib.sha256(trace.read_bytes()).hexdigest(),
+                     "--replay-mode", "semantic_first"]) == 1
+    assert json.loads(capsys.readouterr().out)["code"] == "visual_template_integrity_failed"
+    assert target_setups == []
+
+
+@pytest.mark.parametrize("end_response, expected_outcome, reason", [
+    ({"ok": False}, "unknown", "replay_end_not_confirmed"),
+    ({"ok": True, "cleanup_errors": ["test unlock error"]},
+     "fail", "replay_end_cleanup_failed"),
+])
+def test_v3_replay_reports_end_failures_to_ci(
+        monkeypatch, tmp_path, capsys, end_response, expected_outcome, reason):
+    import json
+    from agent.recording.trajectory_layout import TrajectoryLayout
+
+    agent = _MCPAgent()
+    _v3_cli_env(monkeypatch, tmp_path, agent)
+    call_tool = agent.call_tool
+
+    def inject_end_failure(name, *args, **kwargs):
+        result = call_tool(name, *args, **kwargs)
+        return end_response if name == "end_product_run" else result
+
+    monkeypatch.setattr(agent, "call_tool", inject_end_failure)
+    layout = TrajectoryLayout.create(tmp_path, "end failure")
+    doc = json.loads(_compile_v3_golden_same_window(tmp_path).read_text())
+    layout.write_revision_trace("REV-0001", doc)
+
+    assert cli.main(["--target", "win-dev", "replay", str(layout.root)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["ok"] is False and result["runFailure"] == reason
+    assert all(step["outcome"] == "pass" for step in result["steps"])
+    run = Path(result["ledgerRoot"])
+    for filename in ("summary.json", "report.json"):
+        report = json.loads((run / filename).read_text())
+        assert report["outcome"] == expected_outcome and report["runFailure"] == reason
+
+
+def test_v3_required_cleanup_cannot_pass_when_its_window_was_never_bound(
+        monkeypatch, tmp_path, capsys):
+    import json
+    from test_case.test_recording.test_v3_real_server_adapter import _compile_effect_golden
+
+    agent = _MCPAgent()
+    _v3_cli_env(monkeypatch, tmp_path, agent)
+    path = _compile_v3_golden_same_window(tmp_path)
+    doc = json.loads(path.read_text())
+    deferred_window = dict(_compile_effect_golden().window_sequence.windows[1])
+    assert deferred_window["origin"] == "observed_during_flow"
+    doc["windowSequence"]["windows"].append(deferred_window)
+    doc["windowSequence"]["cleanup"] = [{
+        "stepId": "cleanup-0001", "windowId": deferred_window["id"], "effects": [],
+    }]
+    cleanup = _compile_effect_golden().steps[1].to_dict()
+    doc["cleanup"] = [{**cleanup, "stepId": "cleanup-0001", "required": True}]
+    path.write_text(canonical_json(doc))
+
+    assert cli.main(["--target", "win-dev", "replay", str(path),
+                     "--trace-root", str(tmp_path / "runs")]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert [step["outcome"] for step in result["steps"]] == ["pass", "pass"]
+    assert result["cleanup"][0]["outcome"] == "skipped"
+    assert result["runFailure"] == "replay_cleanup_not_completed"
+
+
 def test_replay_cli_routes_v3_golden_to_controlled_chain(monkeypatch, tmp_path, capsys):
     """B 阶段片(设计 §6 步骤2):golden 带 windowSequence 时 CLI replay
     路由到 execute_v3_window_stage_real 受控链;v1 路径不回退。

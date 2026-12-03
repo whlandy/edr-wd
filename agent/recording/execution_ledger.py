@@ -1509,10 +1509,10 @@ def execute_v3_window_stage_real(*, golden, ledger, server_tools,
     run_token/binding_token 仅内存传递:不进入返回值、不进入报告、
     不持久账本(账本递归脱敏独立拒绝)。"""
     server = server_tools
-    sequence_steps = []
     sequence_obj = getattr(golden, "window_sequence", None)
-    if sequence_obj is not None:
-        sequence_steps = sequence_obj.to_dict().get("steps") or []
+    sequence = sequence_obj.to_dict() if sequence_obj is not None else {}
+    sequence_steps = sequence.get("steps") or []
+    sequence_cleanup = sequence.get("cleanup") or []
     window_identities = _golden_window_identities(golden)
     # golden steps:stepId → declared step(action_id/args/verifiers/
     # selector)。真实 compiler 产物 steps 是 tuple(RecordedStep)。
@@ -2999,8 +2999,6 @@ def execute_v3_window_stage_real(*, golden, ledger, server_tools,
         # 可验证的显式 cleanup(不一律禁掉)。
         cleanup_results = []
         try:
-            sequence_cleanup = (sequence_obj.to_dict().get("cleanup")
-                                or []) if sequence_obj is not None else []
             if sequence_cleanup and run_token_holder.get("token") \
                     and hook is not None:
                 # cleanup 是主流程失败后**独立授权的 attempt 序列**
@@ -3825,6 +3823,23 @@ def execute_v3_window_stage_real(*, golden, ledger, server_tools,
             end_result = {"ok": False, "error": str(exc)}
     history = ledger.rebuild_history(run_id=run_id)
     report = build_run_report(history, screenshots={})
+    if report["outcome"] == "pass":
+        expected_steps = [step["stepId"] for step in sequence_steps]
+        passed_steps = [step.get("stepId") for step in steps_report
+                        if step.get("outcome") == "pass"]
+        required_cleanup = {step["stepId"] for step in sequence_cleanup
+                            if getattr(steps_declared[step["stepId"]], "required", True)}
+        passed_cleanup = {step.get("stepId") for step in cleanup_results
+                          if step.get("outcome") == "pass"}
+        if latched or passed_steps != expected_steps:
+            report.update(outcome="blocked", runFailure="replay_steps_not_completed")
+        elif required_cleanup - passed_cleanup:
+            report.update(outcome="blocked", runFailure="replay_cleanup_not_completed")
+            report["cleanup"] = cleanup_results
+        elif not isinstance(end_result, dict) or end_result.get("ok") is not True:
+            report.update(outcome="unknown", runFailure="replay_end_not_confirmed")
+        elif end_result.get("cleanup_errors"):
+            report.update(outcome="fail", runFailure="replay_end_cleanup_failed")
     return {"runId": run_id, "serverRunId": server_run_id_holder["run_id"],
             "dispatchInputs": dispatch_inputs,
             "observations": observations,

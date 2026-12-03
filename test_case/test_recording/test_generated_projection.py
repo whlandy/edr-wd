@@ -187,3 +187,8 @@ def test_generated_fixture_selects_a_replay_mode_that_can_run_its_trace(
 
     assert called[0]["replay_mode"] == expected_mode
     assert called[0]["profile"] == "windows_hisec"
+
+    monkeypatch.setattr(FakeAgent, "ensure_ready", lambda self: {"ok": False})
+    with pytest.raises(pytest.fail.Exception, match="target is not reachable"):
+        fixture(golden)
+    assert len(called) == 1  # No runtime created for the failed setup.

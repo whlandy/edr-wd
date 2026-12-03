@@ -109,9 +109,9 @@ real input (e.g. a click) inside that window first.
 |---|---|
 | `recording.json` | raw redacted capture |
 | `case.json` | generated test case |
-| `golden-trace.json` | replayable golden trace |
+| `golden-trace.json` | replayable v1/v2 golden trace; v3 lives under `trajectories/TRJ-*/revisions/` |
 | `trace.json` | MaaFramework node-table export (`edr.success-trace/v2`) |
-| `test_<name>.py`, `conftest.py`, `pytest.ini` | runnable pytest |
+| `test_<name>.py`, `conftest.py`, `pytest.ini` | runnable pytest for v1/v2 |
 | `compile-report.json` | per-step status, issues, advisories, `maaExport` |
 | observation assets | digest-deduplicated frames |
 
@@ -196,6 +196,28 @@ edr-ga record compile recordings/policy-flow/recording.json \
 `record stop` / `record compile` also print Chinese advisories for every known
 issue code — the advisory list is the triage starting point.
 
+## Export A v3 Regression Test
+
+Export the current ready revision, then run the `testFile` returned by the command:
+
+```bash
+edr-ga record export-pytest recordings/trajectories/TRJ-0001
+EDR_WD_TARGET=TARGET python -m pytest -q recordings/trajectories/TRJ-0001/tests/REV-0001/semantic_only/test_trajectory.py
+```
+
+The script uses the same controlled executor as `edr-ga replay`. It pins the
+revision, trace SHA-256, and replay mode, so advancing the manifest cannot
+change the test. Keep the full trajectory folder with the script and install
+edr-ga and pytest in the test environment. Name the test target with
+`EDR_WD_TARGET` and set `EDR_WD_CONFIG` for a nondefault config file.
+
+Use `--replay-mode semantic_first` for a trajectory that needs visual
+fallback. The exporter and runner verify template digests before connecting.
+Compilation, export, replay, and assertions make zero LLM calls. An unavailable
+target, unresolved action, failed assertion, incomplete required cleanup, or
+uncertain run exit fails the regression. Review and repair failures separately
+before exporting a new revision.
+
 ## Replay
 
 ```bash
@@ -224,7 +246,7 @@ Replay modes:
   digest-verified before connecting (missing/alterred assets fail locally
   without a partial GUI run).
 
-The generated pytest selects `semantic_first` automatically when its golden
+The generated v1/v2 pytest selects `semantic_first` automatically when its golden
 trace contains an image-only click; set `EDR_WD_REPLAY_MODE` to override
 deliberately. Visual matching keeps RGB evidence, retains spatially distinct
 repeated-icon candidates, and constrains element search through a uniquely

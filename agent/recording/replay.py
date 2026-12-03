@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -25,8 +26,14 @@ from .selectors import expectation_match
 from .visual import SafeVisualResolver
 
 
-def load_golden_trace(path: str | Path) -> GoldenTrace:
-    return GoldenTrace.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+def load_golden_trace(path: str | Path, *, expected_sha256: str | None = None) -> GoldenTrace:
+    content = Path(path).read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(content).hexdigest() != expected_sha256:
+        raise RecordingModelError(
+            "golden_trace_digest_mismatch", "trace bytes differ from the exported test",
+            path=str(path),
+        )
+    return GoldenTrace.from_dict(json.loads(content.decode("utf-8")))
 
 
 def _get(value: Any, *names: str) -> Any:

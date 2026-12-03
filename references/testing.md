@@ -106,9 +106,12 @@ python3 -m agent.cli --target TARGET record stop --output-root recordings
 
 `record start` connects, locks, and verifies the owning window before installing
 listen-only hooks. `record stop` drains the target queue, retrieves each
-source-redacted capture once, validates its digest, and writes `recording.json`,
-`case.json`, `golden-trace.json`, generated pytest, `compile-report.json`, and
-deduplicated observation assets under `OUTPUT_ROOT/<safe-flow-name>/`.
+source-redacted capture once, validates its digest, and writes the recording,
+case, compile report, and deduplicated observation assets. v1/v2 recordings
+also write `golden-trace.json` and pytest files in `OUTPUT_ROOT/<safe-flow-name>/`.
+v3 uses a trajectory folder. Use `edr-ga record export-pytest <trajectory-folder>`
+to generate a revision-pinned pytest entry for a ready v3 trace. See
+[Export A v3 Regression Test](recording.md#export-a-v3-regression-test).
 `record stop` binds the target's configured `app_profile` (or the catalog's
 EDRClient default for its platform) into the generated golden trace;
 `--profile PROFILE` overrides that value.
@@ -172,7 +175,7 @@ leaves the step incomplete. `record stop` upgrades it to a visual-only selector
 only if a digest-verified, source-redacted pre-action frame yields a template
 for an explicitly unprotected target. Such a trace needs `semantic_first` or
 `visual_only`; the default `semantic_only` mode rejects its image-only step.
-The generated pytest fixture selects `semantic_first` when its golden trace
+The generated v1/v2 pytest fixture selects `semantic_first` when its golden trace
 contains an image-only click, so the delivered test can run; set
 `EDR_WD_REPLAY_MODE` to override that choice deliberately.
 Visual replay preflights every referenced template and digest before connecting

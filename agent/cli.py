@@ -763,8 +763,10 @@ def build_parser() -> argparse.ArgumentParser:
     download.add_argument("--no-scp-fallback", action="store_true")
 
     record = sub.add_parser("record", help="Compile or manage a scoped desktop recording")
-    record.add_argument("action", choices=["compile", "start", "status", "pause", "resume", "assert", "stop", "ui"])
-    record.add_argument("recording", nargs="?", help="recording.json for the compile action")
+    record.add_argument("action", choices=["compile", "export-pytest", "start", "status", "pause", "resume", "assert", "stop", "ui"])
+    record.add_argument("recording", nargs="?", help="recording.json for compile, or a v3 trajectory folder for export-pytest")
+    record.add_argument("--replay-mode", choices=["semantic_only", "semantic_first", "visual_only"],
+                        default="semantic_only", help="Fixed replay mode for export-pytest")
     record.add_argument("--output-root", help="Recording artifact root (compile and stop)")
     record.add_argument("--name", help="Capture name (start only)")
     record.add_argument("--process-name", help="Locked application process (start only)")
@@ -797,6 +799,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     replay = sub.add_parser("replay", help="Replay a ready golden trace through the atomic executor")
     replay.add_argument("golden_trace")
+    replay.add_argument("--revision", help="Run this immutable v3 revision of a trajectory folder")
+    replay.add_argument("--trace-sha256", help="Require this SHA-256 hex digest with --revision")
     replay.add_argument("--profile", help="Product profile; defaults to the target config")
     replay.add_argument("--confirm-action", action="append", default=[], help="Out-of-band confirmation token scoped to one action ID")
     replay.add_argument("--max-depth", type=int, default=12, help="Fresh control-tree observation depth")
@@ -979,7 +983,8 @@ def _cmd_record(
     return _print_result(payload)
 
 
-def _load_replay_golden(golden_trace: str):
+def _load_replay_golden(golden_trace: str, *, revision: str | None = None,
+                        trace_sha256: str | None = None):
     """Load the replay golden from either entry — flat file or §5 folder.
 
     Flat v1/v2 paths (an explicit ``golden-trace.json`` file) load exactly
@@ -1001,6 +1006,14 @@ def _load_replay_golden(golden_trace: str):
       from the TRJ root, not ``revisions/REV-<id>/``.
     """
     candidate = Path(golden_trace).expanduser()
+    if revision is not None or trace_sha256 is not None:
+        from agent.recording.trajectory_layout import from_revision
+
+        if not revision or not trace_sha256 or not candidate.is_dir():
+            raise ValueError("pinned replay needs a trajectory folder, --revision and --trace-sha256")
+        root = candidate.resolve()
+        trace = from_revision(root, revision)
+        return load_golden_trace(trace, expected_sha256=trace_sha256), root
     if candidate.is_dir():
         from agent.recording.trajectory_layout import from_manifest
         resolved = from_manifest(candidate)
@@ -1032,6 +1045,7 @@ def _persist_run_summary_report(ledger_root, result, *,
         "runId": result.get("runId"),
         "serverRunId": result.get("serverRunId"),
         "outcome": report.get("outcome"),
+        "runFailure": report.get("runFailure"),
         "latched": result.get("latched"),
         "blockedAt": result.get("blockedAt"),
         "dispatchInputs": result.get("dispatchInputs"),
@@ -1172,6 +1186,7 @@ def _cmd_replay_v3(args, agent, golden, replay_profile,
         "begin": result.get("begin"),
         "end": result.get("end"),
         "failedStep": report.get("failedStep"),
+        "runFailure": report.get("runFailure"),
         "ledgerRoot": str(ledger_root),
         "caseMemory": memory_result,
     })
@@ -1653,6 +1668,20 @@ def main(argv: list[str] | None = None) -> int:
             for _, capability in sorted(BUILTIN_CAPABILITIES.items())
         ]})
 
+    if args.command == "record" and args.action == "export-pytest":
+        from agent.recording.generate_pytest import export_v3_pytest
+
+        if not args.recording:
+            parser.error("record export-pytest requires a v3 trajectory folder")
+        try:
+            exported = export_v3_pytest(args.recording, replay_mode=args.replay_mode)
+        except (OSError, ValueError) as exc:
+            return _print_result({
+                "ok": False, "code": getattr(exc, "code", "pytest_export_failed"),
+                "error": str(exc),
+            })
+        return _print_result({"ok": True, "testFile": str(exported)})
+
     if args.command == "record" and args.action == "compile":
         if not args.recording:
             parser.error("record compile requires recording.json")
@@ -1672,6 +1701,23 @@ def main(argv: list[str] | None = None) -> int:
             payload["trajectoryRoot"] = str(artifacts.trajectory_root)
             payload["traceV3"] = str(artifacts.trace_v3_path)
         return _print_result(payload)
+
+    if args.command == "replay":
+        try:
+            if args.revision is None and args.trace_sha256 is None:
+                golden, asset_root = _load_replay_golden(args.golden_trace)
+            else:
+                from agent.recording.generate_pytest import preflight_pinned_trace
+
+                golden, asset_root = _load_replay_golden(
+                    args.golden_trace, revision=args.revision, trace_sha256=args.trace_sha256,
+                )
+                preflight_pinned_trace(golden, asset_root, args.replay_mode)
+        except (OSError, ValueError) as exc:
+            return _print_result({
+                "ok": False, "code": getattr(exc, "code", "golden_trace_invalid"),
+                "error": str(exc), "path": getattr(exc, "path", ""),
+            })
 
     target = _target(args)
     if not target:
@@ -1917,15 +1963,6 @@ def main(argv: list[str] | None = None) -> int:
                 profile = None
         return _cmd_record(args, agent, parser, profile=profile)
     if args.command == "replay":
-        try:
-            golden, asset_root = _load_replay_golden(args.golden_trace)
-        except (OSError, ValueError) as exc:
-            return _print_result({
-                "ok": False,
-                "code": getattr(exc, "code", "golden_trace_invalid"),
-                "error": str(exc),
-                "path": getattr(exc, "path", ""),
-            })
         if golden.status != "ready":
             return _print_result({
                 "ok": False,

@@ -615,26 +615,16 @@ def write_compilation_artifacts(
     report = result.report_dict()
     report["artifactIssues"] = [dict(issue) for issue in artifact_issues]
     report["maaExport"] = maa_note
-    # Review 0747 P1-4b: the CORE artifacts (recording/case/golden/
-    # compile-report with sourceEvents) must always land -- a stop/collect
-    # run must not lose its diagnostics because an OPTIONAL export is
-    # unsupported. The optional pytest projection for golden v3 is refused
-    # explicitly (no legacy executable file, no silent contract drop) AFTER
-    # the core write completes.
-    _atomic_text(artifacts.compile_report, canonical_json(report))
-    if result.golden.schema == "edr.desktop-golden-trace/v3":
-        # 减容(§4.2 默认不再重复生成 pytest): the v3 pytest projection is
-        # refused, so the scaffold that exists only to serve a generated
-        # pytest run (the non-executable placeholder, conftest.py,
-        # pytest.ini) is not written per compile. The refusal stays in the
-        # compile report; v1/v2 keep their full flat set unchanged.
+    is_v3 = result.golden.schema == "edr.desktop-golden-trace/v3"
+    if is_v3:
         report["pytestExport"] = {
-            "supported": False,
-            "reason": "golden v3 requires the window-binding and effects "
-                      "capabilities (design slices S3/S4)",
+            "supported": True,
+            "generated": False,
+            "command": "edr-ga record export-pytest",
         }
-        _atomic_text(artifacts.compile_report, canonical_json(report))
-    else:
+    # Preserve compile diagnostics before writing optional pytest scaffolding.
+    _atomic_text(artifacts.compile_report, canonical_json(report))
+    if not is_v3:
         _atomic_text(artifacts.generated_test, render_pytest(recording.name))
         _atomic_text(artifacts.conftest, render_conftest())
         _atomic_text(artifacts.pytest_ini, render_pytest_ini())
