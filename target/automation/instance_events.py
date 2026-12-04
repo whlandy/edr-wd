@@ -84,7 +84,8 @@ class _MSG(ctypes.Structure):
                 ("lParam", ctypes.c_ssize_t),
                 ("time", ctypes.c_uint),
                 ("pt_x", ctypes.c_long),
-                ("pt_y", ctypes.c_long)]
+                ("pt_y", ctypes.c_long),
+                ("lPrivate", ctypes.c_uint)]
 
 
 # HWINEVENTHOOK = DWORD_PTR(自行定义,CPython wintypes 无该类型)。
@@ -130,6 +131,16 @@ def _get_user32():
         user32.GetMessageW.argtypes = [
             ctypes.POINTER(_MSG), ctypes.c_void_p,
             ctypes.c_uint, ctypes.c_uint]
+        user32.PeekMessageW.argtypes = [ctypes.POINTER(_MSG), wintypes.HWND,
+                                       wintypes.UINT, wintypes.UINT, wintypes.UINT]
+        user32.PeekMessageW.restype = wintypes.BOOL
+        user32.PostThreadMessageW.argtypes = [wintypes.DWORD, wintypes.UINT,
+                                             wintypes.WPARAM, wintypes.LPARAM]
+        user32.PostThreadMessageW.restype = wintypes.BOOL
+        user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+        user32.GetAncestor.restype = wintypes.HWND
+        user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        user32.GetWindowThreadProcessId.restype = wintypes.DWORD
         _user32 = user32
         _user32_loaded = True
         return user32
@@ -180,7 +191,7 @@ class WindowsEventHookSource:
 
     # ---- 生命周期 ----
 
-    def start(self) -> None:
+    def start(self, *, startup_timeout: float = 5.0) -> None:
         if self._stopped:
             raise RuntimeError("event source already stopped")
         if self._thread is not None:
@@ -191,7 +202,7 @@ class WindowsEventHookSource:
         self._thread = _threading_start(
             target=self._worker, daemon=True)
         self._thread.start()
-        if not self._ready.wait(timeout=5.0):
+        if not self._ready.wait(timeout=startup_timeout):
             self._healthy = False
             self.failure = self._start_error or \
                 "event source worker did not become ready"
@@ -202,7 +213,6 @@ class WindowsEventHookSource:
 
     def _worker(self) -> None:
         """owner worker:注册 → 泵 → (stop 唤醒) → 退订 → 退出。"""
-        self._owner_thread_id = threading.get_ident()
         user32 = _get_user32()
         if user32 is None:
             self._start_error = self.failure or \
@@ -210,6 +220,14 @@ class WindowsEventHookSource:
             self._ready.set()
             return
         try:
+            # Ensure the queue exists before stop() can post WM_QUIT.
+            peek = getattr(user32, "PeekMessageW", None)
+            if peek is not None:
+                peek(ctypes.byref(_MSG()), None, 0, 0, 0)
+            self._owner_thread_id = threading.get_native_id()
+            if self._stopped:
+                self._ready.set()
+                return
             callback = self._win_event_proc()
             hook = user32.SetWinEventHook(
                 min(LIFECYCLE_EVENT_IDS), max(LIFECYCLE_EVENT_IDS),
@@ -308,7 +326,8 @@ class WindowsEventHookSource:
         # 原生唤醒:向 owner 线程投递 WM_QUIT(PostThreadMessageW);
         # mock 之外的 user32 契约:线程 id 来自注册时记录。
         user32 = _get_user32()
-        if user32 is not None and getattr(self, "_owner_thread_id", None):
+        if (user32 is not None and getattr(self, "_owner_thread_id", None)
+                and self._thread is not None and self._thread.is_alive()):
             try:
                 posted = user32.PostThreadMessageW(
                     self._owner_thread_id, 0x0012, 0, 0)  # WM_QUIT
@@ -378,11 +397,7 @@ class WindowsEventHookSource:
                           pid=pid_value)
 
     def _user32(self):
-        import ctypes
-        dll = ctypes.WinDLL("user32", use_last_error=True)
-        dll.GetAncestor.restype = ctypes.c_void_p
-        dll.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-        return dll
+        return _get_user32()
 
     def on_win_event(self, event_id: int, *, native_id: str,
                      id_object: int = OBJID_WINDOW,
@@ -422,6 +437,13 @@ class WindowsEventHookSource:
     @property
     def stopped(self) -> bool:
         return self._stopped
+
+    def wait_for_event(self, timeout: float) -> None:
+        """Consume one wake-up event on a dedicated window-wait subscription."""
+        try:
+            self._queue.get(timeout=timeout)
+        except queue.Empty:
+            pass
 
     def drain_events(self) -> list[dict]:
         batch = []

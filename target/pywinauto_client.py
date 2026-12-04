@@ -45,9 +45,11 @@ except ImportError:
     from target.automation.native_pointer import send_left_click
 
 try:
-    from automation.native_inventory import native_top_windows
+    from automation.instance_events import WindowsEventHookSource
+    from automation.native_inventory import inspect_native_windows, native_top_windows, native_window_snapshot
 except ImportError:
-    from target.automation.native_inventory import native_top_windows
+    from target.automation.instance_events import WindowsEventHookSource
+    from target.automation.native_inventory import inspect_native_windows, native_top_windows, native_window_snapshot
 
 #: The service that actually draws the EDR UI. `HisecEndpointAgent.exe cmd ui`
 #: is not a launcher — it is a gRPC client that asks this service, over local
@@ -292,122 +294,6 @@ class WindowsGUI:
     # Default EDR window title regex (case-insensitive)
     _EDR_TITLE_RE = r".*(HiSec|Hisec|Endpoint|EDR|华为|安全).*"
 
-    def _win_info(self, win) -> Optional[dict]:
-        """Extract serialisable info from a pywinauto HwndElement wrapper."""
-        try:
-            title = win.window_text()
-        except Exception:
-            title = ""
-        try:
-            cid = win.control_id()
-        except Exception:
-            cid = None
-        try:
-            cls = win.friendly_class_name()
-        except Exception:
-            cls = ""
-        try:
-            pid = win.process_id()
-        except Exception:
-            pid = None
-        try:
-            rect = win.rectangle()
-            rect_dict = {"x": rect.left, "y": rect.top, "w": rect.width(), "h": rect.height()}
-        except Exception:
-            rect_dict = {}
-        try:
-            visible = win.is_visible()
-        except Exception:
-            visible = False
-        try:
-            enabled = win.is_enabled()
-        except Exception:
-            enabled = False
-        handle = self._wrapper_handle(win)
-        # Design 11 D2: native owner edge for coexisting same-titled windows
-        # (settings dialog + its language submenu both read "EDRClient").
-        # GA_ROOTOWNER; 0/no-owner → absent key, never fabricated.
-        owner_handle = None
-        if isinstance(handle, int) and handle:
-            try:
-                import ctypes
-                owner_handle = int(
-                    ctypes.WinDLL("user32", use_last_error=True).GetAncestor(
-                        handle, 3)) or None  # GA_ROOTOWNER
-            except Exception:
-                owner_handle = None
-        # §7.2: focus verification reads the inventory's foreground fact —
-        # the enumeration never carried it, so the live refresh answered
-        # foreground=False for every window and refused all binds
-        # (live run 47e0aac2: "bound instance is not foreground after
-        # focus"). GetForegroundWindow() == handle.
-        foreground = False
-        if isinstance(handle, int) and handle:
-            try:
-                import ctypes
-                foreground = int(
-                    ctypes.WinDLL("user32", use_last_error=True)
-                    .GetForegroundWindow()) == handle
-            except Exception:
-                foreground = False
-
-        return {
-            "title": title,
-            "class_name": cls,
-            "control_id": cid,
-            "process_id": pid,
-            "handle": handle,
-            "visible": visible,
-            "enabled": enabled,
-            "rectangle": rect_dict,
-            "owner_handle": owner_handle,
-            "foreground": foreground,
-        }
-
-    def _find_windows(self, title_re: str = None, process_name: str = None,
-                      class_name: str = None) -> list:
-        """
-        Enumerate all top-level windows matching the given criteria.
-        Uses Desktop(backend).windows() so does NOT require self.app to be connected.
-        Returns a list of window info dicts.
-        """
-        import re
-        from pywinauto import Desktop
-
-        matched = []
-        try:
-            for win in native_top_windows(Desktop, backend=self.backend):
-                info = self._win_info(win)
-                if info is None:
-                    continue
-
-                # Filter by title regex
-                if title_re:
-                    try:
-                        if not re.search(title_re, info["title"], re.IGNORECASE):
-                            continue
-                    except re.error:
-                        continue
-                # Filter by class_name
-                if class_name:
-                    if info["class_name"] != class_name:
-                        continue
-                # Filter by process name
-                if process_name:
-                    if info["process_id"] is None:
-                        continue
-                    try:
-                        proc = psutil.Process(info["process_id"])
-                        if proc.name().lower() != process_name.lower():
-                            continue
-                    except Exception:
-                        continue
-
-                matched.append(info)
-        except Exception as e:
-            logger.warning("_find_windows error: %s", e)
-        return matched
-
     def process_name_for_pid(self, pid: int) -> Optional[str]:
         """Real owning process name for a pid, or None when unresolvable.
 
@@ -422,70 +308,27 @@ class WindowsGUI:
         except Exception:
             return None
 
+    def _native_window_snapshot(self) -> list[dict]:
+        return native_window_snapshot(self.process_name_for_pid)
+
     def list_windows(self) -> dict:
-        """
-        List all top-level windows visible on the desktop.
-        Returns all windows regardless of whether they match EDR patterns.
-        """
-        try:
-            from pywinauto import Desktop
-            windows = []
-            for win in native_top_windows(Desktop, backend=self.backend):
-                info = self._win_info(win)
-                if info:
-                    windows.append(info)
-            return {"ok": True, "count": len(windows), "windows": windows}
-        except Exception as e:
-            logger.exception("list_windows failed")
-            return {"ok": False, "error": str(e)}
+        return inspect_native_windows(self._native_window_snapshot)
 
     def is_window_open(self, title_re: str = None, process_name: str = None,
                        class_name: str = None) -> dict:
-        """
-        Check if any window matches the given criteria.
-        At least one of title_re / process_name / class_name must be provided.
-        """
-        if not any([title_re, process_name, class_name]):
-            return {"ok": False, "error": "At least one filter required: title_re, process_name, or class_name"}
-        windows = self._find_windows(title_re=title_re, process_name=process_name,
-                                      class_name=class_name)
-        return {"ok": True, "found": len(windows) > 0, "count": len(windows), "windows": windows}
+        return inspect_native_windows(
+            self._native_window_snapshot, title_re=title_re, process_name=process_name,
+            class_name=class_name, require_filter=True,
+        )
 
     def wait_window(self, title_re: str = None, process_name: str = None,
                     class_name: str = None, timeout: float = 10.0,
                     interval: float = 0.5) -> dict:
-        """
-        Poll until a matching window appears or timeout expires.
-
-        Business timeout is handled internally — does NOT rely on HTTP/SSE timeout.
-        Returns structured result on both success and timeout; caller never sees
-        an HTTP-level timeout exception.
-        """
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            try:
-                result = self.is_window_open(
-                    title_re=title_re, process_name=process_name,
-                    class_name=class_name
-                )
-            except Exception as e:
-                # Internal error — keep polling, surface it only on timeout
-                logger.warning("wait_window: is_window_open raised %s", e)
-                time.sleep(interval)
-                continue
-
-            if result.get("found"):
-                return result
-            time.sleep(interval)
-
-        # Timeout: surface the error that occurred during polling if any
-        return {
-            "ok": False,
-            "found": False,
-            "error": "timeout",
-            "windows": [],
-            "count": 0,
-        }
+        return inspect_native_windows(
+            self._native_window_snapshot, title_re=title_re, process_name=process_name,
+            class_name=class_name, require_filter=True, timeout=timeout, interval=interval,
+            event_source=WindowsEventHookSource,
+        )
 
     # ------------------------------------------------------------------
     # EDR Activation

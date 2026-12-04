@@ -1,18 +1,9 @@
 """
 windows_pywinauto.py — Windows automation backend.
 
-Thin adapter that exposes the existing WindowsGUI (pywinauto) class
-through the AutomationBackend protocol. We do not change WindowsGUI
-itself — that keeps the 16/16 Windows HiSec EDR regression test green.
-
-The class WindowsPywinautoBackend is a Proxy: every method call
-delegates to the wrapped WindowsGUI instance. The `backend` property
-returns 'uia' to match the legacy status() output.
-
-Note: method signatures accept Optional[...] parameters for backend
-uniformity, but WindowsGUI's underlying signatures predate PEP 604.
-We pass the values through — WindowsGUI already handles "all None"
-cases by returning a structured error.
+Exposes WindowsGUI through the AutomationBackend protocol. Win32 supplies
+window identity, geometry, and lifecycle. The adapter uses pywinauto's UIA
+implementation for control operations and semantic window root IDs.
 """
 
 from __future__ import annotations
@@ -24,7 +15,7 @@ from typing import Optional, Any
 import pyautogui
 
 from .base import lock_criteria_mismatch, release_window_lock_if_window_changed
-from .native_inventory import native_top_windows
+from .native_inventory import _uia_from_native, native_window_snapshot
 
 # Win32 生命周期事件常量(实例跟踪订阅范围;§7.4)。
 from .instance_events import (  # noqa: E402,F401 — re-export for tests
@@ -933,101 +924,45 @@ class WindowsPywinautoBackend:
 
     @staticmethod
     def _enumerate_top_windows_windows(*, strict: bool = False) -> list:
-        """Live: enumerate visible top-level windows as info dicts.
-
-        Windows/pywinauto only. Returns a list of
-        {handle, title, process_name, pid, rect} dicts.
-        """
-        from pywinauto import Desktop
+        """Join native inventory to UIA only for each window's semantic root ID."""
         import psutil
 
-        out = []
+        def process_name(pid):
+            try:
+                return psutil.Process(pid).name()
+            except psutil.Error:
+                return None
+
         try:
-            windows = native_top_windows(Desktop)
-        except Exception as exc:  # pragma: no cover - live-only
+            windows = native_window_snapshot(process_name)
+        except (OSError, AttributeError) as exc:
             if strict:
                 raise ValueError("window_inventory_unavailable") from exc
-            return out
-        for win in windows:
-            # Membership already came from native top-level enumeration.
-            # UIA parentage does not prove a Win32 child window.
+            return []
+        rows = []
+        for window in windows:
+            if strict and not window["process_name"]:
+                raise ValueError("window_inventory_unavailable")
+            root_control_id = ""
             try:
-                visible = win.is_visible()
+                projection = _uia_from_native(window["handle"])
+                if (int(projection.handle) == window["handle"]
+                        and projection.process_id() == window["process_id"]):
+                    root_control_id = str(projection.element_info.automation_id or "")
             except Exception:
-                if strict:
-                    raise ValueError("window_inventory_unavailable")
-                continue
-            if not visible:
-                continue
-            try:
-                handle = int(win.handle)
-                title = win.window_text() or ""
-                pid = int(win.process_id())
-                try:
-                    root_control_id = str(getattr(win.element_info, "automation_id", "") or "")
-                except Exception:
-                    # A title/handle is still useful inventory evidence, but
-                    # must not be presented as a stable UIA root identity.
-                    root_control_id = ""
-                process_name = ""
-                try:
-                    process_name = psutil.Process(pid).name()
-                except Exception as exc:
-                    if strict:
-                        raise ValueError("window_inventory_unavailable") from exc
-                r = win.rectangle()
-                owner_handle = None
-                try:
-                    import ctypes
-                    from ctypes import wintypes
-                    user32 = ctypes.windll.user32
-                    user32.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
-                    user32.GetWindow.restype = wintypes.HWND
-                    owner = user32.GetWindow(handle, 4)  # GW_OWNER
-                    owner_handle = int(owner) if owner else None
-                except Exception:
-                    pass
-                rect = {
-                    "left": int(r.left), "top": int(r.top),
-                    "right": int(r.right), "bottom": int(r.bottom),
-                    "width": int(r.width()), "height": int(r.height()),
-                }
-                # A zero-area surface (cloaked shell panes enumerate
-                # visible with an empty rect) cannot host UI and was never
-                # a bindable product window. Keeping it would poison the
-                # whole instance index — WindowIdentity.from_native refuses
-                # a degenerate rect and every refresh raises. Skip it the
-                # same way an invisible window is skipped.
-                if rect["right"] <= rect["left"] or rect["bottom"] <= rect["top"]:
-                    continue
-                # §7.2: focus verification reads the inventory's
-                # foreground fact — enumeration never carried it, so the
-                # live refresh answered foreground=False for every window
-                # and refused all binds (live run 47e0aac2).
-                foreground = False
-                try:
-                    import ctypes
-                    user32 = ctypes.windll.user32
-                    foreground = int(user32.GetForegroundWindow()) == handle
-                except Exception:
-                    foreground = False
-                out.append(
-                    {
-                        "handle": handle,
-                        "title": title,
-                        "process_name": process_name,
-                        "pid": pid,
-                        "rect": rect,
-                        "root_control_id": root_control_id,
-                        "parent_native_id": owner_handle,
-                        "foreground": foreground,
-                    }
-                )
-            except Exception:
-                if strict:
-                    raise ValueError("window_inventory_unavailable")
-                continue
-        return out
+                # UIA may be unavailable or the window may close during enrichment.
+                pass
+            rect = window["rectangle"]
+            rows.append({
+                "handle": window["handle"], "title": window["title"],
+                "process_name": window["process_name"] or "", "pid": window["process_id"],
+                "class_name": window["class_name"], "root_control_id": root_control_id,
+                "parent_native_id": window["owner_handle"], "foreground": window["foreground"],
+                "rect": {"left": rect["x"], "top": rect["y"],
+                         "right": rect["x"] + rect["w"], "bottom": rect["y"] + rect["h"],
+                         "width": rect["w"], "height": rect["h"]},
+            })
+        return rows
 
     @staticmethod
     def _hit_test_top_window_windows(screen_x: int, screen_y: int) -> Optional[int]:

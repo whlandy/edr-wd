@@ -17,10 +17,21 @@ specific foreground or child window.
 |------|-------------|-------------|
 | `list_windows()` | Enumerate all top-level windows on the desktop | Debug / discover window state |
 | `is_window_open(title_re, process_name, class_name)` | Check if any window matches | Quick boolean check before acting |
-| `wait_window(title_re, process_name, class_name, timeout, interval)` | Poll until match or timeout | Verify a window appeared after an action |
+| `wait_window(title_re, process_name, class_name, timeout, interval)` | Wait for a live match or timeout | Verify a window appeared after an action |
 | `activate_edr(wait=True, timeout=15)` | Launch/restore HiSec entry + EDRClient windows | Use before HiSec E2E actions |
 
 ### Return Structure
+
+On Windows these tools share a Win32 inventory. `class_name` is the native
+window class. `handle`, `process_id`, and `owner_handle` distinguish windows
+with the same title. Minimized windows can still be present, so check
+`foreground` and acquire the run's window binding before sending input.
+
+`wait_window` uses window lifecycle events to trigger a fresh inventory check.
+`interval` bounds the time between checks when no event arrives or the event
+subscription is unavailable. A popup that has already disappeared does not
+count as a live match. If inventory or a needed process identity cannot be read,
+the tool returns a structured error instead of reporting a confirmed absence.
 
 All window-detection tools return the same shape:
 

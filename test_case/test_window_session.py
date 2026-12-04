@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import json
-import sys
 from dataclasses import replace
 from types import SimpleNamespace
 from pathlib import Path
@@ -80,88 +79,30 @@ def test_same_title_same_process_is_role_ambiguous():
         session.registry.resolve_unique("main", cap)
 
 
-def test_windows_inventory_retains_root_uia_id_for_same_title_windows(monkeypatch):
-    from target.automation.windows_pywinauto import WindowsPywinautoBackend
+def test_windows_inventory_enriches_only_matching_native_identity(monkeypatch):
+    from target.automation import windows_pywinauto
 
-    class FakeWindow:
-        def __init__(self, handle, root):
-            self.handle = handle
-            self.element_info = SimpleNamespace(automation_id=root)
+    def window(handle):
+        return {"handle": handle, "title": "logo1", "class_name": "NativeClass",
+                "process_id": 42, "process_name": "EDRClient.exe", "owner_handle": None,
+                "foreground": handle == 101,
+                "rectangle": {"x": 0, "y": 0, "w": 800, "h": 600}}
 
-        def is_top_level(self):
-            return True
+    def uia(handle):
+        if handle == 303:
+            raise RuntimeError("provider unavailable")
+        return SimpleNamespace(handle=handle, process_id=lambda: 42 if handle == 101 else 43,
+                               element_info=SimpleNamespace(automation_id="MainRoot"))
 
-        def is_visible(self):
-            return True
+    monkeypatch.setattr(windows_pywinauto, "native_window_snapshot",
+                        lambda _: [window(101), window(202), window(303)])
+    monkeypatch.setattr(windows_pywinauto, "_uia_from_native", uia)
 
-        def window_text(self):
-            return "logo1"
-
-        def process_id(self):
-            return os.getpid()
-
-        def rectangle(self):
-            return SimpleNamespace(left=0, top=0, right=800, bottom=600,
-                                   width=lambda: 800, height=lambda: 600)
-
-    windows = [FakeWindow(101, "MainRoot"), FakeWindow(202, "LogRoot")]
-    monkeypatch.setattr("target.automation.native_inventory._uia_from_native",
-        lambda handle: next(w for w in windows if w.handle == handle))
-    monkeypatch.setitem(sys.modules, "pywinauto", SimpleNamespace(
-        Desktop=lambda backend: SimpleNamespace(
-            windows=lambda: windows,
-            window=lambda handle: SimpleNamespace(wrapper_object=lambda: next(
-                w for w in windows if w.handle == handle))),
-    ))
-
-    result = WindowsPywinautoBackend._enumerate_top_windows_windows(strict=True)
+    result = windows_pywinauto.WindowsPywinautoBackend._enumerate_top_windows_windows(strict=True)
 
     assert [(item["handle"], item["root_control_id"]) for item in result] == [
-        (101, "MainRoot"), (202, "LogRoot"),
+        (101, "MainRoot"), (202, ""), (303, ""),
     ]
-
-
-def test_windows_inventory_keeps_window_when_is_top_level_missing(monkeypatch):
-    """pywinauto 0.6.x UIAWrapper has no is_top_level(); the window must still
-    be enumerated (live 11.26 symptom: strict inventory was unavailable)."""
-    from target.automation.windows_pywinauto import WindowsPywinautoBackend
-
-    class NoTopLevelWindow:
-        def __init__(self, handle, root):
-            self.handle = handle
-            self.element_info = SimpleNamespace(automation_id=root)
-
-        # intentionally NO is_top_level -> calling it raises AttributeError
-
-        def is_visible(self):
-            return True
-
-        def window_text(self):
-            return "logo1"
-
-        def process_id(self):
-            return os.getpid()
-
-        def rectangle(self):
-            return SimpleNamespace(left=0, top=0, right=800, bottom=600,
-                                    width=lambda: 800, height=lambda: 600)
-
-    windows = [NoTopLevelWindow(303, "EdrMainWindow")]
-    monkeypatch.setattr("target.automation.native_inventory._uia_from_native",
-        lambda handle: next(w for w in windows if w.handle == handle))
-    monkeypatch.setitem(sys.modules, "pywinauto", SimpleNamespace(
-        Desktop=lambda backend: SimpleNamespace(
-            windows=lambda: windows,
-            window=lambda handle: SimpleNamespace(wrapper_object=lambda: next(
-                w for w in windows if w.handle == handle))),
-    ))
-
-    strict = WindowsPywinautoBackend._enumerate_top_windows_windows(strict=True)
-    assert [(item["handle"], item["root_control_id"]) for item in strict] == [
-        (303, "EdrMainWindow"),
-    ]
-    relaxed = WindowsPywinautoBackend._enumerate_top_windows_windows()
-    assert [item["handle"] for item in relaxed] == [303]
 
 
 def test_role_focus_connects_the_exact_native_window_after_root_resolution():

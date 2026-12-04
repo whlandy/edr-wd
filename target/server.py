@@ -1843,7 +1843,7 @@ def is_window_open(
 @mcp.tool(
     name="wait_window",
     description=(
-        "Poll until a window matching the given criteria appears, or timeout expires. "
+        "Wait until a visible window matching the given criteria is confirmed, or timeout expires. "
         "Useful for verifying that a pop-up or new window has actually appeared after an action. "
         "Defaults: timeout=10 s, interval=0.5 s. "
         "Does NOT require a prior connect() call."

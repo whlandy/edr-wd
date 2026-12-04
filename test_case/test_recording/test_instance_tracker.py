@@ -1184,9 +1184,10 @@ def test_user32_loader_uses_defined_prototypes(monkeypatch):
     class Function:
         pass
 
-    loader = SimpleNamespace(SetWinEventHook=Function(),
-                             UnhookWinEvent=Function(),
-                             GetMessageW=Function())
+    loader = SimpleNamespace(**{name: Function() for name in (
+        "SetWinEventHook", "UnhookWinEvent", "GetMessageW", "PeekMessageW",
+        "PostThreadMessageW", "GetAncestor", "GetWindowThreadProcessId",
+    )})
     monkeypatch.setattr(ctypes, "windll",
                         SimpleNamespace(user32=loader), raising=False)
     monkeypatch.setattr(events, "_user32", None, raising=False)
@@ -1392,16 +1393,19 @@ def test_stop_posts_native_wakeup_and_reports_failure(monkeypatch):
     from target.automation import instance_events as events
 
     state = {"posted": 0, "thread_id": None, "woke_by_message": False}
+    pump_entered = _th.Event()
+    quit_message = _th.Event()
 
     class BlockingUser32:
         def SetWinEventHook(self, *a):
-            state["thread_id"] = _th.get_ident()
+            state["thread_id"] = _th.get_native_id()
             return 77
 
         def GetMessageW(self, lpmsg, hwnd, fmin, fmax):
             assert lpmsg is not None, "泵必须传分配的 MSG"
             # 真实阻塞:直到 PostThreadMessageW 投递退出消息。
-            state["woke_by_message"] = True
+            pump_entered.set()
+            state["woke_by_message"] = quit_message.wait(timeout=1.0)
             return 0
 
         def UnhookWinEvent(self, h):
@@ -1410,11 +1414,15 @@ def test_stop_posts_native_wakeup_and_reports_failure(monkeypatch):
         def PostThreadMessageW(self, thread_id, msg, wparam, lparam):
             state["posted"] += 1
             # 仅当投递目标是 owner 线程才算真实唤醒。
-            return thread_id == state["thread_id"]
+            if thread_id == state["thread_id"] and msg == 0x0012:
+                quit_message.set()
+                return True
+            return False
 
     monkeypatch.setattr(events, "_user32", BlockingUser32(), raising=False)
     source = events.WindowsEventHookSource()
     source.start()
+    assert pump_entered.wait(timeout=1.0)
     stop_result = source.stop()
     assert state["posted"] >= 1, (
         f"stop 必须投递原生退出消息,实际 {state['posted']}")
@@ -1920,7 +1928,7 @@ def _blocking_pump_backend(monkeypatch, *, post_ok=True):
 
     class PumpUser32:
         def SetWinEventHook(self, *a):
-            state["thread_id"] = threading.get_ident()
+            state["thread_id"] = threading.get_native_id()
             return 77
 
         def GetMessageW(self, lpmsg, *a):
