@@ -446,27 +446,7 @@ class RecorderUIController:
             )
         return {"ok": True, "recentActions": list(actions(limit))}
 
-    @staticmethod
-    def _region_debug_write(line: str) -> None:
-        """F52j：诊断日志失败绝不阻断业务入口（预检 except 再开同路径
-        会二次失败上抛——复验实锤；全部诊断写改为安全助手）。"""
-        try:
-            with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log",
-                      "a", encoding="utf-8") as _dh:
-                _dh.write(line + "\n")
-        except Exception:
-            pass
-
     def _region_assertion(self) -> dict[str, Any]:
-        try:
-            _mgr = getattr(self._service, "manager", None)
-            _sess = _mgr.current() if _mgr is not None else None
-            self._region_debug_write(
-                f"diag svc={id(self._service)} mgr={id(_mgr)} "
-                f"session={getattr(_sess, 'session_id', None)} "
-                f"state={getattr(_sess, '_state', None)}")
-        except Exception as _exc:
-            self._region_debug_write("diag pre-check failed: " + repr(_exc))
         """断言热键入口（现为 Ctrl+Shift+Q）：服务侧校验会话与目标窗口（B 轨方法），通过后
         启动遮罩状态机并回传首帧负载。管理输入不产生业务事件——这里只
         调用服务入口与既有 list_controls。"""
@@ -478,12 +458,7 @@ class RecorderUIController:
                 "（begin_region_assertion 服务方法待接入）",
                 path="service",
             )
-        try:
-            result = dict(begin())
-        except Exception as _exc:
-            import traceback as _tb
-            self._region_debug_write("begin raised: " + repr(_exc) + "\n" + _tb.format_exc())
-            raise
+        result = dict(begin())
         if not result.get("ok"):
             return result
         machine = RegionSelectionController()
@@ -529,9 +504,6 @@ class RecorderUIController:
                 else None}
 
     def _region_call(self, action) -> dict[str, Any]:
-        import traceback as _tb
-        with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
-            _dh.write("region_call enter\n")
         """遮罩内部编排（region_update/toggle/confirm）：纯控制器状态，
         不新增 service 方法（契约约定）。"""
         machine = self._region
@@ -540,14 +512,7 @@ class RecorderUIController:
                 "region_session_inactive", "当前没有进行中的区域选区",
                 path="region",
             )
-        try:
-            result = action(machine)
-        except Exception as _exc:
-            with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
-                _dh.write("region_call action raised: " + repr(_exc) + "\n" + _tb.format_exc() + "\n")
-            raise
-        with open(r"C:\Users\admin\Desktop\edr-ga\tmp\region_debug.log", "a", encoding="utf-8") as _dh:
-            _dh.write("region_call result ok=" + str(bool(isinstance(result, Mapping) and result.get("ok"))) + "\n")
+        result = action(machine)
         if not isinstance(result, Mapping) or not result.get("ok"):
             return {"ok": False, "error": str(
                 (result or {}).get("error") if isinstance(result, Mapping) else result

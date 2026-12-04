@@ -520,7 +520,7 @@ operator action recorded in the previous entry.
 
 Fourth 2026-10-20 round: the normal repair path was run against 11.26
 (now SSH-reachable). `deploy` passed (payload uploaded to
-`C:\Users\admin\Desktop\edr-ga`, required files verified). `install`
+`%USERPROFILE%\Desktop\edr-ga`, required files verified). `install`
 reproduced a real quoting defect: `install_cmd` wrapped `-File` /
 `-TaskName` / `-TargetRoot` in single quotes, but the Windows OpenSSH
 default shell (cmd.exe) passes single quotes through verbatim, so
@@ -865,7 +865,7 @@ failure diagnosis (diagnosis only, no code fix this round).
 
 First, the stale `python_not_found` conclusion is corrected: 11.26
 now has **Python 3.11.9** installed at
-`C:\Users\admin\AppData\Local\Programs\Python\Python311\python.exe`
+`%USERPROFILE%\AppData\Local\Programs\Python\Python311\python.exe`
 (silent install exit 0, version verified) with the full offline
 dependency bundle (82 packages; 75 pure-Python wheels reused, 7
 cp311 wheels re-fetched at the same pinned versions; imports of
@@ -934,7 +934,7 @@ scp'd; silent per-user install; offline `pip install --no-index
 file was later found empty by a read probe — recorded, not
 overwritten); server restarts via the lifecycle `restart`/task and
 one manual `start_server.ps1` run (failed, session-0); SSH-based
-process/port/log/session forensics via `C:\Users\admin\diag_*.ps1`
+process/port/log/session forensics via `%USERPROFILE%\diag_*.ps1`
 (kept on the target). Local diagnostic driver:
 `diag_replay_probe.py` (untracked, kept).
 

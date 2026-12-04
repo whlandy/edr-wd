@@ -44,11 +44,11 @@ python scripts/redact_config.py config/targets.local.json --strict
 CI / pre-commit 应在每次提交前跑：
 
 ```bash
-git grep -nE "170\\.170\\.11\\.26|whl@123|C:\\\\Users\\\\admin|sshpass -p '[A-Za-z0-9]+'" -- .
+git grep -IlE "170\\.170\\.11\\.26|[w]hl@123|C:\\\\Users\\\\admin|sshpass -p '[A-Za-z0-9]+'" -- .
 git ls-files config/targets.local.json config/test_machines.json target/config.json
 ```
 
-如果有任何输出，禁止 push。
+第一条命令只列出命中的文件名。任一命令有输出时，禁止 push。
 
 **SSH 认证**：当前内网 target 优先使用 `config/targets.local.json`
 里的 `ssh.auth.type=password` + `ssh.auth.password`。所有 agent-target SSH

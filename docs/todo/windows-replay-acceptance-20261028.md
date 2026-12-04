@@ -2,7 +2,7 @@
 
 - 编制：实机验收（在 11.26 上执行回放，非离线绿）
 - 性质：**缺陷登记**——已复现「Windows 回放 observation 缺 ancestry、而录制 selector 带 ancestry」的不对称；**尚未完成成功回放验收**
-- 目标：`11.26-desktop-s917l7s-win10`（170.170.11.26，Windows 10 / EDRClient.exe）
+- 目标：`11.26-desktop-s917l7s-win10`（Windows 10 / EDRClient.exe）
 - 分支：`hermes-remote`（已部署最新 target/ 代码 + 重启服务，部署备份 `edr-ga.backup-20261028_020633`）
 - 可复核证据：`docs/todo/windows-replay-failure-evidence-20261028/`
 - 前置：先修复并验证过「rootAutomationId-only 入口作用域」缺陷（`ReplayScope.root_automation_id` + `golden_entry_scope`），本登记聚焦**控件层**的新发现
