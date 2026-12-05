@@ -103,6 +103,52 @@ def test_the_same_title_alone_still_uses_the_legacy_single_criterion_path():
     assert impl._gui.calls == [("title", "^logo1$")]
 
 
+EXPLORER_WINDOWS = [
+    {"title": "Desktop", "process_id": 2572, "handle": 328608, "class_name": "Progman",
+     "process_name": "explorer.exe"},
+    {"title": "Program Manager", "process_id": 2572, "handle": 65870, "class_name": "Progman",
+     "process_name": "explorer.exe"},
+    {"title": "Taskbar", "process_id": 2572, "handle": 131294, "class_name": "Shell_TrayWnd",
+     "process_name": "explorer.exe"},
+    {"title": "", "process_id": 2572, "handle": 65946, "class_name": "TrayNotifyWnd",
+     "process_name": "explorer.exe"},
+    {"title": "", "process_id": 2572, "handle": 983646, "class_name": "Windows.UI.Core.CoreWindow",
+     "process_name": "explorer.exe"},
+]
+
+
+def test_pid_only_connect_refuses_when_the_process_owns_several_windows():
+    """D14: pid-only connect binds top_window() with no uniqueness check.
+
+    Reproduced live 2026-12-05 on 11.26 (explorer.exe, pid 2572: Desktop,
+    Program Manager, Taskbar and two empty-title windows). `connect(pid=2572)`
+    returned `{"ok": true, "pid": 2572}` and bound the Taskbar; the following
+    `lock_window(pid=2572, strict=false)` recorded handle 131294 title
+    'Taskbar'. macOS already refuses the same shape with
+    `window_identity_ambiguous` (Wireshark pid 51914, two windows), so the two
+    platforms disagree about what is ambiguous.
+    """
+    impl = _backend([dict(w) for w in EXPLORER_WINDOWS])
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is False, (
+        "connect(pid) bound top_window() for a process owning five windows; "
+        f"expected a refusal, got {out!r}"
+    )
+    assert out.get("code") == "window_identity_ambiguous"
+    assert {c["handle"] for c in out["candidates"]} == {328608, 65870, 131294, 65946, 983646}
+    assert impl._gui.calls == []
+
+
+def test_pid_only_connect_still_binds_a_single_window_process():
+    """Negative control: one window under the pid must keep connecting as before."""
+    impl = _backend([dict(EXPLORER_WINDOWS[2])])
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is True
+    assert impl._gui.calls == [("pid", 2572)]
+
+
 def test_a_contradicting_pid_and_process_pair_matches_nothing():
     impl = _backend(_windows())
     out = impl.connect(process_name="EDRClient.exe", pid=6960)
