@@ -751,57 +751,69 @@ class TargetConfig:
                 errors.append(f"[{name}] failed to normalize: {e}")
                 continue
 
-            # ssh
+            # ssh — a local-mode target *is* this machine, so it has no SSH
+            # endpoint to validate. Checked before the required fields so a
+            # local target is not held to a remote access contract it does
+            # not have.
             ssh = t.get("ssh", {})
-            if not ssh.get("host"):
-                errors.append(f"[{name}] ssh.host is required")
-            if not ssh.get("user"):
-                errors.append(f"[{name}] ssh.user is required")
-            ssh_port = ssh.get("port", 22)
-            if not isinstance(ssh_port, int) or not (1 <= ssh_port <= 65535):
-                errors.append(f"[{name}] ssh.port must be an integer 1-65535")
-            auth = ssh.get("auth", {})
-            if auth.get("type") == "password":
-                if auth.get("password"):
+            connect_mode = (t.get("mcp") or {}).get("connect_mode", "direct")
+            is_local = connect_mode == "local"
+            if not is_local:
+                if not ssh.get("host"):
+                    errors.append(f"[{name}] ssh.host is required")
+                if not ssh.get("user"):
+                    errors.append(f"[{name}] ssh.user is required")
+                ssh_port = ssh.get("port", 22)
+                if not isinstance(ssh_port, int) or not (1 <= ssh_port <= 65535):
+                    errors.append(f"[{name}] ssh.port must be an integer 1-65535")
+                auth = ssh.get("auth", {})
+                if auth.get("type") == "password":
+                    if auth.get("password"):
+                        pass
+                    elif not auth.get("password_env"):
+                        errors.append(
+                            f"[{name}] auth.type='password' requires auth.password "
+                            "or auth.password_env"
+                        )
+                    penv = auth.get("password_env")
+                    if not auth.get("password") and penv and not os.environ.get(penv):
+                        errors.append(
+                            f"[{name}] auth.password_env='{penv}' is set but "
+                            f"env var '{penv}' is not defined"
+                        )
+                elif auth.get("type") == "key":
                     pass
-                elif not auth.get("password_env"):
+                else:
                     errors.append(
-                        f"[{name}] auth.type='password' requires auth.password "
-                        "or auth.password_env"
+                        f"[{name}] ssh.auth.type must be 'password' (preferred) "
+                        "or 'key' (compatibility)"
                     )
-                penv = auth.get("password_env")
-                if not auth.get("password") and penv and not os.environ.get(penv):
-                    errors.append(
-                        f"[{name}] auth.password_env='{penv}' is set but "
-                        f"env var '{penv}' is not defined"
-                    )
-            elif auth.get("type") == "key":
-                pass
-            else:
-                errors.append(
-                    f"[{name}] ssh.auth.type must be 'password' (preferred) "
-                    "or 'key' (compatibility)"
-                )
 
             identity = t.get("identity", {})
-            if not is_legacy and not identity.get("hostname"):
-                errors.append(f"[{name}] identity.hostname is required")
-            if not is_legacy and not identity.get("os_version"):
-                errors.append(f"[{name}] identity.os_version is required (for example: win11)")
-            if not is_legacy and ssh.get("host") and identity.get("hostname") and identity.get("os_version"):
-                try:
-                    canonical_name = build_target_name(
-                        ssh["host"],
-                        identity["hostname"],
-                        identity["os_version"],
-                    )
-                    if name != canonical_name:
-                        errors.append(
-                            f"[{name}] target name must be '{canonical_name}' "
-                            "(<IP3>.<IP4>-<hostname>-<os-version>)"
+            if is_local:
+                # No ssh.host exists to build a canonical name from, and an
+                # unconfigured identity already verifies as "not configured"
+                # at probe time (verify_observed_identity).
+                pass
+            else:
+                if not is_legacy and not identity.get("hostname"):
+                    errors.append(f"[{name}] identity.hostname is required")
+                if not is_legacy and not identity.get("os_version"):
+                    errors.append(f"[{name}] identity.os_version is required (for example: win11)")
+                if not is_legacy and ssh.get("host") and identity.get("hostname") and identity.get("os_version"):
+                    try:
+                        canonical_name = build_target_name(
+                            ssh["host"],
+                            identity["hostname"],
+                            identity["os_version"],
                         )
-                except ValueError as exc:
-                    errors.append(f"[{name}] cannot build canonical target name: {exc}")
+                        if name != canonical_name:
+                            errors.append(
+                                f"[{name}] target name must be '{canonical_name}' "
+                                "(<IP3>.<IP4>-<hostname>-<os-version>)"
+                            )
+                    except ValueError as exc:
+                        errors.append(f"[{name}] cannot build canonical target name: {exc}")
 
             # mcp
             mcp = t.get("mcp", {})

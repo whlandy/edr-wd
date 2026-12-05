@@ -29,7 +29,9 @@ Errors are structured:
 
 from __future__ import annotations
 
+import shlex
 import socket
+import subprocess
 import time
 from pathlib import Path
 from typing import Optional
@@ -54,6 +56,43 @@ def _is_port_listening(host: str, port: int, timeout: float = 1.0) -> bool:
         return result == 0
     except Exception:
         return False
+
+
+# ─── Local shell session ──────────────────────────────────────────────────────
+
+def _is_local_mode(cfg: dict) -> bool:
+    """connect_mode='local' means the target *is* this machine; no SSH exists."""
+    return (cfg.get("mcp") or {}).get("connect_mode") == "local"
+
+
+class _LocalSession:
+    """Stand-in for the ssh_cfg argument when the target runs locally.
+
+    Mirrors run_ssh's `(rc, output)` contract by executing the command with the
+    system shell, so probe/ensure helpers can be shared between modes instead
+    of each growing a local branch.
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        self._cfg = cfg
+
+    def run(self, command: str, *, timeout: int = 30) -> tuple[int, str]:
+        try:
+            proc = subprocess.run(
+                command, shell=True, capture_output=True, text=True,
+                timeout=timeout,
+            )
+            return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+        except subprocess.TimeoutExpired:
+            return 124, f"local command timed out after {timeout}s"
+        except OSError as exc:
+            return 127, str(exc)
+
+
+def _run_command(ssh_cfg, command: str, *, timeout: int = 30) -> tuple[int, str]:
+    if isinstance(ssh_cfg, _LocalSession):
+        return ssh_cfg.run(command, timeout=timeout)
+    return run_ssh(ssh_cfg, command, timeout=timeout)
 
 
 # ─── Remote path helpers ───────────────────────────────────────────────────────
@@ -95,19 +134,22 @@ class MacOSLifecycle:
         Probe the macOS target: hostname, Python, Accessibility permissions.
         Returns structured result — never raises.
         """
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _LocalSession(cfg) if _is_local_mode(cfg) else cfg["ssh"]
         mac_cfg = cfg["macos"]
         python_path = mac_cfg.get("python_path", "python3")
 
         stages = {}
 
         # hostname / whoami
-        rc, out = run_ssh(ssh_cfg, "hostname && whoami", timeout=15)
-        stages["ssh"] = {"ok": rc == 0, "output": out.strip()[:200]}
+        rc, out = _run_command(ssh_cfg, "hostname && whoami", timeout=15)
+        stages["ssh" if not _is_local_mode(cfg) else "local"] = {
+            "ok": rc == 0, "output": out.strip()[:200],
+        }
         if rc != 0:
-            return self._err("probe", "ssh_failed", out[:300], details=stages)
+            code = "local_command_failed" if _is_local_mode(cfg) else "ssh_failed"
+            return self._err("probe", code, out[:300], details=stages)
 
-        rc, out = run_ssh(
+        rc, out = _run_command(
             ssh_cfg,
             "scutil --get LocalHostName && sw_vers -productVersion",
             timeout=15,
@@ -141,7 +183,7 @@ class MacOSLifecycle:
             )
 
         # Python
-        rc, out = run_ssh(
+        rc, out = _run_command(
             ssh_cfg,
             f'"{python_path}" -c "import sys; print(sys.version)"',
             timeout=15,
@@ -161,7 +203,7 @@ class MacOSLifecycle:
             f'"import fastmcp, PIL, pyautogui, tkinter, Quartz, AppKit; '
             f'print(\\"macos target deps ok\\")"'
         )
-        rc, out = run_ssh(ssh_cfg, dep_cmd, timeout=20)
+        rc, out = _run_command(ssh_cfg, dep_cmd, timeout=20)
         stages["python_dependencies"] = {
             "ok": rc == 0,
             "requires": [

@@ -93,3 +93,53 @@ def test_unknown_product_profile_is_rejected_by_runtime_registry(tmp_path):
     errors = TargetConfig(path).validate()
     assert any("app_profile='not_installed_product' is invalid" in error
                for error in errors)
+
+
+def _local_macos_config(name: str = "my-mac") -> dict:
+    # A local-mode target runs on this machine, so it carries no ssh block.
+    return {
+        "$schema": "./targets.schema.json",
+        "default_target": name,
+        "targets": {
+            name: {
+                "platform": "macos",
+                "app_profile": "macos_hisec",
+                "identity": {},
+                "mcp": {
+                    "host": "127.0.0.1",
+                    "port": 8766,
+                    "path": "/mcp",
+                    "connect_mode": "local",
+                    "tunnel": {"enabled": False, "local_port": 18766},
+                },
+                "macos": {
+                    "python_path": "/usr/bin/python3",
+                    "root": "/tmp/edr-ga-target",
+                    "backend": "macos_accessibility",
+                    "launch_name": "com.edr-ga.target",
+                },
+            }
+        },
+    }
+
+
+def test_local_connect_mode_target_needs_no_ssh_block(tmp_path):
+    path = tmp_path / "targets.local.json"
+    path.write_text(json.dumps(_local_macos_config()), encoding="utf-8")
+
+    errors = TargetConfig(path).validate()
+
+    assert not [e for e in errors if "ssh." in e or "identity." in e], errors
+
+
+def test_direct_connect_mode_still_requires_ssh_block(tmp_path):
+    # The local-mode exemption must not loosen validation for remote targets.
+    path = tmp_path / "targets.local.json"
+    config_data = _local_macos_config()
+    next(iter(config_data["targets"].values()))["mcp"]["connect_mode"] = "direct"
+    path.write_text(json.dumps(config_data), encoding="utf-8")
+
+    errors = TargetConfig(path).validate()
+
+    assert any("ssh.host is required" in e for e in errors), errors
+    assert any("ssh.user is required" in e for e in errors), errors
