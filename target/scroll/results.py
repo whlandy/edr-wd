@@ -45,7 +45,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
+from typing import Mapping, Optional
 
 
 class Reason(Enum):
@@ -156,9 +156,11 @@ class ScrollResult:
     def to_dict(self) -> dict:
         from .pointer_result import reason_to_code
 
-        # P0.3: `event_dispatched` aliases `dispatched` so the composite
-        # envelope speaks the same vocabulary as the raw pointer envelope,
-        # and `code` exposes a stable machine-readable code.
+        # `dispatched` and `event_dispatched` are the same claim for a
+        # composite (it only ever reports dispatched on a payload-proven
+        # dispatch), so they intentionally stay equal here. What changed is
+        # how `dispatched` is derived: from the receipt payload, never from
+        # `receipt.ok` alone — see `receipt_event_dispatched`.
         return {
             "dispatched": self.dispatched,
             "event_dispatched": self.dispatched,
@@ -203,8 +205,42 @@ _MECHANISM_REASONS = frozenset({
 })
 
 
+def _payload_of(receipt) -> Optional[Mapping]:
+    """The raw backend payload an `ActionReceipt` carries, if it has one."""
+    return getattr(receipt, "result", None)
+
+
+def receipt_event_dispatched(receipt) -> bool:
+    """Whether `receipt` proves a real OS input event was handed to the OS.
+
+    A receipt's `ok` only means the call was accepted — a dry-run backend
+    returns `ok=True` (and `method="dry_run"`) without sending anything. When
+    the receipt carries a backend payload, that payload decides and is decoded
+    by `pointer_result.event_dispatched_for`; a payload with no dispatch
+    marker at all (an echoed arg dict, a legacy `{}`) leaves `ok` as the only
+    signal, so it is trusted.
+    """
+    from .pointer_result import event_dispatched_for
+
+    if not bool(getattr(receipt, "ok", False)):
+        return False
+    payload = _payload_of(receipt)
+    if not isinstance(payload, Mapping):
+        return True
+    if not ({"ok", "event_dispatched", "method"} & set(payload)):
+        return True
+    return event_dispatched_for(payload)
+
+
+def dispatched_from_receipts(receipts) -> bool:
+    """True iff at least one receipt in the plan actually dispatched an event."""
+    return any(receipt_event_dispatched(r) for r in receipts)
+
+
 __all__ = [
     "Reason",
     "Strategy",
     "ScrollResult",
+    "receipt_event_dispatched",
+    "dispatched_from_receipts",
 ]

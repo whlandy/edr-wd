@@ -34,7 +34,12 @@ except ImportError:
     from observations.models import ObservationSnapshot
 
 from .observer import DiffStrategy, Observer
-from .results import Reason, ScrollResult, Strategy
+from .results import (
+    Reason,
+    ScrollResult,
+    Strategy,
+    receipt_event_dispatched,
+)
 
 
 class DispatchFn(Protocol):
@@ -96,6 +101,11 @@ def scroll_and_verify(
 
     if not receipt.ok:
         # Nothing was armed → NOT_DISPATCHED (item-1 mapping).
+        return ScrollResult.not_dispatched()
+
+    # An ok receipt is not proof an event left the process: a dry-run backend
+    # reports ok without sending input. Ask the receipt's own payload.
+    if not receipt_event_dispatched(receipt):
         return ScrollResult.not_dispatched()
 
     # A receipt armed. If we skip verification, moved is forced False and the

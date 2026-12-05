@@ -65,6 +65,7 @@ from .receipts import (
     CODE_BACKEND_DISABLED,
     CODE_BACKEND_ERROR,
     CODE_DISPATCH_TARGET_MISSING,
+    CODE_GUI_ACTION_DRY_RUN,
     CODE_INVALID_REQUEST_ID,
     CODE_MISSING_SELECTOR_HINT,
     CODE_OK,
@@ -306,6 +307,13 @@ def dispatch(
             ))
 
         # Step 11 — normalise the return.
+        if (run_token and spec.side_effect == "gui_mutation"
+                and isinstance(backend_payload, Mapping)
+                and backend_payload.get("method") == "dry_run"):
+            return _cache_and_return(cache_key, ActionReceipt.from_error(
+                code=CODE_GUI_ACTION_DRY_RUN, action_id=action_id, action_code=action_code,
+                request_id=request_id, message="GUI input was simulated and did not execute",
+            ))
         receipt = normalize(
             backend_payload,
             action_id=action_id,

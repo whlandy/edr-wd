@@ -35,7 +35,7 @@ from .detect import (
 )
 from .executor import ScrollExecutor
 from .observer import Observer
-from .results import ScrollResult
+from .results import ScrollResult, dispatched_from_receipts
 
 # Default threshold: fraction of the digest-signal considered a "move".
 DEFAULT_THRESHOLD = 0.0
@@ -222,7 +222,9 @@ class ScrollCoordinator:
         # A plan arms only when at least one receipt came back ok; dispatch
         # success is never treated as movement.
         receipts = self.executor.execute_plan(plan)
-        if not any(r.ok for r in receipts):
+        # ok is not dispatch: a dry-run backend accepts the call without
+        # sending input, so only a payload-proven dispatch counts as armed.
+        if not dispatched_from_receipts(receipts):
             return ScrollResult.not_dispatched()
 
         # Region-scope verification to the owner control's bounds (f5).

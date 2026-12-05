@@ -66,7 +66,7 @@ from .controller import NavigationMode, PageController
 from .detect import DetectionResult, PageDetector, structure_to_strategy
 from .executor import ScrollExecutor
 from .observer import Observer
-from .results import Reason, ScrollResult
+from .results import Reason, ScrollResult, dispatched_from_receipts
 from .verifier import PageChange, PageVerifier
 
 # Default hard bound: how many moved-but-unmatched scrolling steps to allow
@@ -157,7 +157,10 @@ def scroll_until_visible(
             return ScrollResult.not_dispatched()
 
         receipts = executor.execute_plan(plan)
-        if not receipts or not any(getattr(r, "ok", False) for r in receipts):
+        # An ok receipt only means the call was accepted; a dry-run backend
+        # returns ok without sending input. Only a receipt whose payload shows
+        # a real dispatch counts as armed.
+        if not receipts or not dispatched_from_receipts(receipts):
             return ScrollResult.not_dispatched()
 
         after = observer.snapshot()

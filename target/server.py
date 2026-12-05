@@ -2351,7 +2351,7 @@ def diagnose_windows() -> str:
 # ---------------------------------------------------------------------------
 
 
-def _verify_product_target_ref(context, target_ref: dict) -> None:
+def _verify_product_target_ref(context, target_ref: dict, *, require_enabled: bool = False) -> None:
     """Reject stale semantic targets before any backend click is attempted."""
     observation = _product_observation
     if (observation is None or observation["run_id"] != context.run_id
@@ -2384,6 +2384,8 @@ def _verify_product_target_ref(context, target_ref: dict) -> None:
     matches = [item for item in matches if item["fingerprint"] == saved["fingerprint"]]
     if len(matches) != 1 or matches[0].get("rect") is None:
         raise ValueError("observation_stale")
+    if require_enabled and (saved.get("enabled") is False or matches[0].get("enabled") is False):
+        raise ValueError("target_disabled")
     WindowGuard.verify_target_before_injection(
         {"observation_id": target_ref["snapshot_id"], "target_rect": saved["rect"]},
         observation["observation_id"], tuple(matches[0]["rect"]),
@@ -2446,13 +2448,18 @@ def execute_action(
                 ).to_json()
         if spec is not None and "target_ref" in spec.requires and target_ref:
             try:
-                _verify_product_target_ref(context, target_ref)
+                _verify_product_target_ref(
+                    context, target_ref, require_enabled=spec.side_effect == "gui_mutation",
+                )
             except Exception as exc:
+                failed = str(exc)
+                code = failed if failed in {"window_identity_stale", "target_disabled"} else "observation_stale"
                 return ActionReceipt.from_error(
-                    code="window_identity_stale" if str(exc) == "window_identity_stale" else "observation_stale",
+                    code=code,
                     action_id=action_id, action_code=action_code,
                     request_id=request_id,
-                    message="semantic target changed before dispatch",
+                    message=("semantic target is disabled" if code == "target_disabled"
+                             else "semantic target changed before dispatch"),
                 ).to_json()
 
     receipt = dispatch(

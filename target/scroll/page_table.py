@@ -49,7 +49,7 @@ from .controller import NavigationMode, _click_action
 from .detect import DetectedControl, DetectionResult, PageChange, PageStructure
 from .executor import ScrollExecutor
 from .observer import Observer
-from .results import Reason, ScrollResult
+from .results import Reason, ScrollResult, dispatched_from_receipts
 from .verifier import PageVerifier
 
 # Structures that are NOT paged-tables — page_table must not touch them.
@@ -204,7 +204,7 @@ def step_page_table(
     # Execute through the real executor/adapter. Dispatch success is never
     # movement (item 1); we only learn movement by verifying.
     receipts = executor.execute_plan(plan)
-    if not any(r.ok for r in receipts):
+    if not dispatched_from_receipts(receipts):
         return ScrollResult.not_dispatched()
 
     if not verify:

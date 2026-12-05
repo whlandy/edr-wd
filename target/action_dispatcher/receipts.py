@@ -59,6 +59,8 @@ CODE_PRODUCT_RUN_CONFLICT         = "product_run_conflict"
 CODE_PRODUCT_RUN_EXPIRED          = "product_run_expired"
 CODE_WINDOW_IDENTITY_STALE        = "window_identity_stale"
 CODE_OBSERVATION_STALE            = "observation_stale"
+CODE_TARGET_DISABLED              = "target_disabled"
+CODE_GUI_ACTION_DRY_RUN           = "gui_action_dry_run"
 
 STABLE_DISPATCH_CODES: frozenset[str] = frozenset({
     CODE_OK,
@@ -76,6 +78,8 @@ STABLE_DISPATCH_CODES: frozenset[str] = frozenset({
     CODE_PRODUCT_RUN_EXPIRED,
     CODE_WINDOW_IDENTITY_STALE,
     CODE_OBSERVATION_STALE,
+    CODE_TARGET_DISABLED,
+    CODE_GUI_ACTION_DRY_RUN,
 })
 
 

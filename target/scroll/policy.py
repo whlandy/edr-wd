@@ -46,7 +46,7 @@ try:
 except ImportError:
     from action_dispatcher.receipts import ActionReceipt
 
-from .results import ScrollResult, Strategy
+from .results import ScrollResult, Strategy, receipt_event_dispatched
 
 
 # Injected verify callback: returns whether content actually moved between the
@@ -137,7 +137,8 @@ def scroll_with_policy(
         return ScrollResult.not_dispatched()
 
     receipt = dispatch(strategy=strategy, amount=amount, strategy_ref=strategy_ref)
-    if not receipt.ok:
+    # ok alone is not dispatch: a dry-run backend accepts without sending.
+    if not receipt_event_dispatched(receipt):
         return ScrollResult.not_dispatched()
 
     moved = bool(verify())
