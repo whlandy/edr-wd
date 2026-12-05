@@ -146,7 +146,7 @@ def test_edr_adapter_activation_title_pattern_derives_from_role_spec():
     from agent.products.edrclient import EDRClientAdapter
     windows = EDRClientAdapter("windows_pywinauto")
     assert windows.activation_window_title_pattern == \
-        "^(EDRClient|华为HiSec Endpoint|logo1)$"
+        "^(EDRClient|华为HiSec Endpoint|Huawei HiSec Endpoint|logo1)$"
     macos = EDRClientAdapter("macos_accessibility")
     assert macos.activation_window_title_pattern == "^华为HiSec Endpoint$"
 
