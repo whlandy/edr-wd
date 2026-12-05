@@ -218,6 +218,25 @@ target, unresolved action, failed assertion, incomplete required cleanup, or
 uncertain run exit fails the regression. Review and repair failures separately
 before exporting a new revision.
 
+Only ready trajectories with executable steps and a matching action catalog
+can be exported. For a batch of generated tests, use pytest's importlib mode
+so scripts named `test_trajectory.py` in different folders are collected
+independently. Run them serially against a shared desktop target.
+
+```bash
+EDR_WD_TARGET=TARGET python -m pytest -q --import-mode=importlib -o addopts= \
+  /path/to/first/test_trajectory.py /path/to/second/test_trajectory.py
+```
+
+The generated-script boundary suite exercises modal lifecycles, identical or
+missing controls, controls that become disabled before dispatch, simulated
+input, lost action receipts, and failed business assertions. A lost receipt
+records `unknown` and stops the regular steps without retrying the action.
+The suite replaces only the OS and MCP session transport. Validate the same
+flow on the target desktop before relying on its script in CI, especially for
+custom-drawn controls, DPI changes, accessibility permissions, and precise
+timing or modal behavior.
+
 ## Replay
 
 ```bash
