@@ -2366,6 +2366,7 @@ print(String(data: data, encoding: .utf8) ?? "[]")
         max_depth = max(0, int(max_depth))
         return f'''
 on cleanText(v)
+    if v is missing value then return ""
     try
         set s to v as text
     on error
@@ -2396,11 +2397,15 @@ end boolText
 
 on describeElement(e, depth, pathText, controlId, windowName)
     set roleText to ""
+    set subroleText to ""
     set titleText to ""
     set descText to ""
     set valueText to ""
     try
-        set roleText to cleanText(role of e)
+        tell application "System Events" to set roleText to my cleanText(value of attribute "AXRole" of e)
+    end try
+    try
+        tell application "System Events" to set subroleText to my cleanText(value of attribute "AXSubrole" of e)
     end try
     try
         set titleText to cleanText(name of e)
@@ -2410,13 +2415,15 @@ on describeElement(e, depth, pathText, controlId, windowName)
     end try
     -- Secure text values must never cross the source boundary.  The role is
     -- resolved first, so skip AXValue entirely for password fields.
-    if roleText does not contain "SecureTextField" and roleText does not contain "Password" then
+    if roleText is not "" and roleText does not contain "SecureTextField" and roleText does not contain "Password" and subroleText does not contain "SecureTextField" and subroleText does not contain "Password" then
         try
-            set valueText to cleanText(value of e)
+            tell application "System Events" to set valueText to my cleanText(value of attribute "AXValue" of e)
         end try
     end if
     set identifierText to ""
-    set subroleText to ""
+    try
+        tell application "System Events" to set identifierText to my cleanText(value of attribute "AXIdentifier" of e)
+    end try
     set enabledText to boolText(e, "enabled")
     set focusedText to "unknown"
     try
@@ -2499,7 +2506,7 @@ tell application "System Events"
         repeat with win in windows
             set winName to ""
             try
-                set winName to cleanText(name of win)
+                set winName to my cleanText(name of win)
             end try
             my walkElement(win, 0, "w" & (windowIndex as text), winName)
             set windowIndex to windowIndex + 1

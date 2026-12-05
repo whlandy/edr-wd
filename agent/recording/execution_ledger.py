@@ -2430,18 +2430,18 @@ def execute_v3_window_stage_real(*, golden, ledger, server_tools,
                         "stepId": step_id, "outcome": "unknown",
                         "reason": "effect baseline failed"})
                     break
-            receipt_json = server.focus_bound_window(
-                window_id, binding_token, run_token,
-                action_id=action_id, action_args=action_args,
-                target_ref=target_ref, observe=False)
             try:
-                receipt = json.loads(receipt_json)
-            except (TypeError, ValueError):
-                receipt = {"ok": False, "code":
-                           "window_binding_dispatch_unknown"}
+                receipt = json.loads(server.focus_bound_window(
+                    window_id, binding_token, run_token,
+                    action_id=action_id, action_args=action_args,
+                    target_ref=target_ref, observe=False))
+            except Exception:  # The target may already have executed the action.
+                receipt = None
+            if not isinstance(receipt, dict):
+                receipt = {"ok": False, "code": "window_binding_dispatch_unknown"}
             dispatch_inputs += 1
             # 严格 typed receipt:ok=False/未知 → unknown 锁存。
-            if not (receipt or {}).get("ok", False):
+            if receipt.get("ok") is not True:
                 hook.complete_after_step(
                     step_result=SimpleNamespace(
                         step_id=step_id, status=StepStatusValue.BLOCKED),

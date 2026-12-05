@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from target.action_catalog import CATALOG_VERSION, catalog_digest
 from target.recording.models import RecordingModelError
 
 from .models import GoldenTrace
@@ -116,6 +117,17 @@ def preflight_pinned_trace(golden: GoldenTrace, root: Path, replay_mode: str) ->
         raise RecordingModelError(
             "pytest_export_trace_not_ready", "a ready v3 trajectory is required",
             path="golden.status",
+        )
+    if not golden.steps:
+        raise RecordingModelError(
+            "pytest_export_trace_empty", "a regression needs at least one action or assertion",
+            path="golden.steps",
+        )
+    if (golden.catalog.get("version") != CATALOG_VERSION
+            or golden.catalog.get("digest") != catalog_digest()):
+        raise RecordingModelError(
+            "golden_catalog_mismatch", "golden trace catalog binding differs from the replay runtime",
+            path="golden.catalog",
         )
     if replay_mode == "semantic_only":
         for step in (*golden.steps, *golden.cleanup):
