@@ -33,6 +33,39 @@ subscription is unavailable. A popup that has already disappeared does not
 count as a live match. If inventory or a needed process identity cannot be read,
 the tool returns a structured error instead of reporting a confirmed absence.
 
+### Windows acceptance and comparison
+
+From the repository root, run this on a Windows 10 or 11 interactive desktop.
+Use Python 3.10+ with edr-ga installed and install `PySide6` in the same test
+environment. The probe opens a separate Qt fixture process and activates only
+its own test windows. It needs no target configuration or LLM.
+
+```powershell
+python -m scripts.windows_window_acceptance --trials 8 --menu-ms 120 --poll-ms 500 --output window-acceptance.json
+```
+
+- Compares the old Win32-wrapper/UIA polling path, native polling, and native
+  event-assisted waiting against the same fixture. Test cases cover two
+  same-title dialogs, a short-lived real `QMenu`, and destruction followed by
+  reopening under the same title. Window handles and fixture timings provide
+  the reference for each trial.
+- Reports misses, wrong handles or owners, stale results, inventory errors,
+  and p50/p95 for wait time and time to detection. A fallback poll cannot
+  count as an event-assisted pass unless the subscribed hook actually woke.
+  The public checks must find both same-title handles, and the backend must
+  connect and lock each exact fixture handle without substituting its sibling.
+- After the native window checks and binding pass, compares pywinauto's wrapper
+  with direct UIA COM reads using a cache request. Both read the same fixture
+  control, and the report records coverage and p50/p95. For a real Qt product
+  lacking UIA controls, repeat the control comparison on that product before
+  choosing FlaUI or Squish. Treat screenshots, templates, or OCR as control
+  evidence only after the target window is verified through native identity.
+
+Exit code `0` means the native window and binding checks passed. `1` means a
+native check failed. `2` means the harness or environment could not complete
+the check. The JSON report separates the control comparison and baseline
+measurements from the native window verdict.
+
 All window-detection tools return the same shape:
 
 ```json

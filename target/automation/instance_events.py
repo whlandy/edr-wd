@@ -438,12 +438,13 @@ class WindowsEventHookSource:
     def stopped(self) -> bool:
         return self._stopped
 
-    def wait_for_event(self, timeout: float) -> None:
+    def wait_for_event(self, timeout: float) -> bool:
         """Consume one wake-up event on a dedicated window-wait subscription."""
         try:
             self._queue.get(timeout=timeout)
         except queue.Empty:
-            pass
+            return False
+        return True
 
     def drain_events(self) -> list[dict]:
         batch = []
