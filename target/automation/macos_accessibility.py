@@ -1901,6 +1901,83 @@ print(String(data: data, encoding: .utf8) ?? "[]")
             ret["diagnostics"] = diagnostics
         return ret
 
+    def _point_hit_test(self, x: int, y: int) -> dict | None:
+        """Ask Accessibility which window would receive a click at (x, y).
+
+        ``AXUIElementCopyElementAtPosition`` reports the element that owns the
+        point *after* the window server has applied input pass-through, so a
+        full-screen overlay that does not intercept clicks (a pointer-passthrough
+        helper window, e.g. a remote-control agent's non-interactive layer)
+        never appears here. This is the authoritative answer to "is this point
+        occluded"; CGWindowList geometry alone is not.
+
+        Returns ``{"pid", "window_number", "handle"}`` when the hit resolves to
+        a concrete window, ``{"pid", "window_number": None}`` when the owner is
+        known but carries no CGWindowID (system UI, e.g. menu bar), or ``None``
+        when the hit test is unavailable (permission, no element) — callers must
+        treat ``None`` as unknown, never as proof of occlusion.
+
+        Not cached: a point's owner can change between actions, and a stale
+        hit test would silently authorize a click on a different window.
+        """
+        return self._run_hit_test(int(x), int(y))
+
+    def _run_hit_test(self, x: int, y: int) -> dict | None:
+        import subprocess
+        import tempfile
+        from pathlib import Path
+
+        script = r'''
+import Foundation
+import ApplicationServices
+@_silgen_name("_AXUIElementGetWindow")
+func _AXW(_ e: AXUIElement, _ out: UnsafeMutablePointer<UInt32>) -> AXError
+let a = CommandLine.arguments
+guard a.count >= 3, let x = Double(a[1]), let y = Double(a[2]) else {
+    print("{}"); exit(2)
+}
+var el: AXUIElement?
+if AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(),
+        Float(x), Float(y), &el) != .success || el == nil {
+    print("{\"unavailable\":true}"); exit(0)
+}
+var pid: pid_t = 0
+_ = AXUIElementGetPid(el!, &pid)
+var wid: UInt32 = 0
+let rc = _AXW(el!, &wid)
+let ok = (rc == .success && wid != 0)
+let out: [String: Any] = ["pid": Int(pid), "wid": ok ? Int(wid) : 0]
+if let data = try? JSONSerialization.data(withJSONObject: out) {
+    FileHandle.standardOutput.write(data)
+}
+print("")
+'''
+        path = Path(tempfile.gettempdir()) / f"_edr_hit_{os.getpid()}_{x}_{y}.swift"
+        try:
+            path.write_text(script)
+            cp = subprocess.run(["/usr/bin/swift", str(path), str(x), str(y)],
+                                capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        finally:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        try:
+            data = json.loads(cp.stdout.strip() or "{}")
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(data, dict) or data.get("unavailable"):
+            return None
+        pid = data.get("pid")
+        if not isinstance(pid, int) or pid <= 0:
+            return None
+        wid = data.get("wid")
+        if isinstance(wid, int) and wid > 0:
+            return {"pid": pid, "window_number": wid, "handle": wid}
+        return {"pid": pid, "window_number": None, "handle": None}
+
     def _guarded_pointer(self, action: str, points: tuple[tuple[int, int], ...]) -> dict | None:
         """Require a unique CGWindowID and front-to-back point ownership."""
         verified = self.verify_window_lock(activate=False)
@@ -1920,6 +1997,12 @@ print(String(data: data, encoding: .utf8) ?? "[]")
         if len(target) != 1 or target[0].get("rectangle") != rectangle:
             return {"ok": False, "code": "observation_stale",
                     "error": "locked CG window changed"}
+        # Desktop chrome (Dock/loginwindow) registers a desktop-spanning
+        # CGWindowList entry for Spaces/Exposé hit-testing that is not painted
+        # over app content. `_locked_window_visible_state` already exempts it;
+        # the pointer guard must use the same policy or every click on a visible
+        # window reads as occluded by the Dock layer.
+        chrome_pids = self._desktop_chrome_pids()
         for x, y in points:
             owners = []
             for window in windows:
@@ -1928,10 +2011,31 @@ print(String(data: data, encoding: .utf8) ?? "[]")
                     continue
                 if (rect["x"] <= x < rect["x"] + rect["w"] and
                     rect["y"] <= y < rect["y"] + rect["h"]):
+                    if window.get("pid") in chrome_pids:
+                        continue
                     owners.append(window)
-            if not owners or owners[0].get("handle") != handle:
+            if owners and owners[0].get("handle") == handle:
+                continue
+            # Geometry says another window covers the point. Confirm with a real
+            # hit test: if Accessibility attributes the point back to the locked
+            # window, the covering CG entry does not intercept input (pass-through)
+            # and must not refuse the click. A different owner, or an
+            # unresolvable hit, keeps the guard closed.
+            hit = self._point_hit_test(int(x), int(y))
+            if hit is not None:
+                if hit.get("handle") is not None and hit.get("handle") == handle:
+                    continue
+                if hit.get("handle") is None and hit.get("pid") == pid:
+                    continue
+            if not owners:
                 return {"ok": False, "code": "pointer_target_occluded",
-                        "error": "pointer point is outside or covered by another CG window"}
+                        "error": "pointer point is outside or covered by another CG window",
+                        "hit_test": hit}
+            return {"ok": False, "code": "pointer_target_occluded",
+                    "error": "pointer point is outside or covered by another CG window",
+                    "cover": {k: owners[0].get(k) for k in
+                              ("app_name", "pid", "handle", "rectangle")},
+                    "hit_test": hit}
         return None
 
     def click_at(self, x: int, y: int, expected_process_name: Optional[str] = None) -> dict:
