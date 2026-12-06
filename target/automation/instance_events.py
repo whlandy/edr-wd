@@ -169,6 +169,11 @@ class WindowsEventHookSource:
     - 非 Windows 平台 → healthy=False + failure。
     """
 
+    # 09 §4.2/§7.4:SetWinEventHook 不按 pid 集合过滤(process_id=0 时
+    # 全桌面),可证明任意顶层窗口的生命周期连续性。显式声明范围,
+    # 跟踪器不再靠"缺省即 global"放行。
+    coverage_scope = "global"
+
     def __init__(self, *, process_id: int = 0, max_queue: int = 4096,
                  existing_windows_provider=None):
         """``existing_windows_provider``: 订阅建立时枚举**既有**顶层窗口

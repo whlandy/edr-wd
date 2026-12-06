@@ -262,12 +262,16 @@ def _make_fake_os_backend(windows):
 
         def lifecycle_event_stream(self):
             from target.windowing import instance_tracker
+            _GLOBAL_SCOPE = instance_tracker.COVERAGE_SCOPE_GLOBAL
             backend = self
 
             class _DynamicStream:
                 """动作响应的生命周期事件流(fake OS 事实层):每次
                 drain 对照当前可见性差分 emit create/destroy — 与真实
                 SetWinEventHook 的 SHOW/HIDE/DESTROY 语义一致。"""
+
+                # 0416 issue 1: 全局替身显式声明范围;缺失不再默认为 global。
+                coverage_scope = _GLOBAL_SCOPE
 
                 def __init__(self):
                     self._seen = set()

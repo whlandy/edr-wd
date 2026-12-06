@@ -292,6 +292,9 @@ class _FakeOSBackend:
             SetWinEventHook 的 SHOW/HIDE/DESTROY 语义一致(强实例
             事实:窗口出现/消失进入本 run 跟踪)。"""
 
+            # 0416 issue 1: 全局替身需显式声明范围才能获得强覆盖。
+            coverage_scope = "global"
+
             def __init__(self):
                 self._seen: set[str] = set()
                 self._pending: list[dict] = []

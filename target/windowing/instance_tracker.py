@@ -42,6 +42,15 @@ _COVERAGE_ENUMERATION = "enumeration-only"
 _COVERAGE_UNKNOWN = "unknown"
 _COVERAGE_UNAVAILABLE = "unavailable"
 
+# 源的观察范围声明(09 §4.2/§7.4):只有能证明"任意窗口生命周期连续"的
+# 源才可称强覆盖。声明必须显式:缺失、拼写错误或未知值一律按 unknown
+# 处理并拒绝强连续性 —— 不能把"没声明"当成"全局"(0416 缺口1)。
+# Windows 全局 hook 源与 LifecycleEventStream 替身显式声明 global;
+# 按固定 pid 集合订阅的源(如 macOS AXObserver)声明 process-local。
+COVERAGE_SCOPE_GLOBAL = "global"
+COVERAGE_SCOPE_PROCESS_LOCAL = "process-local"
+COVERAGE_SCOPE_UNKNOWN = "unknown"
+
 # 关键身份属性:任一不同即视为新实例(§7.4 属性替换证据)。
 _IDENTITY_KEYS = ("pid", "root_control_id", "class_name")
 
@@ -76,7 +85,12 @@ class LifecycleEventStream:
     生产 Windows backend 用真实的 SetWinEventHook 订阅实现本协议;
     测试注入受控事件序列。``healthy=False`` 表示订阅/流故障
     (hook 注册失败、回调线程退出等) — 跟踪器据此降级。
+
+    本替身代表全局 hook 语义(不按 pid 集合过滤),所以显式声明
+    ``coverage_scope='global'``;范围声明是显式契约,不再靠缺省推断。
     """
+
+    coverage_scope = COVERAGE_SCOPE_GLOBAL
 
     def __init__(self, *, events: Iterable[Mapping] | None = None,
                  healthy: bool = True, failure: str = ""):
@@ -165,7 +179,38 @@ class RunInstanceTracker:
                 self._limitations = ["event source unhealthy at start"]
                 return
             if self._is_event_stream_source():
-                # 事件流协议源(内存替身或生产 hook 源):强覆盖。
+                scope = self._source_coverage_scope()
+                if scope == COVERAGE_SCOPE_PROCESS_LOCAL:
+                    # 按 pid 集合订阅的源只能证明"已枚举进程"的连续性;
+                    # 新进程或在枚举间隙存活过的进程不可见(09 §4.2:
+                    # 能力不足时拒绝强连续性,不伪装支持)。这类源不能
+                    # 授予 strong,但也不是纯枚举:保留 enumeration-only
+                    # 语义并把源的局限原样并入 limitations。
+                    self._coverage = _COVERAGE_ENUMERATION
+                    self._limitations = [
+                        "event source is process-local: it subscribes only "
+                        "to the process ids enumerated at start; a process "
+                        "that appears between enumeration passes is not "
+                        "observable, so continuity is not proven"]
+                    self._limitations.extend(self._source_declared_limits())
+                    self.observe()
+                    return
+                if scope != COVERAGE_SCOPE_GLOBAL:
+                    # 未显式声明 global 的事件流源(缺失/拼写错误/未知
+                    # 范围)不能证明全局连续性。与 process-local 同样
+                    # 保留事件事实,但拒绝强覆盖,并把"范围未声明"作为
+                    # 限制对外说明(0416 缺口1)。
+                    self._coverage = _COVERAGE_ENUMERATION
+                    self._limitations = [
+                        "event source coverage scope is undeclared or "
+                        "unrecognized; continuity across all windows is "
+                        "not proven (declare coverage_scope='global' with "
+                        "a passing health check to claim strong)"]
+                    self._limitations.extend(self._source_declared_limits())
+                    self.observe()
+                    return
+                # 显式声明 global 且健康检查通过的事件流源
+                # (Windows 全局 hook / 显式标注的内存替身):强覆盖。
                 self._coverage = _COVERAGE_STRONG
                 # 基线观察:消费已有事件。
                 self.observe()
@@ -286,6 +331,24 @@ class RunInstanceTracker:
                 instances=tuple(self._facts.values()),
                 coverage=self._coverage, degraded=self._degraded,
                 limitations=tuple(self._limitations))
+
+    def _source_coverage_scope(self) -> str:
+        """源显式声明的观察范围;缺失/非法值返回 unknown。
+
+        只认显式 ``coverage_scope`` 属性,不从 limitations 文本猜测 —
+        声明必须可被反例咬住。``unknown`` 不是 ``global`` 的同义词:
+        未声明的源不能证明任意窗口生命周期连续,跟踪器据此拒绝 strong。
+        """
+        scope = getattr(self._event_source, "coverage_scope", None)
+        if scope in (COVERAGE_SCOPE_GLOBAL, COVERAGE_SCOPE_PROCESS_LOCAL):
+            return scope
+        return COVERAGE_SCOPE_UNKNOWN
+
+    def _source_declared_limits(self) -> list[str]:
+        limits = getattr(self._event_source, "limitations", None)
+        if not limits:
+            return []
+        return [str(item) for item in limits if item]
 
     def _is_event_stream_source(self) -> bool:
         """事件流协议源:内存替身或生产 hook 源(duck-typing)。"""
