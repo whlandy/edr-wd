@@ -305,6 +305,62 @@ def _print_result(result: object) -> int:
     return 0 if not isinstance(result, dict) or result.get("ok", True) else 1
 
 
+def _cmd_provenance(args: argparse.Namespace, target: str) -> int:
+    """Report the serving checkout's provenance; optionally verify expectations."""
+    agent = _target_agent(target, args.config)
+    ready = agent.ensure_ready()
+    if not ready.get("ok"):
+        return _print_result(ready)
+    result = agent.call_tool("status", {}, timeout=args.timeout)
+    server_status = result
+    if isinstance(result.get("result"), str):
+        try:
+            server_status = {**result, **json.loads(result["result"])}
+        except (ValueError, TypeError):
+            server_status = result
+    metadata = (server_status or {}).get("metadata") or {}
+    provenance = metadata.get("provenance") if isinstance(metadata, dict) else None
+
+    out: dict = {
+        "ok": bool(provenance),
+        "target": target,
+        "provenance": provenance,
+    }
+    if "error" in result and provenance is None:
+        out["error"] = result.get("error")
+        out["code"] = result.get("code", "provenance_unavailable")
+    if not args.expect:
+        return _print_result(out)
+
+    config = TargetConfig(args.config)
+    try:
+        expected = config.get_target(target).get("expected_provenance") or {}
+    except KeyError:
+        expected = {}
+    if not expected:
+        out["ok"] = False
+        out["code"] = "provenance_expectation_missing"
+        out["error"] = (
+            "target has no expected_provenance declared; add checkout_path/head "
+            "to the target config to verify which code is served")
+        return _print_result(out)
+
+    from target.windowing.provenance import expected_mismatch
+    problems = expected_mismatch(
+        provenance or {},
+        expected_head=expected.get("head"),
+        expected_path=expected.get("checkout_path"),
+        expected_dirty=expected.get("dirty"),
+        expected_digest=expected.get("source_digest_sha256"),
+    )
+    out["expected"] = expected
+    out["mismatches"] = problems
+    out["ok"] = bool(provenance) and not problems
+    if problems:
+        out["code"] = "provenance_mismatch"
+    return _print_result(out)
+
+
 def _error_summary(result: dict) -> dict:
     """A short, stable error summary for operator-facing failure messages.
 
@@ -697,6 +753,15 @@ def build_parser() -> argparse.ArgumentParser:
     test.add_argument("-v", "--verbose", action="store_true")
 
     sub.add_parser("tools", help="List MCP tools exposed by the selected target")
+
+    provenance = sub.add_parser(
+        "provenance",
+        help="Report and verify which checkout/HEAD the target process serves")
+    provenance.add_argument(
+        "--expect", action="store_true",
+        help="Compare with the target's declared expected_provenance; "
+             "nonzero exit on mismatch")
+    provenance.add_argument("--timeout", type=float)
 
     call = sub.add_parser("call", help="Call one MCP tool without writing a helper script")
     call.add_argument("tool", help="MCP tool name, for example list_windows")
@@ -1747,6 +1812,8 @@ def main(argv: list[str] | None = None) -> int:
         if not ready.get("ok"):
             return _print_result(ready)
         return _print_result(agent.tools_list())
+    if args.command == "provenance":
+        return _cmd_provenance(args, target)
     if args.command == "call":
         arguments = _parse_json_object(args.args, parser)
         agent = _target_agent(target, args.config)

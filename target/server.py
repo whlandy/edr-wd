@@ -206,6 +206,24 @@ def _serialized_product_gui(func):
 _server_host = "127.0.0.1"
 _server_port = 8765
 
+# Run provenance: which checkout/HEAD/dirty state this process actually serves.
+# Captured lazily on first status() call (git + source hashing are cheap but
+# not free, and most sessions never ask). #526 showed "edited the repo" and
+# "the server runs my edits" are different facts; this records the latter.
+_run_provenance: dict | None = None
+
+
+def _provenance() -> dict:
+    global _run_provenance
+    if _run_provenance is None:
+        try:
+            from .windowing.provenance import build_provenance
+        except ImportError:  # target-local deployment (python server.py)
+            from windowing.provenance import build_provenance
+        _run_provenance = build_provenance(host=_server_host,
+                                           port=_server_port)
+    return _run_provenance
+
 _recording_result_store = RecordingResultStore(
     Path(os.environ.get("EDR_WD_RECORDING_RESULTS",
                         str(Path.home() / ".edr-ga" / "recording-results")))
@@ -2033,6 +2051,8 @@ def status() -> str:
         "metadata": {
             "catalog_version": CATALOG_VERSION,
             "catalog_digest": catalog_digest(),
+            # Which checkout/HEAD/dirty state this process is serving (#526).
+            "provenance": _provenance(),
         },
         # HiSec-specific; granular process/window detection
         "hisec_agent_process_found": False,
@@ -3267,6 +3287,18 @@ def main():
     args = parser.parse_args()
     _server_host = args.host
     _server_port = args.port
+
+    # Log the served checkout up front so the launch log itself says which code
+    # is running (not just which port). The full record is also in status().
+    try:
+        prov = _provenance()
+        logger.info(
+            "Serving checkout %s (HEAD %s, %s dirty) pid=%s digest=%s",
+            prov.get("checkout_path"), prov.get("head"),
+            prov.get("dirty_count"), prov.get("pid"),
+            str(prov.get("source_digest_sha256"))[:12])
+    except Exception as exc:  # noqa: BLE001 — provenance must never block startup
+        logger.warning("provenance unavailable: %s", exc)
 
     if args.http:
         logger.info(f"Starting HTTP server on {args.host}:{args.port}")
