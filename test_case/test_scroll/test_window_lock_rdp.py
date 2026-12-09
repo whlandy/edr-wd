@@ -32,7 +32,7 @@ if "pyautogui" not in _sys.modules:
     _pag.middleClick = lambda *a, **k: None
     _pag.dragTo = lambda *a, **k: None
 
-from automation.windows_pywinauto import WindowsPywinautoBackend
+from target.automation.windows_pywinauto import WindowsPywinautoBackend
 
 
 # ── State helpers ────────────────────────────────────────────────────────────

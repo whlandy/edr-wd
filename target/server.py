@@ -33,6 +33,7 @@ import sys
 import threading
 import time
 import uuid
+from collections.abc import Mapping
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -259,6 +260,28 @@ def _backend_unavailable(tool_name: str) -> str:
             f"Startup error: {_backend_error or 'unknown'}"
         ),
     }, ensure_ascii=False)
+
+
+def _backend_window_lock_held() -> bool:
+    """第九轮 P1-3: read the backend's REAL window-lock state for the legacy
+    (no product-run) path. The dispatcher's check_requires needs a genuine
+    lock fact, not the old assumed-True default and not a hardcoded "none".
+    Resolves the backend via the same factory the dispatcher uses; any fault
+    (no resolver / backend down / no get_window_lock) is "no lock proof"
+    (False) — fail closed, never assume a lock is held."""
+    try:
+        from .action_dispatcher.runtime import get_backend
+    except ImportError:
+        from action_dispatcher.runtime import get_backend
+    try:
+        backend = get_backend()
+    except Exception:  # noqa: BLE001 — no resolver / backend down => no lock
+        return False
+    try:
+        state = backend.get_window_lock()
+    except Exception:  # noqa: BLE001
+        return False
+    return isinstance(state, dict) and bool(state.get("locked"))
 
 
 def _legacy_gui_conflict(tool_name: str) -> str | None:
@@ -1443,12 +1466,26 @@ def mark_recording_collected(session_id: str) -> str:
         "Return one source-redacted PNG of the locked window for replay evidence. "
         "Protected controls and the recorder UI are painted out on the target "
         "before the frame is encoded, so the caller may persist it into an "
-        "execution report. Requires a verified window lock."
+        "execution report. Requires a verified window lock; without one it "
+        "refuses with replay_capture_lock_required."
     ),
 )
 def replay_capture() -> str:
     if _backend is None:
         return _backend_unavailable("replay_capture")
+    # A connected window is not a locked window: without this gate the frame
+    # follows whatever the session last connected to, which can be unlocked or
+    # replaced between replay steps.  Evidence must name the window that was
+    # actually acted on.
+    verified = _backend.verify_window_lock(activate=False)
+    if (not isinstance(verified, Mapping) or not verified.get("ok")
+            or verified.get("locked") is not True):
+        return json.dumps({
+            "ok": False,
+            "code": "replay_capture_lock_required",
+            "error": "replay evidence requires a verified window lock",
+            "verification": verified if isinstance(verified, Mapping) else None,
+        }, ensure_ascii=False)
     try:
         png, metadata = _capture_redacted_frame(_backend)
     except Exception as exc:
@@ -2440,6 +2477,10 @@ def execute_action(
     # A product run binds actions to the current native window generation.
     # The backend pointer guard then performs the final foreground/hit-test
     # check at the injection boundary. Legacy calls keep their old contract.
+    # 第九轮 P1-3: `window_lock_verified` 只由真实验证授予——verify_locked()
+    # 成功才 True;无 run / 无 session / 验证失败 ⇒ False(dispatcher 默认
+    # False,fail closed,不再假定持锁)。
+    window_lock_verified = False
     try:
         context = _product_policy.require_product_run(run_token)
     except ValueError:
@@ -2452,14 +2493,18 @@ def execute_action(
             except ImportError:
                 from action_dispatcher.cache import lookup, scoped_request_key
             if lookup(scoped_request_key(context.run_id, request_id, action_id)) is not None:
+                # 缓存命中回执在 dispatcher 的 check_requires 之前返回,
+                # 锁状态此处不影响结果;仍传真实值(当前 False),不伪装。
                 return dispatch(action_id=action_id, action_code=action_code,
                                 args=args, target_ref=target_ref,
-                                request_id=request_id, run_token=run_token).to_json()
+                                request_id=request_id, run_token=run_token,
+                                has_window_lock=window_lock_verified).to_json()
         if spec is not None and "window_lock" in spec.requires:
             try:
                 if _window_session is None:
                     raise ValueError("window_identity_stale")
                 _window_session.verify_locked()
+                window_lock_verified = True
             except Exception:
                 return ActionReceipt.from_error(
                     code="window_identity_stale", action_id=action_id,
@@ -2481,6 +2526,15 @@ def execute_action(
                     message=("semantic target is disabled" if code == "target_disabled"
                              else "semantic target changed before dispatch"),
                 ).to_json()
+    else:
+        # 第九轮 P1-3 (legacy / 无 product run):the backend enforces its own
+        # window lock inside each pointer/semantic method; the dispatcher's
+        # check_requires must reflect that REAL lock state — not assume a lock
+        # (the old True default) and not hardcode "none". A lock-requiring
+        # action with no real lock held fails closed at check_requires.
+        legacy_spec = get_spec(ACTIONS_V1, action_id)
+        if legacy_spec is not None and "window_lock" in legacy_spec.requires:
+            window_lock_verified = _backend_window_lock_held()
 
     receipt = dispatch(
         action_id=action_id,
@@ -2489,6 +2543,10 @@ def execute_action(
         target_ref=target_ref,
         request_id=request_id,
         run_token=run_token,
+        # 第九轮 P1-3: 传入**真实**锁状态。product run 内的锁需求动作已在
+        # 上方 verify_locked() 成功后置 True;非锁动作/无 run 保持 False
+        # (dispatcher 默认亦 False,fail closed)。
+        has_window_lock=window_lock_verified,
     )
     if context is not None and spec is not None and spec.side_effect != "none":
         # Even an error may have occurred after an OS input was sent; a new

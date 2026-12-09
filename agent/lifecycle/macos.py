@@ -89,6 +89,17 @@ class _LocalSession:
             return 127, str(exc)
 
 
+def _transport(cfg: dict):
+    """Return the command transport for this target.
+
+    A local-mode target *is* this machine: there is no `ssh` block, so every
+    command helper must go through the local shell instead of `cfg["ssh"]`.
+    """
+    if _is_local_mode(cfg):
+        return _LocalSession(cfg)
+    return cfg["ssh"]
+
+
 def _run_command(ssh_cfg, command: str, *, timeout: int = 30) -> tuple[int, str]:
     if isinstance(ssh_cfg, _LocalSession):
         return ssh_cfg.run(command, timeout=timeout)
@@ -134,7 +145,7 @@ class MacOSLifecycle:
         Probe the macOS target: hostname, Python, Accessibility permissions.
         Returns structured result — never raises.
         """
-        ssh_cfg = _LocalSession(cfg) if _is_local_mode(cfg) else cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mac_cfg = cfg["macos"]
         python_path = mac_cfg.get("python_path", "python3")
 
@@ -235,6 +246,12 @@ class MacOSLifecycle:
         screenshots, and local config never leak into the target payload
         (matches Windows deploy behavior, see design doc step 5).
         """
+        if _is_local_mode(cfg):
+            return self._err(
+                "deploy", "local_mode_deploy_unsupported",
+                "A local-mode target runs from its own checkout; deploy is "
+                "not applicable.",
+            )
         ssh_cfg = cfg["ssh"]
         mac_cfg = cfg["macos"]
         macos_root = mac_cfg["root"]
@@ -258,7 +275,7 @@ class MacOSLifecycle:
         for fname in MACOS_REQUIRED_FILES:
             remote_check = _remote_join(macos_root, fname)
             sh_escaped = remote_check.replace("'", "'\\''")
-            rc_check, out_check = run_ssh(
+            rc_check, out_check = _run_command(
                 ssh_cfg,
                 f"test -f '{sh_escaped}' && echo 'found' || echo 'missing'",
                 timeout=10,
@@ -293,7 +310,7 @@ class MacOSLifecycle:
                      "next_action": "Run deploy_target() then install_target_task()."}
         SSH failure is reported as code="target_integrity_check_failed".
         """
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mac_cfg = cfg["macos"]
         target_root = mac_cfg["root"]
 
@@ -310,7 +327,7 @@ class MacOSLifecycle:
                 "printf 'found'; else printf 'missing'; fi"
             )
             try:
-                rc, out = run_ssh(ssh_cfg, cmd, timeout=10)
+                rc, out = _run_command(ssh_cfg, cmd, timeout=10)
             except Exception as exc:
                 ssh_failures.append({"file": fname, "error": str(exc)[:200]})
                 continue
@@ -387,7 +404,7 @@ class MacOSLifecycle:
           ok=False: code="launchagent_invalid" with details, or
                     code="target_launchagent_check_failed" for SSH errors.
         """
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mac_cfg = cfg["macos"]
         target_root = mac_cfg["root"]
         launch_name = mac_cfg["launch_name"]
@@ -395,7 +412,7 @@ class MacOSLifecycle:
 
         # Read plist (XML form) — returns non-zero if missing or invalid.
         try:
-            rc, out = run_ssh(
+            rc, out = _run_command(
                 ssh_cfg,
                 f"test -f {plist_path} && plutil -convert xml1 -o - {plist_path}",
                 timeout=10,
@@ -511,7 +528,7 @@ class MacOSLifecycle:
     # ── ensure_server_running ─────────────────────────────────────────────────
 
     def ensure_server_running(self, cfg: dict) -> dict:
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mcp_cfg = cfg["mcp"]
         mac_cfg = cfg["macos"]
         target_root = mac_cfg["root"]
@@ -519,10 +536,38 @@ class MacOSLifecycle:
 
         connect_mode = mcp_cfg.get("connect_mode", "direct")
         if connect_mode == "direct":
-            check_host = ssh_cfg["host"]
+            check_host = ssh_cfg["host"] if not _is_local_mode(cfg) else "127.0.0.1"
         else:
             check_host = "127.0.0.1"
         check_port = mcp_cfg["port"]
+
+        try:
+            return self._ensure_server_running(cfg, ssh_cfg, check_host,
+                                               check_port, target_root,
+                                               launch_name)
+        except Exception as exc:  # noqa: BLE001 — never leak a bare transport error
+            if _is_local_mode(cfg):
+                return self._err(
+                    "ensure", "local_server_unreachable",
+                    f"Could not ensure the local MCP server: {exc}"[:300],
+                    details={"port": check_port, "connect_mode": "local"},
+                )
+            raise
+
+    def _ensure_server_running(self, cfg, ssh_cfg, check_host, check_port,
+                               target_root, launch_name) -> dict:
+        # Local mode: nothing here may kill or kickstart on this machine
+        # (the port owner is a user process, launchd agents are the user's).
+        # A closed port simply means the local server is not running — report
+        # it as a structured local failure, never simulate a remote restart.
+        if _is_local_mode(cfg):
+            return self._err(
+                "ensure", "local_server_not_running",
+                f"Local MCP server is not listening on port {check_port}; "
+                "start it from its own checkout (see references/agent-workflow.md). "
+                "ensure_server_running does not start or restart local servers.",
+                details={"port": check_port, "connect_mode": "local"},
+            )
 
         # Phase 1: TCP probe
         if _is_port_listening(check_host, check_port):
@@ -580,7 +625,7 @@ class MacOSLifecycle:
             f"| xargs -r kill -KILL 2>/dev/null; "
             f"true"
         )
-        run_ssh(ssh_cfg, stop_cmd, timeout=15)
+        _run_command(ssh_cfg, stop_cmd, timeout=15)
 
         # Phase 2b (refactor): verify tracked target payload is present
         # BEFORE invoking the LaunchAgent.  No ad-hoc scp_to here — the
@@ -601,7 +646,7 @@ class MacOSLifecycle:
             f"UID_VAL=$(id -u); "
             f"launchctl kickstart -k \"gui/${{UID_VAL}}/{launch_name}\" 2>&1"
         )
-        rc, out = run_ssh(ssh_cfg, kick_cmd, timeout=15)
+        rc, out = _run_command(ssh_cfg, kick_cmd, timeout=15)
 
         # Phase 5: wait for port
         max_wait = 20
@@ -663,7 +708,7 @@ class MacOSLifecycle:
             f"lsof -iTCP:{port} -sTCP:LISTEN -n -P 2>/dev/null "
             f"| head -1 | awk '{{print $2}}' 2>/dev/null || echo ''"
         )
-        _, pid_out = run_ssh(ssh_cfg, pid_cmd, timeout=10)
+        _, pid_out = _run_command(ssh_cfg, pid_cmd, timeout=10)
         listener_pid = pid_out.strip() or None
 
         if not listener_pid:
@@ -676,7 +721,7 @@ class MacOSLifecycle:
 
         # Get command line
         cmd_cmd = f"ps -p {listener_pid} -o command= 2>/dev/null || echo ''"
-        _, cmdline = run_ssh(ssh_cfg, cmd_cmd, timeout=10)
+        _, cmdline = _run_command(ssh_cfg, cmd_cmd, timeout=10)
         cmdline = cmdline.strip()
         contains_server_py = "server.py" in cmdline
 
@@ -685,7 +730,7 @@ class MacOSLifecycle:
             f"lsof -a -p {listener_pid} -d cwd -Fn 2>/dev/null "
             f"| sed -n 's/^n//p' | head -n1 || echo ''"
         )
-        _, cwd_out = run_ssh(ssh_cfg, cwd_cmd, timeout=10)
+        _, cwd_out = _run_command(ssh_cfg, cwd_cmd, timeout=10)
         cwd_raw = cwd_out.strip().replace("\\", "/")
         norm_target = target_root.replace("\\", "/").rstrip("/")
         norm_cwd = cwd_raw.rstrip("/")
@@ -758,7 +803,7 @@ class MacOSLifecycle:
     # ── stop_server ───────────────────────────────────────────────────────────
 
     def stop_server(self, cfg: dict) -> dict:
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mcp_cfg = cfg["mcp"]
         mac_cfg = cfg["macos"]
         target_root = mac_cfg["root"]
@@ -775,7 +820,7 @@ class MacOSLifecycle:
         # Phase 3: invoke the tracked stop_server.sh on the target
         # (it was placed by install_target_task; do NOT re-scp it).
         remote_stop = f"{_remote_scripts_dir(target_root)}/stop_server.sh"
-        rc, out = run_ssh(ssh_cfg, f"bash '{remote_stop}' --port {port}", timeout=20)
+        rc, out = _run_command(ssh_cfg, f"bash '{remote_stop}' --port {port}", timeout=20)
 
         port_still_open = _is_port_listening("127.0.0.1", port)
         return self._ok("stop", data={
@@ -790,7 +835,7 @@ class MacOSLifecycle:
         """
         Upload LaunchAgent scripts and register the agent with launchd.
         """
-        ssh_cfg = cfg["ssh"]
+        ssh_cfg = _transport(cfg)
         mac_cfg = cfg["macos"]
         target_root = mac_cfg["root"]
         launch_name = mac_cfg["launch_name"]
@@ -825,7 +870,7 @@ class MacOSLifecycle:
             f"--root '{target_root}' "
             f"--python '{python_path}'"
         )
-        rc, out = run_ssh(ssh_cfg, install_cmd, timeout=30)
+        rc, out = _run_command(ssh_cfg, install_cmd, timeout=30)
         if rc != 0:
             return self._err(
                 "install", "launchagent_registration_failed",

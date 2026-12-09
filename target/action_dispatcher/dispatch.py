@@ -109,7 +109,7 @@ def dispatch(
     run_token: str | None = None,
     dispatch_map: ActionDispatchMap | None = None,
     has_connected_window: bool = True,
-    has_window_lock: bool = True,
+    has_window_lock: bool = False,
 ) -> ActionReceipt:
     """Dispatch a single action via the configured backend.
 
@@ -117,6 +117,11 @@ def dispatch(
     `dispatch_map` and `has_connected_window` / `has_window_lock`
     parameters exist for tests; the production entry point uses
     the defaults.
+
+    `has_window_lock` defaults to **False** (第九轮 P1-3): a caller
+    without a verified lock is NOT presumed to hold one. Lock state is
+    granted only from a real lock verification result (production:
+    `WindowSession.verify_locked()`), never assumed.
     """
     args = dict(args or {})
     target_ref = dict(target_ref or {})
@@ -292,6 +297,28 @@ def dispatch(
                 ),
             ))
 
+        # Semantic text is the payload, never a window-title expression.
+        # Legacy MCP uses string for the payload and text for the locator.
+        if (action_id == "gui.type_text"
+                and getattr(backend, "backend_kind", None) == "windows_pywinauto"
+                and args.get("string") is None
+                and not any(args.get(k) not in (None, "") for k in
+                            ("control_id", "automation_id", "class_name", "control_type"))):
+            hint = target_ref.get("selector_hint")
+            if isinstance(hint, Mapping):
+                cid = hint.get("control_id", hint.get("controlId"))
+                aid = hint.get("automation_id", hint.get("automationId"))
+                if type(cid) is int and cid > 0:
+                    args["control_id"] = cid
+                if isinstance(aid, str) and aid.strip():
+                    args["automation_id"] = aid
+            if not (args.get("control_id") or args.get("automation_id")):
+                return _cache_and_return(cache_key, ActionReceipt.from_error(
+                    code=CODE_MISSING_SELECTOR_HINT, action_id=action_id,
+                    action_code=action_code, request_id=request_id,
+                    message="Windows text input requires a control locator",
+                ))
+
         # Step 10 — invoke the backend method.
         try:
             with authorized_dispatch(run_token):
@@ -307,7 +334,11 @@ def dispatch(
             ))
 
         # Step 11 — normalise the return.
-        if (run_token and spec.side_effect == "gui_mutation"
+        # dry-run 真实性判断**不**依赖调用来源(第九轮 P1-2):`method=
+        # "dry_run"` 表示 OS 从未收到输入,无论有无 run_token,一律返回
+        # 稳定的未执行回执;legacy 路径绕过 MCP `_ptr_normalize` 包裹,此
+        # 判断必须在 dispatcher 内自足。
+        if (spec.side_effect == "gui_mutation"
                 and isinstance(backend_payload, Mapping)
                 and backend_payload.get("method") == "dry_run"):
             return _cache_and_return(cache_key, ActionReceipt.from_error(

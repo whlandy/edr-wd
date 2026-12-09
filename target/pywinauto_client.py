@@ -260,7 +260,9 @@ class WindowsGUI:
             self.app = Application(backend=self.backend).connect(process=pid, timeout=timeout)
             for win in self._desktop_windows_for_pid(pid):
                 if self._wrapper_handle(win) == handle:
-                    self.main_window = win
+                    # A Desktop wrapper lacks child_window(). Keep the exact
+                    # HWND, but use a WindowSpecification as in process connect.
+                    self.main_window = self.app.window(handle=handle)
                     self._connected_hwnd = int(handle)
                     return {
                         "ok": True,
@@ -1241,11 +1243,25 @@ class WindowsGUI:
                   automation_id: str = None, control_type: str = None) -> dict:
         """向控件输入文本"""
         try:
-            ctrl = self._find_control(control_id, text, class_name,
-                                      automation_id=automation_id,
-                                      control_type=control_type)
+            if control_id is not None and automation_id:
+                # Both identifiers must refer to the same edit control.
+                ctrl = self.main_window.child_window(
+                    control_id=control_id, auto_id=automation_id)
+            else:
+                ctrl = self._find_control(
+                    control_id, text, class_name, automation_id=automation_id,
+                    control_type=control_type)
             if not ctrl:
                 return {"ok": False, "error": "Control not found"}
+            # child_window returns a lazy specification. Resolve it once:
+            # a missing element must not trigger a second lookup via click_input.
+            resolve = getattr(ctrl, "wrapper_object", None)
+            if callable(resolve):
+                ctrl = resolve()
+        except Exception as exc:
+            return {"ok": False, "error": f"Control lookup failed: {type(exc).__name__}"}
+
+        try:
             ctrl.set_edit_text(string)
             return {"ok": True, "method": "set_edit_text", "text": string}
         except Exception as e:

@@ -74,7 +74,35 @@ class PlannedAction:
 
 def _default_dispatcher(action_id: str, **kwargs: Any) -> ActionReceipt:
     """Default dispatcher: call the repository's real `dispatch()`."""
-    from action_dispatcher.dispatch import dispatch as _real
+    try:
+        from ..action_dispatcher.dispatch import dispatch as _real
+        from ..action_dispatcher.runtime import get_backend
+    except ImportError:
+        from action_dispatcher.dispatch import dispatch as _real
+        from action_dispatcher.runtime import get_backend
+
+    # A plan is not proof of a live lock. Resolve and verify at the execution
+    # boundary without activating a different window; backend input guards
+    # still perform their final checks immediately before OS injection.
+    locked = False
+    try:
+        backend = get_backend()
+        state = backend.get_window_lock()
+        if isinstance(state, dict) and state.get("ok") is True and state.get("locked") is True:
+            verified = backend.verify_window_lock(activate=False)
+            # The LATEST verification must both succeed and report the lock
+            # still held. verify_window_lock can legitimately return
+            # ok=True with locked=False (the call went through; the lock did
+            # not survive it), and a payload missing either field proves
+            # nothing — a stale initial read must not authorize injection.
+            locked = (
+                isinstance(verified, dict)
+                and verified.get("ok") is True
+                and verified.get("locked") is True
+            )
+    except Exception:
+        locked = False
+    kwargs["has_window_lock"] = locked
 
     return _real(action_id, **kwargs)
 

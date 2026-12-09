@@ -53,7 +53,15 @@ class _FakeAS:
         return 0
 
     def _copy(self, app, attr, out):
-        return -25205  # kAXErrorAttributeUnsupported -> no AXWindows
+        # Successful empty AXWindows enumeration. (The r73 slice makes a
+        # rc!=0 result an explicit scope="enumeration" failure fact — the
+        # old -25205 shortcut would now surface as one and trip the
+        # all-ok assertion below; r73 covers the failure shape directly.)
+        # ``out`` is a single POINTER(c_void_p) slot: store a sentinel, not
+        # an array object. CFArrayGetCount below is hardcoded to 0, i.e. an
+        # empty array, which is what an empty AXWindows means here.
+        ctypes.cast(out, ctypes.POINTER(ctypes.c_void_p))[0] = 0xA
+        return 0
 
     def _winid(self, element, out):
         return 0

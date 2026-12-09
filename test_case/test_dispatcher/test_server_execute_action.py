@@ -245,7 +245,9 @@ def test_execute_action_idempotent_through_tool():
             self.click_count += 1
             return {"ok": True, "data": {"clicked": True}}
         def get_window_lock(self):
-            return {"ok": True, "process_name": "X.exe"}
+            # P1-3: this backend models a locked working window; the legacy
+            # execute_action path reads this real lock state for check_requires.
+            return {"ok": True, "locked": True, "process_name": "X.exe"}
     stub = _Stub()
     ad.set_backend_resolver(lambda: stub)
     target = {
@@ -279,7 +281,9 @@ def test_execute_action_invalidates_active_snapshot():
         def click(self, **kw):
             return {"ok": True, "data": {"clicked": True}}
         def get_window_lock(self):
-            return {"ok": True, "process_name": "X.exe"}
+            # P1-3: locked working window; legacy path reads this real lock
+            # state for the dispatcher's check_requires.
+            return {"ok": True, "locked": True, "process_name": "X.exe"}
     ad.set_backend_resolver(lambda: _Stub())
     from observations import (
         is_live, mark_live,

@@ -12,20 +12,14 @@
 # 探测失败必须保留原始 code。
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from agent.execution.executor import AtomicExecutor, BackendUnavailable
-from agent.recording.replay import GoldenStepMaterializer, load_golden_trace
+from agent.recording.replay import GoldenStepMaterializer
 
 pytestmark = pytest.mark.unit
-
-GOLDEN = Path(
-    "result-report/20261025-0520-replay-profile-binding"
-    "/recompile-qa-profile/independent_unique_0426/golden-trace.json")
-
 
 def _observation():
     """贴近 0637 真实观测投影：WinForms Edit 的稳定身份是 automation_id，
@@ -53,16 +47,13 @@ def _observation():
     }
 
 
-def _type_text_step():
-    golden = load_golden_trace(GOLDEN)
-    return next(s for s in golden.steps if s.step_id == "step-0002")
-
-
 def test_type_text_materializes_automation_identity():
     from agent.recording.replay import _recorded_to_atomic
-    materializer = GoldenStepMaterializer(load_golden_trace(GOLDEN))
+    golden = _typing_trace({"controlType": "Edit", "automationId": "FixtureInput"},
+                           "baselineaindependent-0426unique0427")
+    materializer = GoldenStepMaterializer(golden)
     observation = _observation()
-    recorded = _type_text_step()
+    recorded = golden.steps[0]
     materialized = materializer(_recorded_to_atomic(recorded, 2), observation)
     assert materialized.args.get("automation_id") == "FixtureInput"
     assert materialized.args.get("control_type") == "Edit"
@@ -73,26 +64,30 @@ def test_type_text_materializes_automation_identity():
     assert materialized.args["text"] == "baselineaindependent-0426unique0427"
 
 
-def test_type_text_falls_back_to_legacy_identity_without_automation_id():
-    # 无 automation 身份的旧控件（Win32 control_id/class_name 观测）才回退：
-    # selector 与观测投影都没有 automationId。
+def _typing_trace(control, value):
     from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-    golden = GoldenTrace(
+    return GoldenTrace(
         name="legacy identity",
         source_recording={"schema": "edr.desktop-recording/v1",
                           "sha256": "sha256:raw"},
         catalog={"version": "1.0.0", "digest": "sha256:catalog"},
         environment={"backend": "windows_pywinauto", "target": "win-dev"},
         steps=(RecordedStep(
-            "step-0002", "gui.type_text", {"text": "hello"},
+            "step-0002", "gui.type_text", {"text": value},
             ReplaySelector(
                 window={"processName": "powershell.exe",
-                        "titleRegex": "^EDR\\-WD Native Recording QA \\[qa\\-dsh\\-fixed\\-1025\\]$"},
-                control={"controlType": "Edit", "name": "QA input"},
+                        "titleRegex": r"^edr-gui-automation Native Recording QA \[qa-dsh-fixed-1025\]$"},
+                control=control,
             ),
         ),),
         status="ready", cleanup=(),
     )
+
+
+def test_type_text_falls_back_to_legacy_identity_without_automation_id():
+    # 无 automation 身份的旧控件（Win32 control_id/class_name 观测）才回退：
+    # selector 与观测投影都没有 automationId。
+    golden = _typing_trace({"controlType": "Edit", "name": "QA input"}, "hello")
     materializer = GoldenStepMaterializer(golden)
     observation = _observation()
     observation["controls"][0]["automation_id"] = None
@@ -142,7 +137,7 @@ def test_dispatch_routes_automation_identity_to_backend_type_text(monkeypatch):
                     "fingerprint": "sha256:ffe580a61b04b931b67ea715e8c38af0e7b276f3bbe4e51177c4acb7dc8f4f96",
                     "selector_hint": {"automationId": "FixtureInput",
                                       "controlType": "Edit"}},
-        request_id="R-test",
+        request_id="R-test", has_window_lock=True,
     )
     assert receipt.ok, receipt
     assert captured.get("automation_id") == "FixtureInput"

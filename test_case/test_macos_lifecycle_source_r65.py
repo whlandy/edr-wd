@@ -141,7 +141,6 @@ def test_tcc_denial_maps_to_a_stable_code(monkeypatch):
     finally:
         source.stop()
 
-
 def test_source_does_not_claim_windows_global_coverage():
     """Per-process AXObserver is strictly weaker than a global hook.
 

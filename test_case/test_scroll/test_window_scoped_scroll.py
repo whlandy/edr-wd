@@ -22,7 +22,7 @@ import sys
 
 import pytest
 
-from automation.window_scope import (
+from target.automation.window_scope import (
     WindowScopeError,
     assert_owned_and_unoccluded,
     matches_window,
@@ -209,7 +209,7 @@ def _pyautogui_stub():
 
 class TestScrollWindowBackend:
     def _backend(self, windows, hit_handle):
-        from automation.windows_pywinauto import WindowsPywinautoBackend
+        from target.automation.windows_pywinauto import WindowsPywinautoBackend
         impl = WindowsPywinautoBackend.__new__(WindowsPywinautoBackend)
         impl._enumerate_top_windows_windows = lambda: windows
         impl._hit_test_top_window_windows = lambda sx, sy: hit_handle

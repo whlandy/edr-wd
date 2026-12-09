@@ -211,6 +211,52 @@ class WindowsPywinautoBackend:
             "rectangle": rect,
         }
 
+    @staticmethod
+    def _state_rectangle(state: dict) -> Optional[dict]:
+        """Normalize a state rect to {x,y,w,h}; None when unavailable."""
+        rect = (state or {}).get("rectangle")
+        if not isinstance(rect, dict):
+            return None
+        if {"x", "y", "w", "h"} <= rect.keys():
+            out = {"x": rect["x"], "y": rect["y"], "w": rect["w"], "h": rect["h"]}
+        elif {"left", "top", "width", "height"} <= rect.keys():
+            out = {
+                "x": rect["left"], "y": rect["top"],
+                "w": rect["width"], "h": rect["height"],
+            }
+        else:
+            return None
+        try:
+            if int(out["w"]) <= 0 or int(out["h"]) <= 0:
+                return None
+        except (TypeError, ValueError):
+            return None
+        return out
+
+    def _refresh_lock_geometry(self, lock: dict, state: dict) -> Optional[dict]:
+        """Keep the lock's snapshot geometry on the live window.
+
+        The lock is an identity claim (pid/process/title) plus the geometry
+        that window-relative coordinate math depends on. Activation and later
+        moves change the rect, so a snapshot taken earlier stops describing
+        the window the lock still legitimately owns. Refreshing here makes a
+        lock labelled `ok` describe the live window instead of going stale
+        while still reported as locked (D103).
+        """
+        live = self._state_rectangle(state)
+        if live is None:
+            return None
+        previous = self._state_rectangle(lock.get("snapshot") or {})
+        if previous == live:
+            return None
+        lock["snapshot"] = state
+        history = lock.get("geometry_history")
+        if not isinstance(history, list):
+            history = lock["geometry_history"] = []
+        history.append({"previous": previous, "current": live})
+        del history[:-8]
+        return {"previous": previous, "current": live}
+
     def _state_matches_lock(self, state: dict, lock: dict) -> bool:
         if not state.get("ok"):
             return False
@@ -352,6 +398,18 @@ class WindowsPywinautoBackend:
         except Exception as e:  # pragma: no cover - live-only
             return {"ok": False, "reason": f"existence check failed: {e}"}
 
+    def _safe_connected_state(self) -> dict:
+        """Connected-window observation, or {} when unavailable.
+
+        Used only to refresh lock geometry during verification; a backend
+        without a connected window (or an offline stub) simply yields nothing.
+        """
+        try:
+            state = self._connected_window_state()
+        except Exception:
+            return {}
+        return state if isinstance(state, dict) and state.get("ok") else {}
+
     def verify_window_lock(self, activate: bool = True) -> dict:
         """Harden window-lock verification under RDP (P0.2).
 
@@ -378,6 +436,12 @@ class WindowsPywinautoBackend:
         matched = self._state_matches_lock(state, lock)
 
         def _full(extra=None):
+            # A verified lock describes the live window: activation (restore)
+            # or a move between snapshot and verify must not leave an ok lock
+            # carrying pre-activation geometry (D103).
+            geometry = self._refresh_lock_geometry(
+                lock, self._safe_connected_state() or state
+            )
             out = {
                 "ok": True,
                 "locked": True,
@@ -393,6 +457,8 @@ class WindowsPywinautoBackend:
                 },
                 "lock": lock,
             }
+            if geometry is not None:
+                out["geometry_refreshed"] = geometry
             if extra is not None:
                 out.update(extra)
             return out
@@ -421,7 +487,10 @@ class WindowsPywinautoBackend:
             # capture and semantic actions do not need a frontmost window.
             existence = self._headless_lock_ownership(lock)
             if existence.get("ok") is True:
-                return {
+                geometry = self._refresh_lock_geometry(
+                    lock, self._safe_connected_state()
+                )
+                out = {
                     "ok": True,
                     "locked": True,
                     "active": state,
@@ -440,6 +509,9 @@ class WindowsPywinautoBackend:
                     "lock": lock,
                     "activation": activation,
                 }
+                if geometry is not None:
+                    out["geometry_refreshed"] = geometry
+                return out
 
         if strict:
             # RDP/foreground could not be verified — block, never dispatch.
@@ -496,7 +568,10 @@ class WindowsPywinautoBackend:
                 "lock": lock,
                 "activation": activation,
             }
-        return {
+        geometry = self._refresh_lock_geometry(
+            lock, self._safe_connected_state() or connected
+        )
+        out = {
             "ok": True,
             "locked": True,
             "active": state,
@@ -514,6 +589,9 @@ class WindowsPywinautoBackend:
             "lock": lock,
             "activation": activation,
         }
+        if geometry is not None:
+            out["geometry_refreshed"] = geometry
+        return out
 
     @staticmethod
     def _win32_window_owner(handle) -> dict:
@@ -1163,7 +1241,16 @@ class WindowsPywinautoBackend:
         timeout: float,
     ) -> dict:
         """Connect to the one window satisfying every supplied criterion."""
-        found = self._gui.is_window_open(title_re, process_name, None)
+        if title_re is None and process_name is None:
+            # PID-only path: the real client's is_window_open always passes
+            # require_filter=True (pywinauto_client.is_window_open), so an
+            # unfiltered query is refused with `window_filter_required`
+            # (native_inventory.inspect_native_windows) — a PID-only connect
+            # could never succeed against the real backend. Enumerate with
+            # list_windows (no filter required) and apply the PID filter here.
+            found = self._gui.list_windows()
+        else:
+            found = self._gui.is_window_open(title_re, process_name, None)
         if not found.get("ok"):
             return found
         candidates = [

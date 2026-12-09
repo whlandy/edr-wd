@@ -20,7 +20,7 @@ if "pyautogui" not in _sys.modules:
     _pag.middleClick = lambda *a, **k: None
     _pag.dragTo = lambda *a, **k: None
 
-from automation.windows_pywinauto import WindowsPywinautoBackend
+from target.automation.windows_pywinauto import WindowsPywinautoBackend
 
 pytestmark = pytest.mark.unit
 
@@ -36,13 +36,34 @@ ENDPOINT_AGENT = {
 
 
 class _GUI:
-    """Records which connect path the backend chose."""
+    """Records which connect path the backend chose.
+
+    Mirrors the real WindowsGUI filter contract (target/pywinauto_client.py):
+    `is_window_open` always passes require_filter=True to
+    inspect_native_windows, so an unfiltered query returns
+    `window_filter_required`; only `list_windows` enumerates unfiltered.
+    An earlier stub "helpfully" answered is_window_open(None, None, None)
+    with the full inventory — it loosened the real contract and let the
+    pid-only path pass tests while failing against the real client.
+    """
 
     def __init__(self, windows):
         self._windows = windows
         self.calls = []
+        self.is_window_open_calls = []
+
+    def list_windows(self):
+        # Deliberately NOT recorded in self.calls: those assertions track
+        # which connect binding was chosen, not the enumeration source.
+        return {"ok": True, "count": len(self._windows),
+                "windows": list(self._windows)}
 
     def is_window_open(self, title_re=None, process_name=None, class_name=None):
+        self.is_window_open_calls.append((title_re, process_name, class_name))
+        if title_re is None and process_name is None and class_name is None:
+            return {"ok": False, "found": False, "count": 0, "windows": [],
+                    "code": "window_filter_required",
+                    "error": "At least one window filter is required"}
         matched = [
             w for w in self._windows
             if (title_re is None or title_re.strip("^$") in w["title"])
@@ -149,6 +170,62 @@ def test_pid_only_connect_still_binds_a_single_window_process():
     # Bind the enumerated window exactly; asking top_window() again could
     # switch to a different window created after the uniqueness check.
     assert impl._gui.calls == [("window", EXPLORER_WINDOWS[2]["handle"], 2572)]
+
+
+def test_pid_only_connect_enumerates_via_list_windows_never_unfiltered_is_window_open():
+    """Real filter-contract regression (R11 P1): the real client's
+    is_window_open passes require_filter=True, so
+    is_window_open(None, None, None) fails with `window_filter_required`
+    (native_inventory.py) and a pid-only connect built on it can never
+    succeed. The pid-only path must enumerate through list_windows and
+    filter by pid itself — a stub that loosens is_window_open back to
+    "return everything" must not be what keeps this path alive.
+    """
+    impl = _backend([dict(EXPLORER_WINDOWS[2])])
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is True
+    assert impl._gui.calls == [("window", 131294, 2572)]
+    # Not a single unfiltered is_window_open probe: the double records them
+    # and this assertion breaks if the backend regresses to the old shape.
+    assert impl._gui.is_window_open_calls == []
+
+
+def test_pid_only_connect_refuses_explicitly_when_enumeration_fails():
+    """An unavailable inventory is a structured refusal, never a fallback
+    to binding top_window() blind."""
+    class _BrokenInventory(_GUI):
+        def list_windows(self):
+            return {"ok": False, "found": False, "count": 0, "windows": [],
+                    "code": "window_inventory_unavailable",
+                    "error": "Native window inventory is unavailable"}
+
+    impl = _backend([], gui_class=_BrokenInventory)
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is False
+    assert out["code"] == "window_inventory_unavailable"
+    assert impl._gui.calls == []
+
+
+def test_pid_only_connect_refuses_when_the_pid_owns_no_visible_window():
+    impl = _backend([{**EDR_CLIENT, "process_name": "EDRClient.exe"}])
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is False
+    assert out["code"] == "connect_target_not_found"
+    assert out["criteria"] == {"title_re": None, "process_name": None, "pid": 2572}
+    assert impl._gui.calls == []
+
+
+def test_pid_only_connect_without_connect_by_window_binds_the_enumerated_process():
+    """Older client without connect_by_window: after the uniqueness check the
+    enumerated single-window process may still bind whole-process."""
+    impl = _backend([dict(EXPLORER_WINDOWS[2])], gui_class=_GUIWithoutWindowConnect)
+    out = impl.connect(pid=2572)
+
+    assert out["ok"] is True
+    assert impl._gui.calls == [("pid", 2572)]
 
 
 def test_a_contradicting_pid_and_process_pair_matches_nothing():

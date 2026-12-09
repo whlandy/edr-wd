@@ -1193,7 +1193,8 @@ def _cmd_replay_v3(args, agent, golden, replay_profile,
 
     try:
         window_role_map = derive_role_map(
-            golden.to_dict(), _v3_capability(replay_profile))
+            golden.to_dict(),
+            _v3_capability(replay_profile, _v3_backend_for_profile(replay_profile)))
     except (RoleDerivationError, ValueError) as exc:
         return _print_result({
             "ok": False,
@@ -1279,9 +1280,18 @@ def _remember_v3_run(trajectory_root, golden, ledger_root):
         return {"status": "error", "code": "case_memory_run_index_failed"}
 
 
-def _v3_capability(profile_id: str):
+def _v3_capability(profile_id: str, backend: str = "windows_pywinauto"):
     from target.product_profiles import get_capability
-    return get_capability(profile_id, "windows_pywinauto")
+    return get_capability(profile_id, backend)
+
+
+def _v3_backend_for_profile(profile_id: str) -> str:
+    """Backend a profile was installed for; v3 replay must not assume Windows."""
+    from target.product_profiles import INSTALLED_PRODUCT_SPECS
+    backend = next((b for (pid, b) in INSTALLED_PRODUCT_SPECS if pid == profile_id), None)
+    if backend is None:
+        raise ValueError(f"product_profile_unknown: {profile_id}")
+    return backend
 
 
 # -- §5 recovery/JOB-<id>/ 生产接线(显式 recover 入口;收尾轮 P3) ---------
@@ -1309,8 +1319,10 @@ def _recover_validation_replay(candidate_golden, *, agent, profile,
         return json.dumps(result, ensure_ascii=False, default=str)
 
     try:
+        resolved = profile or "windows_hisec"
         window_role_map = derive_role_map(
-            candidate_golden.to_dict(), _v3_capability(profile or "windows_hisec"))
+            candidate_golden.to_dict(),
+            _v3_capability(resolved, _v3_backend_for_profile(resolved)))
     except (RoleDerivationError, ValueError):
         return False
     result = execute_v3_window_stage_real(

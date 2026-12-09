@@ -1011,11 +1011,20 @@ def execute_v3_window_stage(*, golden, ledger, server_begin, server_bind,
             "runToken": run_token_holder.get("token")}
 
 
-def _product_digest():
-    """windows_hisec 生产 digest(从已装产品 profile 派生)。"""
+def _backend_for_profile(profile_id: str) -> str:
+    """后端不得写死为 Windows:v3 回放须按已安装 profile 解析(D87)。"""
+    from target.product_profiles import INSTALLED_PRODUCT_SPECS
+    backend = next(
+        (b for (pid, b) in INSTALLED_PRODUCT_SPECS if pid == profile_id), None)
+    if backend is None:
+        raise ValueError(f"product_profile_unknown: {profile_id}")
+    return backend
+
+
+def _product_digest(profile_id: str = "windows_hisec"):
+    """已装产品 profile 的 digest(按 profile 实际后端派生)。"""
     from target.product_profiles import get_capability
-    return get_capability("windows_hisec",
-                          "windows_pywinauto").digest
+    return get_capability(profile_id, _backend_for_profile(profile_id)).digest
 
 
 def _golden_window_identities(golden) -> dict:
@@ -1059,7 +1068,7 @@ def _validate_window_role_map(window_role_map: Mapping[str, str],
       titleRegex 匹配该 role 的 title_pattern(声明越域拒绝 — 不改
       产品域放行任意 W,不 conflate W 与 role)。"""
     from target.product_profiles import get_capability
-    capability = get_capability(profile_id, "windows_pywinauto")
+    capability = get_capability(profile_id, _backend_for_profile(profile_id))
     roles = {role.role: role for role in capability.window_roles}
     validated = {}
     for window_id, role_name in dict(window_role_map).items():
@@ -1105,7 +1114,7 @@ def _role_compatible_identity(window_id: str, identity: Mapping,
     无法证明子语言关系,fail closed(保守拒绝,不放行任意 W)。"""
     import re as _re
     from target.product_profiles import get_capability
-    capability = get_capability(profile_id, "windows_pywinauto")
+    capability = get_capability(profile_id, _backend_for_profile(profile_id))
     role = {r.role: r for r in capability.window_roles}[role_name]
     role_pattern = role.title_pattern
     window_pattern = identity.get("titleRegex")
@@ -1555,7 +1564,7 @@ def execute_v3_window_stage_real(*, golden, ledger, server_tools,
         # 真实 begin(租约;拒绝 → 0 副作用)。lease_seconds 由调用方
         # 显式给出(默认 300;真实过期边界由更短租约的调用者验收)。
         begin_result = json.loads(server.begin_product_run(
-            profile_id, _product_digest(), lease_seconds=lease_seconds))
+            profile_id, _product_digest(profile_id), lease_seconds=lease_seconds))
         if not (begin_result or {}).get("ok", False):
             return {"runId": None, "serverRunId": None,
                     "dispatchInputs": 0,

@@ -12,6 +12,31 @@ python target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp
 python target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp --gui
 ```
 
+macOS screenshot memory regression (requires an authorized local GUI session):
+
+```bash
+python -m pytest -q test_case/test_macos_capture_isolation.py test_case/test_recording/test_macos_capture.py
+python target/tests/macos_capture_memory_probe.py --count 160 --idle 15
+```
+
+The live probe runs two workers using the same Python executable, discards
+all screen contents, and reports physical footprint and live malloc bytes.
+It checks post-warmup live-heap growth (16 MiB), temporary/cache footprint
+growth (192 MiB), and idle growth (8 MiB). Footprint includes freed large
+allocations pending kernel reclaim; inspect `vmmap -summary` before labeling
+that cache a leak. A failed probe must be investigated, not silently retried
+or converted into a skip.
+
+Keep native screenshot state out of the long-lived HTTP server. On macOS
+26.3, the legacy `CGWindowListCreateImage` call entered ScreenCaptureKit /
+ReplayKit; two unbundled servers using the same executable repeatedly
+replaced each other's replayd connection, retaining billions of bytes in
+small native allocations and dispatch tasks even while idle. The bounded
+`automation.macos_capture` utility path is serialized across local checkouts,
+kills/reaps a hung child, and never falls back to that in-process API.
+Restart every affected server after deploying the fix: already-created
+ReplayKit state cannot be removed just by changing files on disk.
+
 ## Profile-Dispatched Suites
 
 ```bash

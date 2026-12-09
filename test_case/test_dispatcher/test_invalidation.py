@@ -100,6 +100,9 @@ def test_dispatch_invalidation_full_flow(backend):
             "selector_hint": {"control_id": "btn-ok"},
         },
         request_id="R",
+        has_window_lock=True,  # P1-3: the backend models a locked working
+        # window; hold the real lock so the mutation runs (this test is
+        # about snapshot invalidation, not the lock gate).
     )
     # The receipt is the success path; click_count increased; the
     # observation snapshot was invalidated by the bridge.

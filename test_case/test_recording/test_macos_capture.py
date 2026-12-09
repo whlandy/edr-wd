@@ -149,32 +149,10 @@ def test_macos_screenshot_without_path_returns_in_memory_png(monkeypatch):
     Image.new("RGB", (40, 30), "green").save(output, format="PNG")
     png = output.getvalue()
 
-    class _Representation:
-        @classmethod
-        def alloc(cls):
-            return cls()
-
-        def initWithCGImage_(self, _image):
-            return self
-
-        def representationUsingType_properties_(self, _kind, _properties):
-            return png
-
-    appkit = types.SimpleNamespace(
-        NSBitmapImageRep=_Representation,
-        NSBitmapImageFileTypePNG=4,
+    monkeypatch.setattr(
+        "target.automation.macos_accessibility.capture_png",
+        lambda rectangle: (png, 40, 30),
     )
-    quartz = types.SimpleNamespace(
-        CGRectInfinite=object(),
-        kCGWindowListOptionOnScreenOnly=1,
-        kCGNullWindowID=0,
-        kCGWindowImageDefault=0,
-        CGWindowListCreateImage=lambda *_args: object(),
-        CGImageGetWidth=lambda _image: 40,
-        CGImageGetHeight=lambda _image: 30,
-    )
-    monkeypatch.setitem(sys.modules, "AppKit", appkit)
-    monkeypatch.setitem(sys.modules, "Quartz", quartz)
     backend = MacOSAccessibilityBackend.__new__(MacOSAccessibilityBackend)
 
     result = backend.screenshot(None)

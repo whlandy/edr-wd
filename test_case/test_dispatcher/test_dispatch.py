@@ -83,6 +83,10 @@ def test_dispatch_returns_dispatch_target_missing_when_method_absent():
             "expected_process_name": "X.exe",
             "selector_hint": {"control_id": "btn"},
         },
+        # P1-3: the backend here models a LOCKED working backend; hold the
+        # real lock so check_requires passes and we reach step 9 (method
+        # absent) instead of being refused at the lock gate.
+        has_window_lock=True,
     )
     assert r.code == ad.CODE_DISPATCH_TARGET_MISSING
 
@@ -127,9 +131,11 @@ def test_idempotency_one_mutation_per_request_id():
         "selector_hint": {"control_id": "btn-ok"},
     }
     rec1 = ad.dispatch("gui.click", args={"control_id": "btn-ok"},
-                       target_ref=target, request_id="R1")
+                       target_ref=target, request_id="R1",
+                       has_window_lock=True)
     rec2 = ad.dispatch("gui.click", args={"control_id": "btn-ok"},
-                       target_ref=target, request_id="R1")
+                       target_ref=target, request_id="R1",
+                       has_window_lock=True)
     assert rec1.code == ad.CODE_OK
     assert rec2.code == ad.CODE_OK
     assert backend.click_count == 1
@@ -143,10 +149,38 @@ def test_distinct_request_ids_produce_distinct_mutations():
         "selector_hint": {"control_id": "btn-ok"},
     }
     ad.dispatch("gui.click", args={"control_id": "btn-ok"},
-                target_ref=target, request_id="R1")
+                target_ref=target, request_id="R1",
+                has_window_lock=True)
     ad.dispatch("gui.click", args={"control_id": "btn-ok"},
-                target_ref=target, request_id="R2")
+                target_ref=target, request_id="R2",
+                has_window_lock=True)
     assert backend.click_count == 2
+
+
+def test_request_id_is_scoped_to_the_action_not_only_the_run():
+    """A request_id namespace must not alias two different actions.
+
+    Reproduced live (2026-12-05, round 26): dispatching
+    observe.window_open with a request_id already used by
+    observe.windows returned the observe.windows receipt verbatim,
+    so the second action never ran. The cache key must carry the
+    action identity.
+    """
+    backend = _CountingBackend()
+
+    def _windows():
+        return {"ok": True, "windows": [{"title": "one"}]}
+
+    backend.list_windows = _windows  # type: ignore[attr-defined]
+    ad.set_backend_resolver(lambda: backend)
+
+    first = ad.dispatch("observe.windows", request_id="SAME")
+    second = ad.dispatch("observe.window_open",
+                         args={"process_name": "X.exe"},
+                         request_id="SAME")
+    assert first.action_id == "observe.windows"
+    assert second.action_id != "observe.windows", (
+        "reused request_id returned a different action's receipt")
 
 
 # ---------------------------------------------------------------------------
@@ -198,6 +232,8 @@ def test_action_code_mismatch():
         action_code="A030",  # wrong code for gui.click (A020)
         args={"control_id": "btn-ok"},
         target_ref=target,
+        has_window_lock=True,  # P1-3: real lock held, so we reach the
+        # action_code check (step 7) not the lock gate (step 6).
     )
     assert r.code == ad.CODE_ACTION_CODE_MISMATCH
 
@@ -217,6 +253,8 @@ def test_ownership_mismatch_blocks_dispatch():
             "expected_process_name": "Wrong.exe",
             "selector_hint": {"control_id": "btn"},
         },
+        has_window_lock=True,  # P1-3: hold the real lock so we reach the
+        # ownership check (step 8) not the lock gate (step 6).
     )
     assert r.code == ad.CODE_OWNERSHIP_MISMATCH
     assert backend.click_count == 0  # not invoked
@@ -281,7 +319,8 @@ def test_full_flow_dispatch_invalidates_snapshot():
         "selector_hint": {"control_id": "btn-ok"},
     }
     r = ad.dispatch("gui.click", args={"control_id": "btn-ok"},
-                    target_ref=target, request_id="R")
+                    target_ref=target, request_id="R",
+                    has_window_lock=True)
     assert r.code == ad.CODE_OK
     assert not p03_is_live("SNAP-1")
     assert r.extras.get("invalidated_snapshot_id") == "SNAP-1"

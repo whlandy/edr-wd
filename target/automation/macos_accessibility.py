@@ -43,10 +43,12 @@ import subprocess
 import time
 from pathlib import Path
 from typing import Optional, Any
+from collections.abc import Mapping
 
 import pyautogui
 
 from .base import lock_criteria_mismatch, release_window_lock_if_window_changed
+from .macos_capture import capture_png
 
 try:
     from artifacts import screenshot_path
@@ -496,7 +498,13 @@ class MacOSAccessibilityBackend:
                     return False
             except re.error:
                 return False
-        if lock.get("handle") is not None and state.get("handle") != lock["handle"]:
+        # A lock that captured no native handle (e.g. a minimized window, which
+        # CGWindowList omits) cannot prove it still owns any particular window.
+        # pid+title alone would let it verify against a window the lock never
+        # observed, so refuse it rather than degrade to geometry-free matching.
+        if lock.get("handle") is None:
+            return False
+        if state.get("handle") != lock["handle"]:
             return False
         return True
 
@@ -507,7 +515,37 @@ class MacOSAccessibilityBackend:
         app_name = lock.get("process_name")
         if not app_name:
             return {"ok": False, "error": "Window lock has no process_name"}
-        return self.activate_app(app_name=str(app_name))
+        result = self.activate_app(app_name=str(app_name))
+        # `restored` from activate_app speaks for the *process*: any owned
+        # window on-screen satisfies it.  When this activation is for a lock,
+        # the caller asked a narrower question — did the locked window itself
+        # come back?  With several windows of one process (EDRClient's main
+        # window vs. its log center) a sibling being visible must not answer
+        # yes.  Keep the lock's own answer, and the app-level one, side by side.
+        # Only worth the extra enumeration when the app-level answer was yes.
+        if result.get("restored"):
+            onscreen = [
+                window for window in self.list_windows().get("windows", ())
+                if window.get("pid") == lock.get("pid")
+                and window.get("handle") is not None
+                and isinstance(window.get("rectangle"), Mapping)
+                and self._state_matches_lock(
+                    {"ok": True, "pid": window.get("pid"),
+                     "title": window.get("window_title"),
+                     "process_name": window.get("app_name"),
+                     "handle": window.get("handle")},
+                    lock,
+                )
+            ]
+            result["locked_window_restored"] = bool(onscreen)
+            if not onscreen:
+                result["restored"] = False
+                result["code"] = "activation_no_locked_window"
+                result["error"] = (
+                    "the application was brought forward but the locked window "
+                    "itself is still not on-screen"
+                )
+        return result
 
     def lock_window(
         self,
@@ -566,7 +604,7 @@ class MacOSAccessibilityBackend:
             # it on a later verify once the foreground happens to match.
             # The attempted identity stays in the response for diagnosis.
             self._window_lock = None
-            return {"ok": False, "code": verify.get("code"),
+            return {"ok": False, "locked": False, "code": verify.get("code"),
                     "error": verify.get("error"), "lock": lock, "verify": verify}
         return {"ok": True, "lock": lock, "verify": verify}
 
@@ -580,6 +618,19 @@ class MacOSAccessibilityBackend:
         return {"ok": True, "locked": lock is not None, "lock": lock}
 
     def verify_window_lock(self, activate: bool = True) -> dict:
+        result = self._evaluate_window_lock(activate=activate)
+        if result.get("ok") is not True:
+            # A refused verification also drops the lock (same rule lock_window
+            # applies to its own failed verify).  Reporting locked:true here let
+            # a caller that reads `locked` believe the target stayed locked after
+            # a refusal — the state D116 recorded — and a later verify could then
+            # resurrect the lock by accident.  `released_lock` keeps the refused
+            # identity available for diagnosis.
+            self._window_lock = None
+        return result
+
+    def _evaluate_window_lock(self, activate: bool = True) -> dict:
+        """Read-only verification; callers that must not drop the lock use this."""
         lock = getattr(self, "_window_lock", None)
         if not isinstance(lock, dict):
             return {"ok": True, "locked": False}
@@ -601,15 +652,20 @@ class MacOSAccessibilityBackend:
                 }
         return {
             "ok": False,
-            "locked": True,
+            "locked": False,
+            "code": "window_lock_mismatch",
             "error": "Window lock mismatch",
             "active": state,
-            "lock": lock,
+            "lock": None,
+            "released_lock": lock,
             "activation": activation,
         }
 
     def _ensure_window_lock(self) -> Optional[dict]:
-        check = self.verify_window_lock(activate=True)
+        # Pointer gating: refuse without discarding a lock whose identity is
+        # still valid but which is not foreground right now, so a refused
+        # action cannot silently demote a later retry to "unlocked".
+        check = self._evaluate_window_lock(activate=True)
         if check.get("ok"):
             return None
         return check
@@ -653,9 +709,6 @@ class MacOSAccessibilityBackend:
         Default location: ~/Desktop/edr-ga-record/artifacts/screenshots/.
         """
         try:
-            import AppKit
-            import Quartz
-
             snapshot = getattr(self, "_connected_window_snapshot", None)
             if isinstance(snapshot, dict) and not self._refresh_connected_window_rectangle():
                 return {
@@ -676,26 +729,11 @@ class MacOSAccessibilityBackend:
                 height = int(rectangle["h"])
                 if width <= 0 or height <= 0:
                     return {"ok": False, "error": "connected window rectangle is empty"}
-                window_region = Quartz.CGRectMake(x, y, width, height)
+                window_region = (x, y, width, height)
                 origin = [x, y]
                 capture_scope = "window"
 
-            image = Quartz.CGWindowListCreateImage(
-                window_region if window_region is not None else Quartz.CGRectInfinite,
-                Quartz.kCGWindowListOptionOnScreenOnly,
-                Quartz.kCGNullWindowID,
-                Quartz.kCGWindowImageDefault,
-            )
-            if image is None:
-                return {"ok": False, "error": "CoreGraphics returned no screenshot"}
-            representation = AppKit.NSBitmapImageRep.alloc().initWithCGImage_(image)
-            png_type = getattr(
-                AppKit, "NSBitmapImageFileTypePNG", getattr(AppKit, "NSPNGFileType", None)
-            )
-            data = representation.representationUsingType_properties_(png_type, {})
-            png_bytes = bytes(data)
-            width = int(Quartz.CGImageGetWidth(image))
-            height = int(Quartz.CGImageGetHeight(image))
+            png_bytes, width, height = capture_png(window_region)
             result = {
                 "ok": True,
                 "image_b64": base64.b64encode(png_bytes).decode("ascii"),
@@ -712,7 +750,7 @@ class MacOSAccessibilityBackend:
                 result["saved_to"] = output_path
             return result
         except Exception as exc:
-            return {"ok": False, "error": f"CoreGraphics screenshot failed: {exc}"}
+            return {"ok": False, "error": f"isolated screenshot failed: {exc}"}
 
     def process_name_for_pid(self, pid: int):
         """Real owning process name for a pid via psutil (declared dep)."""
@@ -805,12 +843,25 @@ class MacOSAccessibilityBackend:
         # so correlate by PID/title. That pair is not unique, however: a dict
         # keyed by it would silently assign one CGWindowID to the wrong one of
         # two identically titled windows and discard the other ID.
+        def _merge_key(window: dict) -> tuple:
+            """Chrome-family apps: System Events appends " - <App Name>" to the
+            window name while CGWindowList does not, so the exact pair never
+            joins and the on-screen window is listed twice (one copy without a
+            handle). Strip that one documented suffix; nothing else is fuzzed,
+            because a loose match here would misbind a native ID."""
+            title = window.get("window_title") or ""
+            app_name = window.get("app_name") or window.get("class_name") or ""
+            suffix = f" - {app_name}"
+            if app_name and title.endswith(suffix):
+                title = title[: -len(suffix)]
+            return (window.get("pid"), title)
+
         by_identity: dict[tuple, list[dict]] = {}
         for window in windows:
-            by_identity.setdefault((window.get("pid"), window.get("window_title")), []).append(window)
+            by_identity.setdefault(_merge_key(window), []).append(window)
         cg_by_identity: dict[tuple, list[dict]] = {}
         for window in self._list_windows_cg():
-            cg_by_identity.setdefault((window.get("pid"), window.get("window_title")), []).append(window)
+            cg_by_identity.setdefault(_merge_key(window), []).append(window)
         for key, cg_group in cg_by_identity.items():
             system_group = by_identity.get(key, [])
             handles = [item.get("handle") for item in cg_group]
@@ -820,8 +871,12 @@ class MacOSAccessibilityBackend:
                     and all(item.get("rectangle") is not None for item in cg_group)):
                 # CG gives distinct native identities. Keep its separate
                 # windows, but retain System Events' reliable app name.
+                # Remove by the SAME normalized key used for grouping: a raw
+                # (pid, title) compare never matches a Chrome-family
+                # " - <App>" title, which leaves a phantom handle-less copy
+                # for every same-titled window (D115).
                 windows = [item for item in windows
-                           if (item.get("pid"), item.get("window_title")) != key]
+                           if _merge_key(item) != key]
                 for item in cg_group:
                     merged = dict(item)
                     if system_group:
@@ -1256,6 +1311,34 @@ print(String(data: data, encoding: .utf8) ?? "[]")
                 "bundle_id": bundle_id,
                 "pid": target_pid,
             }
+        # A listed window is not necessarily a restored one: a minimized (or
+        # otherwise off-screen) window still appears in `list_windows` with a
+        # null rectangle (#205 family).  Claiming a plain success here is what
+        # let a caller believe the locked window had come back when it had not.
+        # `restored` states what was actually observed: an on-screen, positioned
+        # window owned by the target process.
+        onscreen = [
+            window for window in visible_windows
+            if window.get("handle") is not None
+            and isinstance(window.get("rectangle"), Mapping)
+        ]
+        if not onscreen:
+            active = self._frontmost_window_state()
+            return {
+                "ok": False,
+                "code": "activation_no_visible_window",
+                "error": (
+                    "application is running but no owned window is on-screen "
+                    "(the window may be minimized or hidden)"
+                ),
+                "app_name": app_name,
+                "bundle_id": bundle_id,
+                "pid": target_pid,
+                "method": method,
+                "active": active,
+                "window_found": True,
+                "restored": False,
+            }
         return {
             "ok": True,
             "app_name": app_name,
@@ -1264,7 +1347,59 @@ print(String(data: data, encoding: .utf8) ?? "[]")
             "method": method,
             "active": active,
             "window_found": True,
+            "restored": True,
         }
+
+    # ── 本 run 强实例跟踪(§7.4/§8;macOS 原生实装) ─────────────────────────
+
+    def _lifecycle_candidate_pids(self) -> list[int]:
+        """All on-screen application pids AXObserver can subscribe to.
+
+        AXUIElementCreateApplication takes a pid, so the source needs the
+        pid set up front. On-screen ownership (not "every running process")
+        keeps the subscription list to things that can own a window.
+        """
+        return sorted({
+            int(window["pid"]) for window in self._list_windows_cg()
+            if window.get("pid")
+        })
+
+    def _lifecycle_existing_windows(self) -> list[dict]:
+        """Baseline windows: handle==CGWindowID equals the lock/binding id."""
+        return [
+            {"handle": window["handle"], "pid": window.get("pid"),
+             "root_control_id": None, "class_name": window.get("class_name")}
+            for window in self._list_windows_cg()
+            if window.get("handle") is not None
+        ]
+
+    def lifecycle_event_stream(self):
+        """本 run 原生生命周期事件源:AXObserver(round-65 落地,D89 修法)。
+
+        与 Windows 的 ``SetWinEventHook`` 源同协议,但覆盖**严格更弱**:
+        AXObserverCreate 按 pid,没有全局 hook —— start 之后才出现、且在
+        下次枚举前又消失的进程,其窗口事件观测不到。源的 ``limitations``
+        如实声明这一点;不得把它当作与 Windows 全局源等价。
+
+        window id 取自 ``_AXUIElementGetWindow``(CGWindowID),与 backend
+        的 ``handle`` 是同一 ID 空间 —— 实测 3489/3515 完全一致
+        (evidence/round65)。TCC 拒绝在源的 ``failure_code`` 上是稳定的
+        ``accessibility_permission_denied``。
+        """
+        from .macos_instance_events import MacOSAXObserverSource
+        return MacOSAXObserverSource(
+            app_pids_provider=self._lifecycle_candidate_pids,
+            existing_windows_provider=self._lifecycle_existing_windows,
+        )
+
+    def window_sequence_capability(self) -> dict:
+        """同 Windows:显式 decided_by=instance-tracker — 能力由 server 侧
+        RunInstanceTracker 按本 run 真实事件源/代际/覆盖事实判定,backend
+        不自报 strong。"""
+        return {"decided_by": "instance-tracker",
+                "note": ("capability decided by this run's "
+                         "instance tracker; backend does not self-report "
+                         "strong")}
 
     def activate_edr(
         self,
@@ -2088,7 +2223,9 @@ print("")
         # Try cliclick
         rc, out = _run(["cliclick", f"c:{x},{y}"], timeout=5)
         if rc == 0:
-            return {"ok": True, "method": "cliclick", "x": x, "y": y}
+            return self._pointer_receipt(
+                {"ok": True, "method": "cliclick", "x": x, "y": y},
+                expected_process_name)
 
         # Fallback: System Events
         script = (
@@ -2109,7 +2246,87 @@ print("")
                     "Accessibility permission to the running process."
                 ),
             }
-        return {"ok": True, "method": "osascript", "x": x, "y": y}
+        return self._pointer_receipt(
+            {"ok": True, "method": "osascript", "x": x, "y": y},
+            expected_process_name)
+
+    def _pointer_receipt(self, payload: dict,
+                        expected_process_name: Optional[str] = None) -> dict:
+        """Attach the D93 honest verification layer to a REAL pointer dispatch.
+
+        A successful `cliclick`/`osascript` return proves only that the event
+        was handed to the OS (dispatched) — it cannot tell "landed now" from
+        "landed 24s later after the app resumed" (evidence/round50 E4c) from
+        "landed on the wrong window".  Business assertions live in the
+        replay/assertion layer; the receipt must not pretend to them.  What the
+        backend CAN check cheaply is reachability: is the locked window
+        frontmost and on-screen at the moment of dispatch?  A degraded
+        frontmost query is treated as unknown, never as a dispatch failure.
+        No automatic retry of an unknown-effect click is implied or performed.
+        """
+        state = self._frontmost_window_state()
+        lock = getattr(self, "_window_lock", None)
+        if not isinstance(state, dict) or not state.get("ok") \
+                or not state.get("process_name"):
+            payload["verification"] = "unverified"
+            # Explicit stable code (P0.3): code_for() passes an explicit
+            # stable `code` through, so the normalized envelope reads
+            # verification_unavailable instead of masquerading as plain ok.
+            payload["code"] = "verification_unavailable"
+            payload["verification_note"] = (
+                "frontmost probe unavailable; effect unknown")
+            return payload
+        lock_process = (lock or {}).get("process_name") \
+            if isinstance(lock, dict) else None
+        # 第九轮 P2-5: 回执身份阶梯,严格优先。区分四件事,绝不合并:
+        #   ① 派发返回     —— ok / event_dispatched(不是本字段)
+        #   ② 观察到前台进程 —— observed{} + 下列 verification(读到谁在前台)
+        #   ③ 锁定窗口身份匹配 —— 仅 locked_identity_observed 证明到**窗**
+        #   ④ 业务效果通过   —— 断言层,不是回执
+        # 进程**名**相同不能替代 PID 或窗口身份(name_ok 已删除);提示文字
+        # 只如实记录当时谁在前台,**不**断言事件去了哪个进程。
+        is_lock_dict = isinstance(lock, dict)
+        lock_pid = lock.get("pid") if is_lock_dict else None
+        state_pid = state.get("pid")
+        same_pid = (lock_pid is not None and state_pid is not None
+                    and state_pid == lock_pid)
+        payload["observed"] = {
+            "process_name": state.get("process_name"),
+            "pid": state.get("pid"),
+            "title": state.get("title"),
+        }
+        lock_handle = lock.get("handle") if is_lock_dict else None
+        state_handle = state.get("handle")
+        window_identity_matched = (
+            lock_handle is not None
+            and state_handle is not None
+            and state_handle == lock_handle)
+        if same_pid and window_identity_matched:
+            # ③ 锁定窗口身份匹配:前台 CG 窗就是锁定窗(pid + CGWindowID 相符)。
+            payload["verification"] = "locked_identity_observed"
+            payload["verification_note"] = (
+                "the frontmost CG window at dispatch matches the locked "
+                "window identity (same pid + CGWindowID); reachability "
+                "observed — business effect is the assertion layer's job")
+        elif same_pid:
+            # ② 仅同一前台**进程**;锁定窗**窗身份**未匹配(handle 不可解析
+            # 或不同)——该窗是否可达**未**证明(不再冒称窗口身份相符)。
+            payload["verification"] = "frontmost_pid_observed"
+            payload["verification_note"] = (
+                "the same process was frontmost at dispatch, but the locked "
+                "window's identity was NOT matched — reachability of that "
+                "window is unproven")
+        else:
+            # ②/③ 前台进程与锁定进程不同:如实记录当时谁在前台,
+            # **不**断言事件去了哪个进程。
+            payload["verification"] = "frontmost_mismatch"
+            payload["code"] = "verification_unavailable"
+            payload["verification_note"] = (
+                "the locked process was not frontmost at dispatch; the "
+                f"frontmost process at that instant was "
+                f"{state.get('process_name')!r} — where the input event "
+                "actually landed is unverified")
+        return payload
 
     def double_click_at(self, x: int, y: int, expected_process_name: Optional[str] = None) -> dict:
         if (lock_error := self._ensure_window_lock()) is not None:
@@ -2489,11 +2706,18 @@ on cleanText(v)
 end cleanText
 
 on boolText(e, propName)
+    -- System Events resolves element properties only inside its own tell
+    -- block. Reading `enabled of e` outside it raises -1728 ("cannot make
+    -- ... into type specifier"), the handler swallows that and every
+    -- control reports "unknown" -- which _parse_ax_tree_lines maps to
+    -- is_enabled=True. Wrap the read (D100).
     try
-        if propName is "enabled" then
-            if enabled of e then return "true"
-            return "false"
-        end if
+        tell application "System Events"
+            if propName is "enabled" then
+                if enabled of e then return "true"
+                return "false"
+            end if
+        end tell
     on error
     end try
     return "unknown"
@@ -2621,6 +2845,14 @@ return outText
 '''
 
     def _parse_ax_tree_lines(self, output: str) -> list[dict]:
+        def _ax_bool(value: str) -> Optional[bool]:
+            value = (value or "").strip().lower()
+            if value == "true":
+                return True
+            if value == "false":
+                return False
+            return None
+
         controls: list[dict] = []
         for raw in output.splitlines():
             if not raw.strip():
@@ -2675,11 +2907,20 @@ return outText
                 "value": safe_value,
                 "automation_id": parts[8],
                 "identifier": parts[8],
-                "is_enabled": enabled_value != "false",
+                # "unknown" must stay undetermined: collapsing it to True
+                # (the old `!= "false"`) claimed every control was enabled
+                # when the AX read failed, and collapsing it to False on
+                # focused/selected likewise invented a value the tree never
+                # returned. A caller that needs a hard bool treats None as
+                # "not proven enabled" (D100).
+                "is_enabled": (
+                    True if enabled_value == "true"
+                    else False if enabled_value == "false" else None
+                ),
                 "is_visible": rect is not None,
                 "rectangle": rect,
-                "focused": parts[14].strip().lower() == "true",
-                "selected": parts[15].strip().lower() == "true",
+                "focused": _ax_bool(parts[14]),
+                "selected": _ax_bool(parts[15]),
                 "checked": checked,
                 "path": parts[16],
                 "protected": protected,
