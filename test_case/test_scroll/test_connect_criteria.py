@@ -146,7 +146,9 @@ def test_pid_only_connect_still_binds_a_single_window_process():
     out = impl.connect(pid=2572)
 
     assert out["ok"] is True
-    assert impl._gui.calls == [("pid", 2572)]
+    # Bind the enumerated window exactly; asking top_window() again could
+    # switch to a different window created after the uniqueness check.
+    assert impl._gui.calls == [("window", EXPLORER_WINDOWS[2]["handle"], 2572)]
 
 
 def test_a_contradicting_pid_and_process_pair_matches_nothing():

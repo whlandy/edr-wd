@@ -2451,7 +2451,7 @@ def execute_action(
                 from .action_dispatcher.cache import lookup, scoped_request_key
             except ImportError:
                 from action_dispatcher.cache import lookup, scoped_request_key
-            if lookup(scoped_request_key(context.run_id, request_id)) is not None:
+            if lookup(scoped_request_key(context.run_id, request_id, action_id)) is not None:
                 return dispatch(action_id=action_id, action_code=action_code,
                                 args=args, target_ref=target_ref,
                                 request_id=request_id, run_token=run_token).to_json()
@@ -2516,7 +2516,7 @@ def execute_action(
             )
             if request_id:
                 context = _product_policy.require_product_run(run_token)
-                store(scoped_request_key(context.run_id, request_id), receipt)
+                store(scoped_request_key(context.run_id, request_id, action_id), receipt)
     return receipt.to_json()
 
 

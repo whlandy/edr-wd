@@ -39,6 +39,7 @@ tree_digest, so this module does not.
 from __future__ import annotations
 
 import datetime
+import re
 from typing import Any, Callable, Mapping, Optional
 
 from .detect import PageDetector
@@ -80,6 +81,18 @@ def _shape_rect(rect: Any) -> dict:
     return {}
 
 
+def _window_title(tree: Mapping[str, Any]) -> str:
+    title = tree.get("title")
+    if isinstance(title, str) and title.strip():
+        return title.strip()
+    for control in tree.get("controls") or []:
+        if isinstance(control, Mapping) and control.get("depth") == 0:
+            title = control.get("title") or control.get("text")
+            if isinstance(title, str):
+                return title.strip()
+    return ""
+
+
 class ScrollBackendSource:
     """A `targets_fn` factory wired to a real backend's dump_tree.
 
@@ -111,7 +124,7 @@ class ScrollBackendSource:
             "kind": "window",
             "process_name": process_name or "",
             "pid": pid,
-            "native_window_id": native_window_id or "",
+            "native_window_id": str(native_window_id) if native_window_id is not None else "",
             "title": window_title or window_title_re or "",
         }
         self._observer_backend = observer_backend
@@ -124,6 +137,20 @@ class ScrollBackendSource:
             raise BackendUnavailableError(
                 tree.get("error") if isinstance(tree, Mapping) else "dump_tree returned non-mapping"
             )
+        # Some backends filter child titles rather than the connected
+        # window title. Retry an empty scoped dump only when the root title
+        # of the connected tree independently satisfies the requested regex.
+        if (self._window_title_re and not tree.get("controls")
+                and tree.get("backend") == "macos_accessibility"):
+            connected = self._dump_tree(None, max_depth=self._max_depth)
+            if isinstance(connected, Mapping) and connected.get("ok"):
+                title = _window_title(connected)
+                expected_process = self._window_meta.get("process_name")
+                observed_process = connected.get("process_name")
+                process_matches = (not expected_process or not observed_process
+                                   or expected_process.casefold() == observed_process.casefold())
+                if title and process_matches and re.search(self._window_title_re, title):
+                    tree = connected
         controls = tree.get("controls", [])
         controls = controls if isinstance(controls, list) else []
         # Derive the window target from the backend's own top-level metadata
@@ -132,7 +159,15 @@ class ScrollBackendSource:
         # valid, buildable window target (f8 / review issue: an all-empty
         # window meta previously crashed build_snapshot with ProtocolModelError).
         window_meta = dict(self._window_meta)
-        tree_title = (tree.get("title") or "").strip()
+        tree_title = _window_title(tree)
+        if not window_meta.get("process_name"):
+            window_meta["process_name"] = tree.get("process_name") or ""
+        if window_meta.get("pid") is None:
+            window_meta["pid"] = tree.get("pid")
+        if not window_meta.get("native_window_id"):
+            native_id = tree.get("native_window_id") or tree.get("handle")
+            if native_id is not None:
+                window_meta["native_window_id"] = str(native_id)
         if tree_title:
             window_meta["title"] = tree_title
         # native_window_id must be non-empty for Target.from_dict; fall back to

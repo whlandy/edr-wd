@@ -33,6 +33,7 @@ Stability (architecture §7.2):
 from __future__ import annotations
 
 import threading
+import json
 from collections import OrderedDict
 from contextlib import contextmanager
 from typing import Any, Iterator
@@ -44,9 +45,15 @@ _inflight: dict[str, threading.Lock] = {}
 DEFAULT_MAX_ENTRIES = 1024
 
 
-def scoped_request_key(run_id: str | None, request_id: str) -> str:
-    """Keep a caller's idempotency key private to one leased run."""
-    return f"{run_id or 'legacy'}:{request_id}"
+def scoped_request_key(run_id: str | None, request_id: str, action_id: str | None = None) -> str:
+    """Separate request identities by run and action without delimiter aliases.
+
+    Two-argument callers retain the historical key format. Production
+    dispatch and receipt overrides always supply the resolved action id.
+    """
+    if action_id is None:
+        return f"{run_id or 'legacy'}:{request_id}"
+    return json.dumps([run_id, action_id, request_id], separators=(",", ":"))
 
 
 # ---------------------------------------------------------------------------

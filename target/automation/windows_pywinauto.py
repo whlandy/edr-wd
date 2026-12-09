@@ -1142,7 +1142,9 @@ class WindowsPywinautoBackend:
         elif process:
             result = self._gui.connect_by_process(process, timeout)
         else:
-            result = self._gui.connect_by_pid(pid)
+            result = self._connect_matching_all(None, None, pid, timeout)
+            if result.get("code") == "connect_target_ambiguous":
+                result["code"] = "window_identity_ambiguous"
         if released is None:
             return result
         if result.get("ok") is True:

@@ -208,3 +208,9 @@ def test_inflight_lock_concurrent_caller_blocks_then_succeeds():
     assert ad.inflight_count() == 0
     assert not ta.is_alive()
     assert not tb.is_alive()
+
+
+def test_action_scoped_keys_do_not_alias_delimited_identifiers():
+    from action_dispatcher.cache import scoped_request_key
+    assert scoped_request_key("run", "b:c", "a") != scoped_request_key("run", "c", "a:b")
+    assert scoped_request_key(None, "same", "a") != scoped_request_key("legacy", "same", "a")

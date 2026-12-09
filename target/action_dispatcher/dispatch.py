@@ -146,7 +146,7 @@ def dispatch(
             code=code, action_id=action_id, action_code=action_code,
             request_id=request_id, message=str(exc),
         )
-    cache_key = cache.scoped_request_key(context.run_id if context else None, request_id) if request_id else None
+    cache_key = cache.scoped_request_key(context.run_id if context else None, request_id, action_id) if request_id else None
 
     # Steps 2..13 run under a per-request inflight lock so that
     # concurrent dispatch() calls sharing the same `request_id`
