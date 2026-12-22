@@ -69,7 +69,7 @@ def test_failure_cleans_raw_frame_and_releases_slot(monkeypatch, private_home, f
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS capture lock")
 def test_cross_process_lock_has_bounded_wait(private_home):
-    lock = private_home / ".edr-wd" / "screencapture.lock"
+    lock = private_home / ".edr-gui-automation" / "screencapture.lock"
     lock.parent.mkdir()
     script = "import fcntl,sys,time; f=open(sys.argv[1],'w'); fcntl.flock(f,fcntl.LOCK_EX); print('locked',flush=True); time.sleep(10)"
     child = subprocess.Popen([sys.executable, "-c", script, str(lock)], stdout=subprocess.PIPE)

@@ -828,10 +828,11 @@ def build_parser() -> argparse.ArgumentParser:
     download.add_argument("--no-scp-fallback", action="store_true")
 
     record = sub.add_parser("record", help="Compile or manage a scoped desktop recording")
-    record.add_argument("action", choices=["compile", "export-pytest", "start", "status", "pause", "resume", "assert", "stop", "ui"])
-    record.add_argument("recording", nargs="?", help="recording.json for compile, or a v3 trajectory folder for export-pytest")
+    record.add_argument("action", choices=["compile", "export-python", "export-pytest", "start", "status", "pause", "resume", "assert", "stop", "ui"])
+    record.add_argument("--output", help="New .py file for export-python")
+    record.add_argument("recording", nargs="?", help="recording.json for compile, or a golden trace or v3 folder for export-python, v3 folder for export-pytest")
     record.add_argument("--replay-mode", choices=["semantic_only", "semantic_first", "visual_only"],
-                        default="semantic_only", help="Fixed replay mode for export-pytest")
+                        default="semantic_only", help="Fixed replay mode for export-python or export-pytest")
     record.add_argument("--output-root", help="Recording artifact root (compile and stop)")
     record.add_argument("--name", help="Capture name (start only)")
     record.add_argument("--process-name", help="Locked application process (start only)")
@@ -1744,6 +1745,18 @@ def main(argv: list[str] | None = None) -> int:
              "version": capability.version, "digest": capability.digest}
             for _, capability in sorted(BUILTIN_CAPABILITIES.items())
         ]})
+
+    if args.command == "record" and args.action == "export-python":
+        from agent.recording.python_script import export_python
+
+        if not args.recording or not args.output:
+            parser.error("record export-python requires a golden trace or v3 folder and --output FILE.py")
+        try:
+            script = export_python(args.recording, args.output, args.replay_mode)
+        except (OSError, ValueError) as exc:
+            return _print_result({"ok": False, "code": getattr(exc, "code", "python_export_failed"),
+                                  "error": str(exc)})
+        return _print_result({"ok": True, "script": str(script)})
 
     if args.command == "record" and args.action == "export-pytest":
         from agent.recording.generate_pytest import export_v3_pytest

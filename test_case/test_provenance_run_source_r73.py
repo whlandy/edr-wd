@@ -1,7 +1,7 @@
 """Round-73: run provenance — prove which code a target process serves.
 
 #526 was not a logic bug. The production ``:8766`` process was serving a
-*different checkout* (``ai-projects/edr-wd`` ``hermes-remote``, 17 uncommitted
+*different checkout* (``ai-projects/edr-gui-automation`` ``hermes-remote``, 17 uncommitted
 files) than the repository under test (``public``). Every "I fixed it in the
 repo" claim was silently false for that process. A HEAD hash alone does not
 close the gap: two checkouts can sit on the same HEAD with different
@@ -43,7 +43,7 @@ def test_provenance_has_the_fields_a_rerun_needs():
     for key in ("checkout_path", "package_root", "pid", "started_at_iso",
                 "host", "port", "source_digest_sha256", "source_file_count"):
         assert key in record, key
-    assert record["checkout_path"].endswith("edr-wd")
+    assert Path(record["checkout_path"]).resolve() == Path(__file__).resolve().parents[1]
     assert record["port"] == 8767
     assert record["pid"] > 0
     assert record["source_file_count"] > 0
@@ -98,7 +98,7 @@ def test_digest_is_path_sensitive(monkeypatch, tmp_path):
 def _record(**over):
     base = {
         "git_available": True,
-        "checkout_path": "/repo/edr-wd",
+        "checkout_path": "/repo/edr-gui-automation",
         "head": "c38b556e8e8a6c5a1947c17b7f9acac8778b182f",
         "branch": "public",
         "dirty_count": 0,
@@ -110,15 +110,15 @@ def _record(**over):
 
 def test_matching_provenance_reports_no_problems():
     problems = prov.expected_mismatch(
-        _record(), expected_head="c38b556", expected_path="/repo/edr-wd",
+        _record(), expected_head="c38b556", expected_path="/repo/edr-gui-automation",
         expected_dirty=False, expected_digest="a" * 64)
     assert problems == []
 
 
 def test_different_checkout_is_flagged():
     problems = prov.expected_mismatch(
-        _record(checkout_path="/other/edr-wd"), expected_path="/repo/edr-wd")
-    assert problems and "serving checkout is /other/edr-wd" in problems[0]
+        _record(checkout_path="/other/edr-gui-automation"), expected_path="/repo/edr-gui-automation")
+    assert problems and "serving checkout is /other/edr-gui-automation" in problems[0]
 
 
 def test_different_head_is_flagged():
@@ -135,10 +135,10 @@ def test_dirty_disagreement_is_flagged():
 
 def test_same_head_two_checkouts_differ_by_digest():
     """#526 shape: both report the same HEAD, but only one is the tested code."""
-    served = _record(checkout_path="/other/edr-wd",
+    served = _record(checkout_path="/other/edr-gui-automation",
                      source_digest_sha256="b" * 64)
     problems = prov.expected_mismatch(
-        served, expected_head="c38b556", expected_path="/repo/edr-wd",
+        served, expected_head="c38b556", expected_path="/repo/edr-gui-automation",
         expected_digest="a" * 64)
     # Both the path and the digest catch it; neither is HEAD.
     assert len(problems) >= 2

@@ -1,10 +1,8 @@
 ---
 name: edr-ga
-description: Short invocation of edr-gui-automation for Windows/macOS GUI recording, replay, and automation; delegates to the same authoritative Skill.
+description: Control Windows/macOS EDR clients and export recorded endpoint workflows as standalone Python scripts.
 ---
 
-# edr-ga — shortcut for edr-gui-automation
+# edr-ga
 
-Read [edr-gui-automation](../../../SKILL.md) completely before acting.
-Resolve its relative references from the repository root, not this entry folder.
-This is only a shortcut; do not maintain separate operating rules here.
+Follow [the two EDR workflows](../../../SKILL.md). Resolve links from the repository root.

@@ -118,6 +118,12 @@ def preflight_pinned_trace(golden: GoldenTrace, root: Path, replay_mode: str) ->
             "pytest_export_trace_not_ready", "a ready v3 trajectory is required",
             path="golden.status",
         )
+    validate_workflow(golden, root, replay_mode)
+
+
+def validate_workflow(golden: GoldenTrace, root: Path, replay_mode: str) -> None:
+    if golden.status != "ready" or replay_mode not in {"semantic_only", "semantic_first", "visual_only"}:
+        raise ValueError("expected a ready workflow and a supported replay mode")
     if not golden.steps:
         raise RecordingModelError(
             "pytest_export_trace_empty", "a regression needs at least one action or assertion",

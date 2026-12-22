@@ -1,39 +1,26 @@
 # edr-gui-automation (edr-ga)
 
-**正式名：`edr-gui-automation`；简称：`edr-ga`。**
-Skill 使用 `$edr-gui-automation` 或 `$edr-ga`，命令行统一使用 `edr-ga`。
-远程仓库地址暂为 https://github.com/whlandy/edr-wd 。
-现有 `EDR_WD_*` 环境变量保持兼容。
+| Skill 能力 | 示例请求 | 输出 |
+|---|---|---|
+| EDR 端侧控制 | 打开测试机的 EDR 客户端，检查防护状态 | 验证结果和按需截图 |
+| 操作流程固化 | 将刚录制的检查流程导出为 Python | 单个可编辑的 .py 文件 |
+
+通过 `$edr-gui-automation` 或 `$edr-ga` 调用，详见 [Skill 使用说明](SKILL.md)。
+在控制端从本分支安装运行库，并按[目标配置](references/target-config.md)配置设备。
 
 ```bash
-edr-ga --help
-edr-ga config --guide
-edr-ga --target <TARGET> status
+python -m pip install .
+edr-ga record export-python recordings/trajectories/TRJ-0001 --output check.py
+python check.py --help
+python check.py --target TARGET --config /path/to/targets.local.json
 ```
 
-Cross-platform EDR GUI automation, desktop recording, and golden-trace replay
-for HiSecEndpoint / EDRClient targets on Windows and macOS.
+脚本内的 WORKFLOW 可直接审阅和编辑，运行时由受控执行器重新定位控件并验证断言。
+脚本可以单独复制到已安装本版本运行库的机器。最后一条命令会操作实际设备。
 
-edr-gui-automation separates the **agent machine** (orchestration, MCP sessions, execution,
-traces, reports) from the **target machine** (target-local MCP server doing real
-GUI automation inside its own desktop session). Desktop recording captures
-real user actions and assertions, compiles them into a golden trace, and
-replays that trace back against the live target with semantic, hybrid, or
-visual locators — with an explicit honesty gate: only traces compiled
-`ready` replay, and ambiguous controls fail loudly instead of being guessed.
+## Framework internals for maintainers
 
-## What It Does
-
-| Capability | Where |
-|---|---|
-| Target lifecycle (deploy, start, repair, tunnel) | `agent/`, `references/agent-workflow.md` |
-| Target-local MCP server + GUI backends (pywinauto / macOS AX) | `target/` |
-| Semantic window/control automation | `references/element-click.md` |
-| Desktop recording → golden trace → replay | `references/recording.md` |
-| Multi-window flows: same-titled dialogs/menus, sequential reopen, owner chains | `references/recording.md`, `docs/architecture/09…12` |
-| Trajectory self-correction: repair candidates → step plan → agent re-record | `agent/recording/trace_repair.py`, `agent/recording/step_plan.py`, `agent/recording/rerecord_loop.py`, `docs/architecture/12-…` |
-| Fixed product verification SOPs | `sops/INDEX.md` |
-| Planner and evaluation | `agent/planner/`, `agent/eval/` |
+The following sections document the underlying framework and compatibility interfaces.
 
 ## Supported Profiles
 

@@ -29,7 +29,7 @@ MAX_PNG_BYTES = 64 * 1024 * 1024
 def _capture_slot(deadline: float):
     import fcntl  # macOS only; keep offline Windows imports working.
 
-    root = Path.home() / ".edr-wd"
+    root = Path.home() / ".edr-gui-automation"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(root / "screencapture.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
