@@ -1,6 +1,6 @@
 # 统一 v3 轨迹实施进度
 
-权威：[统一v3轨迹设计](../../doc/unified-v3-trajectory-design.md)。
+权威：[统一v3轨迹设计](../design/unified-v3-trajectory-design.md)。
 **分支实况更正（2026-11-15）**：评审轮 P1 修复 `abad9f6` 已在 `hermes-remote`（并推到 `origin/hermes-remote`），**不在** `mcp_auto_v3.0`；本轮增量提交 （hermes-remote 顶端 fix(recording) 提交, 未推） 亦在 `hermes-remote`（未推）。账本此处不再以 mcp_auto_v3.0 为实施分支表述。
 定时任务：`unified-v3-trajectory-impl`（:13/:33/:53）——**已停用**（用户指示停止定时延伸；`list_scheduled_tasks` 确认 `enabled: false`，lastRun 2026-11-12 后未再运行）。
 

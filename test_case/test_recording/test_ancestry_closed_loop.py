@@ -5,7 +5,7 @@ docs/todo/recording-usability-independent-review-r4-20261023.md):
 
 - The recording side synthesises a multi-level ``ancestry`` fallback selector
   for controls that have no stable automation id / identifier
-  (``agent/recording/selectors.py::_control``).
+  (``scripts/core/recording/selectors.py::_control``).
 - Before the WIP, the Windows replay observation (``pywinauto_client``
   ``_build_tree``) emitted *no* ``ancestry`` on any control, so every ancestry
   candidate was rejected by ``HybridLocator`` (``len(actual) < len(expected)``)
@@ -29,7 +29,7 @@ import types
 
 import pytest
 
-from agent.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
+from core.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
 from target.windowing.observation import normalize_observed_control
 
 
@@ -254,7 +254,7 @@ def test_recording_selector_and_replay_observation_agree_field_for_field(monkeyp
     """The recorded ancestry selector and the replay observation's ancestry must
     agree order-for-order and field-for-field, else the closed loop breaks with
     candidate_count=0. This is the exact asymmetry the 11.26 replay exposed."""
-    from agent.recording.selectors import synthesize_selector
+    from core.recording.selectors import synthesize_selector
     from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
     event = RawCaptureEvent(

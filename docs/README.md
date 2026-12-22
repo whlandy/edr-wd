@@ -25,7 +25,7 @@ Configuration assets:
 
 ## Current Architecture
 
-- [`architecture/00-overview.md`](architecture/00-overview.md): agent/target,
+- [`architecture/00-overview.md`](architecture/00-overview.md): scripts/core/target,
   platform, lifecycle, and backend boundaries.
 - [`architecture/01-action-trace-test-report-design.md`](architecture/01-action-trace-test-report-design.md):
   action IDs, observations, execution, trace, recovery, planner, and reports.
@@ -46,7 +46,7 @@ Configuration assets:
 
 ## In-Progress Architecture
 
-- [`../doc/trajectory-case-memory-design.md`](../doc/trajectory-case-memory-design.md):
+- [`design/trajectory-case-memory-design.md`](design/trajectory-case-memory-design.md):
   trajectory case memory and bounded learning design; current local MVP usage
   and limits are in [`../references/trajectory-memory.md`](../references/trajectory-memory.md).
 
@@ -56,17 +56,17 @@ Configuration assets:
 Implementation ownership:
 
 ```text
-agent/execution/       execute and recover
-agent/trace/           persist events/evidence and render projections/reports
-agent/recording/       compile, repair, step-plan, re-record loop, ledger
-agent/planner/         create and validate structured plans
-agent/eval/            evaluate datasets, metrics, thresholds, and CI gates
-target/action_catalog/ define stable actions
-target/action_dispatcher/ validate and dispatch target actions
-target/observations/   snapshot and resolve observation-local targets
-target/automation/     platform-native GUI implementations
-target/windowing/      instance tracking, binding, effects, lifecycle
-target/recording/      capture sources, correlator, evidence, result store
+scripts/core/execution/       execute and recover
+scripts/core/trace/           persist events/evidence and render projections/reports
+scripts/core/recording/       compile, repair, step-plan, re-record loop, ledger
+scripts/core/planner/         create and validate structured plans
+scripts/core/eval/            evaluate datasets, metrics, thresholds, and CI gates
+scripts/target/action_catalog/ define stable actions
+scripts/target/action_dispatcher/ validate and dispatch target actions
+scripts/target/observations/   snapshot and resolve observation-local targets
+scripts/target/automation/     platform-native GUI implementations
+scripts/target/windowing/      instance tracking, binding, effects, lifecycle
+scripts/target/recording/      capture sources, correlator, evidence, result store
 ```
 
 ## Historical Records

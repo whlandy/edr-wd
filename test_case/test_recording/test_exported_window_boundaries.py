@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from agent import cli
-from agent.recording.trajectory_layout import TrajectoryLayout
+from core import cli
+from core.recording.trajectory_layout import TrajectoryLayout
 from test_case.test_recording.test_replay import _MCPAgent, _v3_cli_env
 from test_case.test_recording.test_v3_real_server_adapter import (
     _checkbox_backend, _compile_effect_golden, _compile_golden, _fake_backend_for, _install_fake_os,
@@ -180,6 +180,6 @@ def test_two_exported_scripts_can_be_collected_in_one_pytest_invocation(tmp_path
         scripts.append(json.loads(capsys.readouterr().out)["testFile"])
     run = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q",
                           "--import-mode=importlib", "-o", "addopts=", *scripts],
-                         capture_output=True, text=True, timeout=20)
+                         cwd=Path(__file__).resolve().parents[2] / "scripts", capture_output=True, text=True, timeout=20)
     assert run.returncode == 0, run.stdout + run.stderr
     assert "2 tests collected" in run.stdout

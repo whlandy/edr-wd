@@ -1,6 +1,6 @@
 # 回归：裸 HOME/END 导航键与同 Edit 后续 text_commit 的编译归并边界。
 #
-# 契约（见 agent/recording/compiler.py::_navigation_merges）：
+# 契约（见 scripts/core/recording/compiler.py::_navigation_merges）：
 # - 录制器的 text_commit 捕获的是物化后的完整字段值，回放主路径
 #   set_edit_text 整字段替换、与光标位置无关，因此紧邻其前、同一 Edit 上的
 #   裸 HOME/END（无任何修饰键）对回放结果没有可观察影响，编译期归并进该
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 from target.recording.models import RawRecording
 
 pytestmark = pytest.mark.unit
@@ -242,7 +242,7 @@ def test_step_event_projection_stays_aligned_after_merge():
     # artifacts 投影按 zip(result.case.steps, events_for_compiled_steps(...))
     # 对齐步骤与源事件；归并后投影必须同样跳过被归并的导航键事件，
     # 否则 type_text 步会拿到 HOME 事件的证据帧（错位即静默污染 selector）。
-    from agent.recording.compiler import events_for_compiled_steps
+    from core.recording.compiler import events_for_compiled_steps
 
     recording = _recording(
         _click(1),

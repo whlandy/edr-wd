@@ -28,7 +28,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-from agent.recording.window_binding import (
+from core.recording.window_binding import (
     WindowBindingProtocol,
     WindowBindingError,
 )

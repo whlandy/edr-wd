@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from types import SimpleNamespace
 
-from agent.products import get_product_adapter, get_product_profile, register_product_adapter
-from agent.planner.catalog_view import enabled_actions_for
+from core.products import get_product_adapter, get_product_profile, register_product_adapter
+from core.planner.catalog_view import enabled_actions_for
 from target import product_policy
 from target.action_dispatcher import cache_clear, dispatch, set_backend_resolver
 from target.product_profiles import (BUILTIN_CAPABILITIES, ProductCapability,
@@ -51,7 +51,7 @@ def test_generic_hides_hisec_and_target_capability_matches_planner():
 
 
 def test_non_edr_products_are_selectable_without_a_custom_python_adapter():
-    from agent.target_config import supported_profiles
+    from core.target_config import supported_profiles
     for profile_id, backend, platform, process in (
         ("windows_notepad", "windows_pywinauto", "windows", "Notepad.exe"),
         ("macos_calculator", "macos_accessibility", "macos", "Calculator"),
@@ -67,7 +67,7 @@ def test_non_edr_products_are_selectable_without_a_custom_python_adapter():
 
 
 def test_generic_product_runner_and_backend_check_do_not_default_to_edr():
-    from agent.subagent.target_agent import TargetSubAgent
+    from core.subagent.target_agent import TargetSubAgent
     from test_case.test_profiles import resolve_runner
     agent = TargetSubAgent.__new__(TargetSubAgent)
     agent.state = SimpleNamespace(backend_kind="uia")
@@ -150,7 +150,7 @@ def test_declarative_product_rejects_unowned_windows_and_unknown_actions():
 
 
 def test_locally_installed_fake_product_uses_only_profile_adapter_boundary():
-    from agent.products import registry
+    from core.products import registry
 
     class FakeAdapter:
         def __init__(self, backend):
@@ -171,7 +171,7 @@ def test_locally_installed_fake_product_uses_only_profile_adapter_boundary():
         profile = get_product_profile("fake_product", "macos_accessibility")
         assert profile.digest == capability.digest
         assert get_product_adapter("fake_product", "macos_accessibility").backend == "macos_accessibility"
-        from agent.target_config import supported_profiles
+        from core.target_config import supported_profiles
         assert "fake_product" in supported_profiles("macos")
         assert "fake_product" not in supported_profiles("windows")
         run = product_policy.begin_product_run("fake_product", capability.digest,

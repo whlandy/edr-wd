@@ -5,8 +5,8 @@ import os
 
 import pytest
 
-from agent.cli import build_parser
-from agent.target_config import TargetConfig
+from core.cli import build_parser
+from core.target_config import TargetConfig
 
 
 def _config(name: str = "2.26-edr-win26-win11") -> dict:

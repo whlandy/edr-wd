@@ -13,7 +13,7 @@ agent
   -> target config
   -> Paramiko SSH / local mode / MCP connection
   -> target lifecycle
-  -> target/server.py
+  -> scripts/target/server.py
   -> target automation backend
 ```
 
@@ -47,7 +47,7 @@ future security hardening separately instead of blocking current workflows.
 
 ## Target Lifecycle
 
-Windows targets use the Windows lifecycle and `target/scripts/start_server.ps1`.
+Windows targets use the Windows lifecycle and `scripts/target/scripts/start_server.ps1`.
 The MCP server must run in an interactive desktop session so pywinauto can see
 real UIA windows.
 

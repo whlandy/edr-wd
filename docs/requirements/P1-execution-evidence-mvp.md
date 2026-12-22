@@ -27,7 +27,7 @@ existing MCP tools as compatibility wrappers.
 
 ### In Scope
 
-- `target/action_dispatcher.py`: pure mapping `action_id → backend
+- `scripts/target/action_dispatcher.py`: pure mapping `action_id → backend
   method` (and `tool_name → action_id`). Method resolution must be
   validated at startup; missing methods fail with `code:
   "dispatch_target_missing"`.
@@ -91,7 +91,7 @@ existing MCP tools as compatibility wrappers.
 ### Interface And Data Requirements
 
 ```python
-# target/action_dispatcher.py
+# scripts/target/action_dispatcher.py
 def dispatch(action_id: str, action_code: str | None,
              args: dict, target_ref: TargetRef | None,
              request_id: str | None) -> ActionReceipt: ...
@@ -141,8 +141,8 @@ def execute_action(action_id: str,
 
 ### Deliverables
 
-- `target/action_dispatcher.py`.
-- `target/server.py` edit: register `execute_action` tool.
+- `scripts/target/action_dispatcher.py`.
+- `scripts/target/server.py` edit: register `execute_action` tool.
 - Unit tests under `test_case/test_dispatcher/` using a stub backend.
 - Compatibility snapshot tests proving legacy tool responses are
   unchanged.
@@ -170,7 +170,7 @@ passed outcomes.
 
 ### In Scope
 
-- `agent/execution/executor.py`: state machine per architecture §11.
+- `scripts/core/execution/executor.py`: state machine per architecture §11.
   States: CREATED → VALIDATING → OBSERVING → PREPARING_STEP →
   CAPTURING_BEFORE (policy-dependent) → EXECUTING → OBSERVING_AFTER →
   CAPTURING_AFTER → ASSERTING → RECORDING → (loop or RECOVERING or
@@ -231,7 +231,7 @@ passed outcomes.
 ### Interface And Data Requirements
 
 ```python
-# agent/execution/executor.py
+# scripts/core/execution/executor.py
 class AtomicExecutor:
     def __init__(self, catalog, dispatcher, validator,
                  observation_provider, expectations_registry): ...
@@ -253,7 +253,7 @@ class StepResult:
     error: dict | None
     # P1.4 will add: evidence_refs, checkpoint_ref, branch_ref
 
-# agent/execution/expectations.py
+# scripts/core/execution/expectations.py
 EXPECTATION_REGISTRY = {
     "action_ok": evaluate_action_ok,
     "window_open": evaluate_window_open,
@@ -296,9 +296,9 @@ EXPECTATION_REGISTRY = {
 
 ### Deliverables
 
-- `agent/execution/executor.py`, `agent/execution/expectations.py`,
-  `agent/execution/state_machine.py` (or similar split).
-- `agent/execution/models.py` extended with `StepResult`,
+- `scripts/core/execution/executor.py`, `scripts/core/execution/expectations.py`,
+  `scripts/core/execution/state_machine.py` (or similar split).
+- `scripts/core/execution/models.py` extended with `StepResult`,
   `ExpectationResult`, `CaseRunResult`.
 - Stub fake MCP target under `test_case/fake_target/` for integration
   tests.
@@ -326,7 +326,7 @@ read models). Verify chains on open and finalize.
 
 ### In Scope
 
-- `agent/trace/events.py`: typed event payloads for the V1 event types
+- `scripts/core/trace/events.py`: typed event payloads for the V1 event types
   (architecture §12.2 — `trace_started`, `environment_recorded`,
   `plan_created`, `plan_validated`, `plan_rejected`,
   `observation_recorded`, `step_started`, `checkpoint_created`,
@@ -337,7 +337,7 @@ read models). Verify chains on open and finalize.
   `replan_created`, `cleanup_started`, `cleanup_completed`,
   `trace_completed`, `trace_aborted`). Branch support is **metadata
   only** in P1.3 — no recovery execution (P2.2).
-- `agent/trace/store.py`:
+- `scripts/core/trace/store.py`:
   - `TraceStore` class managing `events.jsonl`, `manifest.json`,
     `observations/<snapshot_id>.json`, `step-results.json`.
   - Append mode with `fsync` after mutating action results, checkpoint
@@ -348,12 +348,12 @@ read models). Verify chains on open and finalize.
     `trace_recovered` event based on the last valid hash. Reject corruption in
     any earlier line. Truncating only an incomplete crash tail is repair of an
     uncommitted write, not mutation of a valid historical event.
-- `agent/trace/integrity.py`:
+- `scripts/core/trace/integrity.py`:
   - Canonical-bytes hash chain: `event_hash = sha256(canonical_bytes({...event without event_hash}))`.
   - First event uses `previous_hash = null`; subsequent use the prior
     event's `event_hash`.
   - Verify chain on open and on `finalize_report`.
-- `agent/trace/projections.py`:
+- `scripts/core/trace/projections.py`:
   - Pure read-model projection from `events.jsonl` + evidence →
     `step-results.json`. Demonstrates that projections are disposable
     and reproducible.
@@ -392,7 +392,7 @@ read models). Verify chains on open and finalize.
 ### Interface And Data Requirements
 
 ```python
-# agent/trace/events.py
+# scripts/core/trace/events.py
 class EventType(str, Enum):
     TRACE_STARTED = "trace_started"
     # ... full V1 list from architecture §12.2
@@ -417,14 +417,14 @@ class TraceEvent:
     previous_hash: str | None
     event_hash: str
 
-# agent/trace/store.py
+# scripts/core/trace/store.py
 class TraceStore:
     def __init__(self, root: Path): ...
     def open(self, trace_id: str, *, create: bool) -> TraceContext: ...
     def append(self, event: TraceEvent) -> TraceEvent: ...  # computes hash
     def finalize(self, terminal: EventType, payload: dict) -> None: ...
 
-# agent/trace/integrity.py
+# scripts/core/trace/integrity.py
 def verify_chain(events: Iterable[TraceEvent]) -> IntegrityReport: ...
 ```
 
@@ -455,8 +455,8 @@ def verify_chain(events: Iterable[TraceEvent]) -> IntegrityReport: ...
 
 ### Deliverables
 
-- `agent/trace/{events,store,integrity,projections}.py`.
-- `agent/execution/executor.py` rewired to produce events.
+- `scripts/core/trace/{events,store,integrity,projections}.py`.
+- `scripts/core/execution/executor.py` rewired to produce events.
 - Unit + crash-fixture tests under `test_case/test_trace/`.
 - A sample artifact directory
   (`test_case/fixtures/trace_minimal/`) with `events.jsonl`,
@@ -485,10 +485,10 @@ relative image links.
 
 ### In Scope
 
-- `target/automation/{windows_pywinauto,macos_accessibility}.py`
+- `scripts/target/automation/{windows_pywinauto,macos_accessibility}.py`
   optional `screenshot_bytes()` returning raw PNG bytes + window
   metadata; existing `screenshot(path=...)` remains the fallback.
-- Agent-side `agent/trace/evidence.py`:
+- Agent-side `scripts/core/trace/evidence.py`:
   - Persist screenshot bytes to a temp file, compute SHA-256, verify
     digest, then atomically rename to
     `screenshots/<step_no>-<step_id>-<role>.png` (role ∈
@@ -514,7 +514,7 @@ relative image links.
   - merged policy: catalog default + step override + runtime safety
     → strongest level; tests cannot weaken mandatory policy.
 - `trace.md` renderer:
-  - Header: case identity, target/profile, attempt, trace/plan/
+  - Header: case identity, scripts/target/profile, attempt, trace/plan/
     catalog IDs, start/end, duration, status.
   - Step result table.
   - One section per atomic step in execution order with embedded
@@ -559,7 +559,7 @@ relative image links.
 ### Interface And Data Requirements
 
 ```python
-# agent/trace/evidence.py
+# scripts/core/trace/evidence.py
 def persist_screenshot(png_bytes: bytes, role: str, *,
                        step_no: int, step_id: str,
                        snapshot_id: str, event_id: str,
@@ -573,7 +573,7 @@ def apply_image_redaction(png_bytes: bytes,
 def apply_text_redaction(text: str,
                          rules: list[RedactionRule]) -> tuple[str, list[str]]: ...
 
-# agent/trace/markdown.py (case trace subset)
+# scripts/core/trace/markdown.py (case trace subset)
 def render_case_trace(trace_dir: Path, *,
                       manifest: Manifest,
                       projections: Projections,
@@ -616,8 +616,8 @@ def render_case_trace(trace_dir: Path, *,
 
 ### Deliverables
 
-- `agent/trace/evidence.py` (screenshot persistence, redaction).
-- `agent/trace/markdown.py` (case trace renderer).
+- `scripts/core/trace/evidence.py` (screenshot persistence, redaction).
+- `scripts/core/trace/markdown.py` (case trace renderer).
 - Updates to executor and dispatcher to honor capture policy.
 - Integration test under `test_case/test_evidence/` covering capture
   policy matrix (one test per row of §14.2 table).
@@ -640,10 +640,10 @@ This checkpoint is the MVP. After approval, P2 may begin.
 
 | Area | Existing piece | Reusable in P1 |
 |------|----------------|-----------------|
-| Backend screenshot methods | `target/automation/{windows_pywinauto,macos_accessibility}.py` | Yes — `screenshot_bytes()` becomes an optional backend method. |
-| Executor stub | none | New code only — `agent/execution/` is greenfield. |
-| Trace store | none | New code only — `agent/trace/` is greenfield. |
-| Markdown renderer | none | New code only — `agent/trace/markdown.py` is greenfield. |
+| Backend screenshot methods | `scripts/target/automation/{windows_pywinauto,macos_accessibility}.py` | Yes — `screenshot_bytes()` becomes an optional backend method. |
+| Executor stub | none | New code only — `scripts/core/execution/` is greenfield. |
+| Trace store | none | New code only — `scripts/core/trace/` is greenfield. |
+| Markdown renderer | none | New code only — `scripts/core/trace/markdown.py` is greenfield. |
 
 No P1 piece is implemented. P1 is entirely new code that consumes P0
 artifacts and the existing backend methods.
@@ -655,9 +655,9 @@ These remain open until the relevant P1 checkpoint starts:
 1. UUIDv7 vs ULID (resolved once, applied to `event_id`,
    `trace_id`, `branch_id`, `snapshot_id`, `evidence_id`,
    `checkpoint_id`).
-2. Where `target/screenshot_bytes()` lives when both backends share
+2. Where `scripts/target/screenshot_bytes()` lives when both backends share
    identical bodies (decision: small interface in
-   `target/automation/base.py`).
-3. Whether to ship a thin `target/transport.py` for moving screenshot
+   `scripts/target/automation/base.py`).
+3. Whether to ship a thin `scripts/target/transport.py` for moving screenshot
    bytes when they exceed a threshold, or to keep base64 in receipts
    for V1.

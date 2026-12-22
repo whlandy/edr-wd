@@ -18,7 +18,7 @@ Layering:
 
     test_case/fake_target/      — test-only fixtures (P1.2)
     target/action_dispatcher    — ActionReceipt (P1.1)
-    agent/execution             — AtomicExecutor (P1.2)
+    scripts/core/execution             — AtomicExecutor (P1.2)
 """
 
 from __future__ import annotations

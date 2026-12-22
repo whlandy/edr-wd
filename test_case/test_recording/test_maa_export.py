@@ -10,8 +10,8 @@ import json
 
 import pytest
 
-from agent.recording.maa_export import recorder_home, to_maa_nodes
-from agent.recording.models import GOLDEN_TRACE_SCHEMA
+from core.recording.maa_export import recorder_home, to_maa_nodes
+from core.recording.models import GOLDEN_TRACE_SCHEMA
 
 
 def _golden():

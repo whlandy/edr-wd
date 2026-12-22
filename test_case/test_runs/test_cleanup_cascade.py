@@ -17,15 +17,15 @@ from typing import Any, Mapping
 
 import pytest
 
-from agent.trace.cleanup_cascade import (
+from core.trace.cleanup_cascade import (
     CLEANUP_FAILED,
     CLEANUP_PASSED,
     CLEANUP_UNKNOWN,
     compute_display_status,
     has_cleanup_failure,
 )
-from agent.trace.runs import CaseAttemptRef, RunContext
-from agent.trace.render_report import (
+from core.trace.runs import CaseAttemptRef, RunContext
+from core.trace.render_report import (
     render_report,
     write_run_report,
 )

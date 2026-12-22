@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.execution.confirmation import (
+from core.execution.confirmation import (
     ConfirmationDecision,
     ConfirmationGate,
     ConfirmationPolicy,

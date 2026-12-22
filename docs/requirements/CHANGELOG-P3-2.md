@@ -6,7 +6,7 @@
 - **Round 2**: ✅ APPROVED (gate closed 2026-08-04).
 - **Verdict (current)**: ✅ APPROVED.
 - **Implementation**: ✅ COMPLETE and reviewed.
-- **Code**: `agent/eval/` dataset, metrics, thresholds, runner, reports,
+- **Code**: `scripts/core/eval/` dataset, metrics, thresholds, runner, reports,
   sanitisation, and CI gate.
 - **Tests**: `test_case/test_eval/` offline evaluation suite.
 - **Merged branch**: `hermes-remote`
@@ -198,7 +198,7 @@ Gate closes when all 11 criteria hold AND reviewer signs off.
 
 ## Out of Scope
 
-- Any new code under `agent/eval/`, `target/`, or test
+- Any new code under `scripts/core/eval/`, `target/`, or test
   directories.
 - Metric formula implementations.
 - Threshold value selection.

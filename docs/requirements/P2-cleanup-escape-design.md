@@ -40,8 +40,8 @@ escaping contract.
 
 | ID | Scope |
 |----|-------|
-| **S1** | `TestCase.cleanup_outcome_critical: bool` field (target/protocol_models) |
-| **S2** | `cleanup_status` + `cleanup_outcome_critical` on `ManifestRecord` (agent/trace) |
+| **S1** | `TestCase.cleanup_outcome_critical: bool` field (scripts/target/protocol_models) |
+| **S2** | `cleanup_status` + `cleanup_outcome_critical` on `ManifestRecord` (scripts/core/trace) |
 | **S3** | Runner propagation: cleanup execution result → manifest (case-attempt-manifest.json) |
 | **S4** | Cascade rule in renderer: passed→failed iff cleanup_status=failed AND cleanup_outcome_critical=true |
 | **S5** | `escape_markdown(value)` helper applied to every **user-controlled value** before markdown serialization |
@@ -69,7 +69,7 @@ TestCase
   +-- cleanup_outcome_critical: bool        [NEW — P2.4.A]
   |
   v
-Execution runner (target/protocol_models or agent/execution)
+Execution runner (scripts/target/protocol_models or scripts/core/execution)
   |
   +-- exec cleanup steps → result {passed|failed|unknown}
   +-- lookup TestCase.cleanup_outcome_critical
@@ -245,7 +245,7 @@ per user-elected cadence).
 
 ## 5. Interface Specifications
 
-### 5.1 target/protocol_models — TestCase (delta)
+### 5.1 scripts/target/protocol_models — TestCase (delta)
 
 ```python
 @dataclass(frozen=True)
@@ -267,7 +267,7 @@ class TestCase:
 Strict mode (`_strict_from_dict`) accepts the new field. Default
 `False` preserves backward compat for existing TestCase JSON.
 
-### 5.2 agent/trace/runs.py — ManifestRecord (delta)
+### 5.2 scripts/core/trace/runs.py — ManifestRecord (delta)
 
 ```python
 @dataclass(frozen=True)
@@ -306,7 +306,7 @@ def from_dict(data: Mapping[str, Any]) -> ManifestRecord:
     )
 ```
 
-### 5.3 agent/trace/render_report.py — display_status (NEW)
+### 5.3 scripts/core/trace/render_report.py — display_status (NEW)
 
 ```python
 def compute_display_status(m: Mapping[str, Any]) -> str:
@@ -332,7 +332,7 @@ def compute_display_status(m: Mapping[str, Any]) -> str:
 Backward compat: when `cleanup_status` is missing → default
 `"unknown"` → no cascade. Lock 3 satisfied.
 
-### 5.4 agent/trace/render_report.py — escape_markdown (NEW)
+### 5.4 scripts/core/trace/render_report.py — escape_markdown (NEW)
 
 ```python
 _MD_ESCAPE_TABLE = str.maketrans({
@@ -407,7 +407,7 @@ cleanup), `cleanup_status = "unknown"`. Renderer treats unknown as
 ### 5.6 Public exports (delta)
 
 ```python
-# agent/trace/__init__.py
+# scripts/core/trace/__init__.py
 from .render_report import (
     ...,
     escape_markdown,            # NEW

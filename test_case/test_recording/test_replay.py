@@ -9,23 +9,23 @@ from types import SimpleNamespace
 import pytest
 
 from action_dispatcher import ActionReceipt
-from agent import cli
-from agent.execution import (
+from core import cli
+from core.execution import (
     AtomicExecutor,
     BackendUnavailable,
     CaseOutcome,
     StepMaterializationError,
     StepStatus,
 )
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.models import canonical_json
-from agent.recording.replay import (_anchor_point, GoldenStepMaterializer, ReplayRuntime,
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.models import canonical_json
+from core.recording.replay import (_anchor_point, GoldenStepMaterializer, ReplayRuntime,
                                     golden_to_test_case, replay_golden_trace)
-from agent.recording.runtime import build_replay_runtime
-from agent.recording.runtime import golden_entry_scope
-from agent.recording.mcp_runtime import MCPActionDispatch, MCPObservationProvider
-from agent.recording.visual import SafeVisualResolver, VisualCandidate
-from agent.trace import EventType, TraceStore
+from core.recording.runtime import build_replay_runtime
+from core.recording.runtime import golden_entry_scope
+from core.recording.mcp_runtime import MCPActionDispatch, MCPObservationProvider
+from core.recording.visual import SafeVisualResolver, VisualCandidate
+from core.trace import EventType, TraceStore
 from target.recording.models import RecordingModelError
 from target.action_catalog import CATALOG_VERSION, catalog_digest
 
@@ -1191,7 +1191,7 @@ def _compile_v3_golden_same_window(tmp_path):
     import runpy
 
     ns = runpy.run_path("test_case/test_recording/test_golden_v3_window_sequence.py")
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
 
     raw = ns["_with_timeline"](ns["_recording"]([
         ns["_click"](1, 100, "CAUSE-1", 100, instance_id="RI-0001",
@@ -1257,7 +1257,7 @@ def test_exported_v3_pytest_runs_pinned_revision_and_refuses_changed_bytes(
         monkeypatch, tmp_path, capsys):
     import json
     import runpy
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -1293,7 +1293,7 @@ def test_pinned_v3_replay_checks_visual_assets_before_target_setup(
         monkeypatch, tmp_path, capsys):
     import json
     from PIL import Image
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     layout = TrajectoryLayout.create(tmp_path, "visual-pinned")
     template_name = "assets/sha256/apply.png"
@@ -1331,7 +1331,7 @@ def test_pinned_v3_replay_checks_visual_assets_before_target_setup(
 def test_v3_replay_reports_end_failures_to_ci(
         monkeypatch, tmp_path, capsys, end_response, expected_outcome, reason):
     import json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -1401,7 +1401,7 @@ def test_replay_cli_routes_v3_golden_to_controlled_chain(monkeypatch, tmp_path, 
 
     # 入口替换但链路原样受控:精确钉住 CLI → execute_v3_window_stage_real
     # (经 v3_transport 载体),受控链内部零 mock。
-    from agent.recording import execution_ledger
+    from core.recording import execution_ledger
     real_adapter = execution_ledger.execute_v3_window_stage_real
     adapter_calls = []
 
@@ -1513,8 +1513,8 @@ def test_library_gate_still_refuses_direct_replay_of_v3():
     (设计 §6 步骤2:库级门保留语义)。"""
     import dataclasses
 
-    from agent.recording.models import WindowSequence
-    from agent.recording.replay import _refuse_v3_execution
+    from core.recording.models import WindowSequence
+    from core.recording.replay import _refuse_v3_execution
 
     golden = dataclasses.replace(
         _golden(RecordedStep("step-0001", "gui.click", {}, _selector())),
@@ -1530,11 +1530,11 @@ def test_library_gate_still_refuses_direct_replay_of_v3():
         "text": "应用", "fingerprint": "sha256:current"}])
     from target.recording.models import RecordingModelError
     with pytest.raises(RecordingModelError) as excinfo:
-        from agent.recording.replay import replay_golden_trace
+        from core.recording.replay import replay_golden_trace
         replay_golden_trace(runtime, golden)
     assert excinfo.value.code == "window_sequence_execution_unsupported"
     # golden_to_test_case 同门。
-    from agent.recording.replay import golden_to_test_case
+    from core.recording.replay import golden_to_test_case
     with pytest.raises(RecordingModelError):
         golden_to_test_case(golden)
 
@@ -1585,8 +1585,8 @@ def test_replay_cli_v3_effects_surface_over_mcp_carrier(monkeypatch, tmp_path, c
     import dataclasses
     import runpy
 
-    from agent.recording.compiler import compile_recording
-    from agent.recording.models import GoldenTrace
+    from core.recording.compiler import compile_recording
+    from core.recording.models import GoldenTrace
 
     ns = runpy.run_path(
         "test_case/test_recording/test_golden_v3_window_sequence.py")
@@ -1664,8 +1664,8 @@ def test_replay_cli_v3_visual_only_golden_resolves_over_mcp_carrier(
 
     from PIL import Image, ImageDraw
 
-    from agent.recording import execution_ledger
-    from agent.recording.models import GoldenTrace
+    from core.recording import execution_ledger
+    from core.recording.models import GoldenTrace
     from target.windowing.attempt_ledger import AttemptLedger
     from test_case.test_recording.test_v3_real_server_adapter import (
         _compile_effect_golden)
@@ -1801,7 +1801,7 @@ def test_replay_cli_v3_golden_without_visual_gets_no_resolver(
     import json as _json
     from unittest.mock import patch as _patch
 
-    from agent.recording import execution_ledger
+    from core.recording import execution_ledger
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -2074,7 +2074,7 @@ def test_replay_without_a_runtime_frame_persists_nothing(tmp_path):
 
 def test_a_uniquely_identified_control_carries_no_ancestry():
     """The recorder walks the tree; the replay observation may report none."""
-    from agent.recording.selectors import synthesize_selector
+    from core.recording.selectors import synthesize_selector
     from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
     event = RawCaptureEvent(
@@ -2097,7 +2097,7 @@ def test_a_uniquely_identified_control_carries_no_ancestry():
 
 
 def test_a_control_without_a_strong_id_still_keeps_its_ancestry():
-    from agent.recording.selectors import synthesize_selector
+    from core.recording.selectors import synthesize_selector
     from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
     event = RawCaptureEvent(
@@ -2719,7 +2719,7 @@ def test_the_window_root_distinguishes_two_windows_that_share_a_title():
 
 
 def test_focusing_reports_when_the_title_matched_the_wrong_window():
-    from agent.recording.mcp_runtime import MCPObservationProvider
+    from core.recording.mcp_runtime import MCPObservationProvider
 
     class _Agent(_MCPAgent):
         def call_tool(self, name, arguments, timeout=None):
@@ -2893,7 +2893,7 @@ def test_failure_after_completed_trace_neither_double_terminates_nor_masks(tmp_p
         raise OSError("evaluation.json persistence failed")
 
     with pytest.MonkeyPatch.context() as patcher:
-        patcher.setattr("agent.recording.replay.tempfile.mkstemp", disk_full)
+        patcher.setattr("core.recording.replay.tempfile.mkstemp", disk_full)
         with pytest.raises(OSError, match="evaluation.json"):
             replay_golden_trace(runtime, _golden(step1))
 
@@ -2918,7 +2918,7 @@ def test_replay_cli_v3_golden_via_trajectory_folder_manifest_discovery(
     currentRevision → trace.v3.json 加载 golden,照常路由受控链。
     平铺入口(同夹函数)用例逐字未动,本用例只钉发现面。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -2975,7 +2975,7 @@ def test_replay_cli_v3_trajectory_folder_pointer_without_trace_fails_closed(
     """发布≠就绪的发现面语义:manifest 指针指向无 trace 的修订 →
     golden_trace_invalid(fail-closed,不冒充单夹自足)。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -3018,8 +3018,8 @@ def test_replay_cli_v3_visual_golden_via_folder_resolves_and_dispatches(
     import io
     import json as _json
     from PIL import Image, ImageDraw
-    from agent.recording.models import GoldenTrace
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.models import GoldenTrace
+    from core.recording.trajectory_layout import TrajectoryLayout
     from test_case.test_recording.test_v3_real_server_adapter import (
         _compile_effect_golden)
 
@@ -3138,8 +3138,8 @@ def test_replay_cli_v3_visual_golden_via_folder_missing_template_fails_closed(
     import io
     import json as _json
     from PIL import Image, ImageDraw
-    from agent.recording.models import GoldenTrace
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.models import GoldenTrace
+    from core.recording.trajectory_layout import TrajectoryLayout
     from test_case.test_recording.test_v3_real_server_adapter import (
         _compile_effect_golden)
 
@@ -3229,7 +3229,7 @@ def test_replay_cli_v3_folder_entry_lands_attempt_ledger_in_trajectory_runs(
     一致性不破坏);AttemptLedger(该目录).rebuild_history(serverRunId)
     可从盘上事件重建本次 run。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
     from target.windowing.attempt_ledger import AttemptLedger
 
     agent = _MCPAgent()
@@ -3328,7 +3328,7 @@ def test_replay_cli_v3_folder_entry_lands_summary_and_report_in_run_dir(
     """pass run:summary.json(受控链顶层字段子集,与 stdout 逐键一致)+
     report.json(build_run_report 整份,含 steps 全条目)落 RUN 目录。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -3375,7 +3375,7 @@ def test_replay_cli_v3_folder_entry_begin_refused_still_lands_honest_summary(
     """begin-refused(租约冲突)零副作用路径同样落盘:summary 如实报
     blocked/runId null,report 如实 blocked——不只在 pass 时落。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
     from target import product_policy
 
     agent = _MCPAgent()
@@ -3428,7 +3428,7 @@ def test_replay_cli_v3_role_derivation_failure_lands_nothing_in_trajectory(
     """role 推导在账本构造前失败 → 无 run 目录 → 不落 summary/report
     (无 run 目录不落;stdout 照旧 v3_role_derivation_failed)。"""
     import json as _json
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.trajectory_layout import TrajectoryLayout
 
     agent = _MCPAgent()
     _v3_cli_env(monkeypatch, tmp_path, agent)
@@ -3471,7 +3471,7 @@ def test_replay_cli_v3_run_summary_report_write_once(
     """write-once 直调反例(同夹二写经公开链不可达——RUN 目录恒新):
     已有 summary.json/report.json 字节不同预置 → 落盘函数不覆盖、
     字节保持。"""
-    from agent.cli import _persist_run_summary_report
+    from core.cli import _persist_run_summary_report
 
     run_dir = tmp_path / "RUN-a"
     run_dir.mkdir(parents=True)
@@ -3529,8 +3529,8 @@ def test_replay_cli_v3_folder_move_with_old_root_unreachable_stays_consumable(
     import json as _json
     import shutil
     from PIL import Image, ImageDraw
-    from agent.recording.models import GoldenTrace
-    from agent.recording.trajectory_layout import TrajectoryLayout
+    from core.recording.models import GoldenTrace
+    from core.recording.trajectory_layout import TrajectoryLayout
     from test_case.test_recording.test_v3_real_server_adapter import (
         _compile_effect_golden)
 

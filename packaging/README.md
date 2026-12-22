@@ -9,7 +9,7 @@ mcp.exe
 ```
 
 `mcp.exe` is an agent-side executable facade. It should wrap the current
-root-level `agent/` and `target/` source of truth instead of carrying a duplicate
+root-level `scripts/core/` and `target/` source of truth instead of carrying a duplicate
 implementation under a second package tree.
 
 ## Directory Contract
@@ -46,7 +46,7 @@ Packaging must not include:
 
 - `config/targets.local.json` or any secret-bearing local config.
 - screenshots, logs, caches, or generated reports.
-- duplicated long-lived copies of `agent/` or `target/`.
+- duplicated long-lived copies of `scripts/core/` or `target/`.
 - relay behavior that auto-deploys, auto-installs, or writes target files from
   ordinary connect/tool-call/test paths.
 

@@ -25,21 +25,21 @@ from PIL import Image, ImageDraw
 
 import pytest
 
-from agent.execution import AtomicExecutor, StepMaterializationError
-from agent.execution.confirmation import ConfirmationGate
-from agent.recording.mcp_runtime import MCPActionDispatch
-from agent.recording.models import ReplaySelector
-from agent.recording.pillow_matcher import PillowTemplateMatcher
-from agent.recording.replay import (
+from core.execution import AtomicExecutor, StepMaterializationError
+from core.execution.confirmation import ConfirmationGate
+from core.recording.mcp_runtime import MCPActionDispatch
+from core.recording.models import ReplaySelector
+from core.recording.pillow_matcher import PillowTemplateMatcher
+from core.recording.replay import (
     GoldenStepMaterializer,
     ResolutionEvidenceSink,
     ReplayRuntime,
     golden_to_test_case,
     replay_golden_trace,
 )
-from agent.recording.visual import SafeVisualResolver, VisualCandidate
-from agent.trace.events import EventType
-from agent.trace.store import TraceStore
+from core.recording.visual import SafeVisualResolver, VisualCandidate
+from core.trace.events import EventType
+from core.trace.store import TraceStore
 
 pytestmark = pytest.mark.unit
 
@@ -644,7 +644,7 @@ def test_state_change_low_confidence_still_refused():
 def test_missing_template_refused():
     """A visual selector without a template is refused before any match:
     the model layer rejects it at construction (fail-closed, no fallback)."""
-    from agent.recording.models import RecordingModelError
+    from core.recording.models import RecordingModelError
     with pytest.raises(RecordingModelError) as exc:
         _selector(visual={"elementSha256": "sha256:" + "a" * 64,
                           "redacted": True})

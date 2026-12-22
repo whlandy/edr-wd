@@ -11,7 +11,7 @@ Covers:
   * write_run_report does NOT mutate manifest.json
   * write_run_report returns ReportStatus
   * write_run_report end-to-end (finalize + write)
-  * exports verification (all P2.3 symbols importable from agent.trace)
+  * exports verification (all P2.3 symbols importable from core.trace)
 
 Run:
     cd /Users/edr-test/edr-ga
@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.trace import (  # noqa: F401 — verifies exports
+from core.trace import (  # noqa: F401 — verifies exports
     AttemptSplit,
     ManifestCorruptError,
     ManifestMissingError,
@@ -45,7 +45,7 @@ from agent.trace import (  # noqa: F401 — verifies exports
     sanitize_identifier,
     write_run_report,
 )
-from agent.trace.runs import (
+from core.trace.runs import (
     atomic_write_json,
     atomic_write_text,
 )
@@ -80,7 +80,7 @@ class TestAtomicWriteText:
 
         # Patch os.replace to raise after the temp file is written
         import unittest.mock as mock
-        with mock.patch("agent.trace.runs.os.replace",
+        with mock.patch("core.trace.runs.os.replace",
                         side_effect=RuntimeError("boom")):
             with pytest.raises(RuntimeError, match="boom"):
                 atomic_write_text(path, "x")
@@ -111,7 +111,7 @@ class TestAtomicWriteJsonRegression:
     def test_cleans_up_on_replace_failure(self, tmp_path: Path):
         path = tmp_path / "out.json"
         import unittest.mock as mock
-        with mock.patch("agent.trace.runs.os.replace",
+        with mock.patch("core.trace.runs.os.replace",
                         side_effect=RuntimeError("boom")):
             with pytest.raises(RuntimeError):
                 atomic_write_json(path, {"k": "v"})
@@ -278,11 +278,11 @@ class TestEndToEndWithCases:
 # ----------------------------------------------------------------------
 
 class TestPublicExports:
-    """Verify that all P2.3 public symbols are importable from agent.trace."""
+    """Verify that all P2.3 public symbols are importable from core.trace."""
 
     def test_runs_exports_importable(self):
         # Already imported at module top; if any fail, test errors out.
-        from agent.trace import (  # noqa: F401
+        from core.trace import (  # noqa: F401
             RUN_MANIFEST_SCHEMA_VERSION,
             RUN_SUPPORTED_MANIFEST_SCHEMA_VERSIONS,
             RunContext,
@@ -293,7 +293,7 @@ class TestPublicExports:
         )
 
     def test_render_report_exports_importable(self):
-        from agent.trace import (  # noqa: F401
+        from core.trace import (  # noqa: F401
             AttemptSplit,
             ManifestCorruptError,
             ManifestMissingError,

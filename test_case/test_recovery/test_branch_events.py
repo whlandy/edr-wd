@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from agent.execution.branch_ancestry import (
+from core.execution.branch_ancestry import (
     BranchCycleError,
     BranchNotFoundError,
     BranchRegistry,
 )
-from agent.execution.branch_events import (
+from core.execution.branch_events import (
     EVENT_TYPE_BRANCH_CREATED,
     EVENT_TYPE_REPLAN_CREATED,
     BranchCreatedPayload,
@@ -27,14 +27,14 @@ from agent.execution.branch_events import (
     make_branch_created_event,
     make_replan_created_event,
 )
-from agent.execution.recovery import (
+from core.execution.recovery import (
     Branch,
     ReplanState,
     RestoreStrategy,
 )
-from agent.execution.trace_adapter import TraceStoreAdapter
-from agent.trace.events import EventType
-from agent.trace.store import TraceStore
+from core.execution.trace_adapter import TraceStoreAdapter
+from core.trace.events import EventType
+from core.trace.store import TraceStore
 
 
 # ---------------------------------------------------------------------------
@@ -391,11 +391,11 @@ def test_trace_adapter_forwards_replan_created(trace_store: TraceStore) -> None:
 def test_trace_adapter_forwards_full_recovery_cycle(trace_store: TraceStore) -> None:
     """Full cycle: branch_created -> recovery_requested ->
     recovery_result -> replan_created."""
-    from agent.execution.recovery_events import (
+    from core.execution.recovery_events import (
         make_recovery_requested_event,
         make_recovery_result_event,
     )
-    from agent.execution.recovery import (
+    from core.execution.recovery import (
         RecoverySeverity,
         RecoveryStatus,
     )

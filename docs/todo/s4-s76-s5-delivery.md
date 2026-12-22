@@ -18,7 +18,7 @@
 
 ## 1. 真实接线(2112 缺口4 修复)
 
-- `agent/recording/execution_ledger.py`:真实 `CaseRunResult`/
+- `scripts/core/recording/execution_ledger.py`:真实 `CaseRunResult`/
   `StepResult` → `AttemptLedger`(每步 begin(动作前)→complete(动作后)
   顺序落盘;outcome 经 effect_gate 分列语义;非 pass 步骤阻断后续
   begin;动作后写盘失败→unknown 边界);
@@ -48,7 +48,7 @@
 证据不足维持 unsupported。**不是加一个 supported=true 声明即可** —
 那是伪造。
 
-**已完成(2026-11-04 任务片)**:`target/windowing/instance_tracker.py`
+**已完成(2026-11-04 任务片)**:`scripts/target/windowing/instance_tracker.py`
 — 本 run 跟踪底座:`LifecycleEventStream` 协议(生产 WinEvent hook 订阅
 实现此接口即可)、代际语义(事件流 destroy→create 同属性复用换代际;
 快照-only 同属性重现如实"不可判定";属性替换=复用证据换代际;
@@ -61,7 +61,7 @@ server 接线:backend 暴露 `lifecycle_event_stream()` 时建立跟踪并
 unavailable(自报 strong 不充分,1744 契约不回退)。
 
 **0116 修复后状态(2026-11-04)**:生产 Windows 事件订阅已实装
-(`target/automation/instance_events.py` WindowsEventHookSource —
+(`scripts/target/automation/instance_events.py` WindowsEventHookSource —
 SetWinEventHook 注册/WinEventproc 回调/消息循环线程/UnhookWinEvent
 退订/有界队列溢出=丢事件事实/线程退出=unhealthy);backend 两方法
 实装(window_sequence_capability 中性自报 — 跟踪事实才是权威,

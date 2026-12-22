@@ -2,7 +2,7 @@
 
 End-to-end user guide for desktop recording, assertion authoring, golden-trace
 compilation, and replay. Command behavior documented here mirrors
-`agent/cli.py` and `target/recording/` as of branch `hermes-remote`.
+`scripts/core/cli.py` and `scripts/target/recording/` as of branch `hermes-remote`.
 
 ## Concepts
 
@@ -78,7 +78,7 @@ session. Supported types:
 | `text_time_range` / `window_text_time_range` | `HH:MM[:S[ S]]` + optional `durationSeconds` | control / window |
 | `region_query` | structured draft | screen region |
 
-Notes validated against `target/recording/models.py`:
+Notes validated against `scripts/target/recording/models.py`:
 
 - Time ranges: `10:10` accepts `10:10:00`–`10:10:59`; a positive
   `durationSeconds` defines a half-open range from the prefix (e.g. `10:10` +
@@ -174,7 +174,7 @@ Check readiness before replay:
 
 ```bash
 python3 - <<'PY'
-from agent.recording.models import GoldenTrace
+from core.recording.models import GoldenTrace
 import json, sys
 g = GoldenTrace.from_dict(json.load(open(sys.argv[1])))
 bad = [(s.step_id, s.action_id, tuple(s.issues))

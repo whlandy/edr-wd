@@ -6,7 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.mcp_manager import _post_sse
+from core.mcp_manager import _post_sse
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'result-report' / datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d-%H%M%S-raw-probe')

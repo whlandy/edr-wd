@@ -30,15 +30,15 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from agent.execution.checkpoints import (
+from core.execution.checkpoints import (
     CheckpointDecision,
     CheckpointKind,
 )
-from agent.execution.recovery import (
+from core.execution.recovery import (
     FailureContext,
     ReplanState,
 )
-from agent.execution.recovery_inverse import (
+from core.execution.recovery_inverse import (
     InverseRegistry,
     SOPInverseAction,
 )

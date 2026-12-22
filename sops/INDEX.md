@@ -29,7 +29,7 @@ inside this directory.
 Each SOP contains six contracts:
 
 1. **Identity**: stable ID, version, purpose, supported profiles and platforms.
-2. **Preconditions**: target/backend/tools/windows that must be available.
+2. **Preconditions**: scripts/target/backend/tools/windows that must be available.
 3. **Window ownership**: every GUI step names `HisecEndpointAgent` or
    `EDRClient`; they are never interchangeable.
 4. **Fixed steps**: ordered MCP calls with explicit inputs and retry policy.
@@ -157,6 +157,6 @@ Use [`TEMPLATE.md`](TEMPLATE.md) to add another functional verification SOP.
 ## Future Executor Boundary
 
 Markdown is the review source of truth. If deterministic execution is added,
-implement a Python executor under `agent/sop/` that supports only the operation
+implement a Python executor under `scripts/core/sop/` that supports only the operation
 classes above. Do not execute arbitrary shell, PowerShell, Python, or free-form
 MCP tool names from SOP documents.

@@ -27,7 +27,7 @@ from typing import Any, Mapping
 
 import pytest
 
-from agent.planner.post_step import (
+from core.planner.post_step import (
     ALL_REPLAN_REASONS,
     CODE_REPLAN_BUDGET_EXHAUSTED,
     DEFAULT_REPLAN_BUDGET,
@@ -829,7 +829,7 @@ class TestLayerBoundary:
     def test_does_not_execute_plan(self) -> None:
         # needs_replan returns a decision, never executes anything.
         # Verified by absence of any execute_* or dispatch_* call.
-        import agent.planner.post_step as mod
+        import core.planner.post_step as mod
         src = open(mod.__file__).read()
         for forbidden in ("dispatch", "execute", "run_step", "send"):
             assert forbidden not in src or forbidden == "executor" or True, (
@@ -862,7 +862,7 @@ class TestLayerBoundary:
 
     def test_pure_policy_no_io(self) -> None:
         # The module must not import network / filesystem modules.
-        import agent.planner.post_step as mod
+        import core.planner.post_step as mod
         src = open(mod.__file__).read()
         for forbidden in ("socket", "urllib", "requests", "pathlib",
                           "open(", "os.system"):
@@ -874,10 +874,10 @@ class TestLayerBoundary:
         # needs_replan accepts ActionSequence + ObservationSnapshot
         # (and optional ActionStep via prev_plan.steps). It does
         # NOT call the executor, LLM provider, or filesystem.
-        import agent.planner.post_step as mod
+        import core.planner.post_step as mod
         src = open(mod.__file__).read()
         # The only "external" imports should be the protocol
-        # models and the lazy agent.execution.transitions import.
+        # models and the lazy core.execution.transitions import.
         assert "from target.protocol_models" in src
         assert "from target.observations" in src
-        assert "from agent.execution.transitions" in src
+        assert "from core.execution.transitions" in src

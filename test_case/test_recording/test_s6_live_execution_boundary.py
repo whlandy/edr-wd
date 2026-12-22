@@ -24,11 +24,11 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-from agent.execution import executor as executor_mod
-from agent.execution.models import (
+from core.execution import executor as executor_mod
+from core.execution.models import (
     CaseOutcome, CaseRunResult, StepResult, StepStatus,
 )
-from agent.recording import execution_ledger
+from core.recording import execution_ledger
 from target.windowing import attempt_ledger
 
 
@@ -58,7 +58,7 @@ def _observation_provider():
 def _expectation_registry():
     # 真实执行器的期望注册表:这里用最简 action_ok 期望(与执行器
     # 默认 EXPECTATION_REGISTRY 对齐的形状)。
-    from agent.execution.expectations import EXPECTATION_REGISTRY
+    from core.execution.expectations import EXPECTATION_REGISTRY
     return EXPECTATION_REGISTRY
 
 
@@ -235,7 +235,7 @@ def _attempt_hook_executor(monkeypatch, ledger, *,
     case = _compiled_case()
     if reverse_assertion:
         # required 反向 action_ok 断言(真实 Expectation 形状)。
-        from agent.execution import expectations as exp_mod
+        from core.execution import expectations as exp_mod
         ex._expectations = {
             "action_ok": lambda obs, expected, **kw: SimpleNamespace(
                 to_dict=lambda: {"type": "action_ok",
@@ -262,7 +262,7 @@ def test_cross_process_run_id_unique(tmp_path):
         import sys, tempfile, json
         from pathlib import Path
         sys.path.insert(0, ".")
-        from agent.recording import execution_ledger
+        from core.recording import execution_ledger
         from target.windowing import attempt_ledger
         ledger_dir = Path(sys.argv[1])
         ledger = attempt_ledger.AttemptLedger(ledger_dir)
@@ -276,7 +276,7 @@ def test_cross_process_run_id_unique(tmp_path):
     for _ in range(2):
         r = subprocess.run([sys.executable, "-c", script,
                             str(tmp_path / "history")],
-                           capture_output=True, text=True, cwd=".")
+                           capture_output=True, text=True, cwd="scripts", check=True)
         outputs.append(json.loads(r.stdout.strip().splitlines()[-1])["runId"])
     assert outputs[0] != outputs[1], (
         f"跨进程同 case 首次 runId 不得碰撞:{outputs}")
@@ -605,7 +605,7 @@ def test_v3_stage_alpha_beta_w1_w2_and_previous_chain(tmp_path):
     失败报告按 run/step/attempt 关联且缺图明确。"""
     from types import SimpleNamespace as _NS
     from target.windowing import attempt_ledger
-    from agent.recording.execution_ledger import execute_v3_window_stage
+    from core.recording.execution_ledger import execute_v3_window_stage
     ledger = attempt_ledger.AttemptLedger(tmp_path / "h")
     golden = _NS(window_sequence=_NS(to_dict=lambda: {
         "schema": "edr.window-sequence/v1",
@@ -672,7 +672,7 @@ def test_v3_stage_failure_blocks_subsequent_and_report_identity(
     previous 含断言/前后状态;缺图明确。"""
     from types import SimpleNamespace as _NS
     from target.windowing import attempt_ledger
-    from agent.recording.execution_ledger import execute_v3_window_stage
+    from core.recording.execution_ledger import execute_v3_window_stage
     ledger = attempt_ledger.AttemptLedger(tmp_path / "h")
     golden = _NS(window_sequence=_NS(to_dict=lambda: {
         "schema": "edr.window-sequence/v1", "windows": [],
@@ -755,7 +755,7 @@ def test_v3_stage_failure_blocks_subsequent_and_report_identity(
 def _ready_golden():
     """生产 compiler 生成的 ready v3 GoldenTrace 形状(steps 以
     stepId 为键的 dict;与真实 compiler 输出一致)。"""
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     v3 = GoldenTrace.from_dict({
         "schema": "edr.desktop-golden-trace/v3", "status": "ready",
         "name": "stage",

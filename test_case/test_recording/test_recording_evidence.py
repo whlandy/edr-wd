@@ -9,11 +9,11 @@ import pytest
 import jsonschema
 from PIL import Image, ImageDraw
 
-from agent.recording.artifacts import write_compilation_artifacts
-from agent.recording.compiler import compile_recording
-from agent.recording.pillow_matcher import PillowTemplateMatcher
-from agent.recording.replay import GoldenStepMaterializer, golden_to_test_case, load_golden_trace
-from agent.recording.visual import SafeVisualResolver
+from core.recording.artifacts import write_compilation_artifacts
+from core.recording.compiler import compile_recording
+from core.recording.pillow_matcher import PillowTemplateMatcher
+from core.recording.replay import GoldenStepMaterializer, golden_to_test_case, load_golden_trace
+from core.recording.visual import SafeVisualResolver
 from target.recording.evidence import (
     RecordingEvidenceStore,
     capture_redacted_window_frame,

@@ -2,8 +2,8 @@
 
 from unittest.mock import patch
 
-from agent.lifecycle.macos import MacOSLifecycle
-from agent.lifecycle.windows import WindowsLifecycle
+from core.lifecycle.macos import MacOSLifecycle
+from core.lifecycle.windows import WindowsLifecycle
 
 
 def test_macos_probe_verifies_live_identity():
@@ -20,7 +20,7 @@ def test_macos_probe_verifies_live_identity():
         (0, "macos target deps ok\n"),
     ]
 
-    with patch("agent.lifecycle.macos.run_ssh", side_effect=responses):
+    with patch("core.lifecycle.macos.run_ssh", side_effect=responses):
         result = MacOSLifecycle().probe(cfg)
 
     assert result["ok"] is True
@@ -43,7 +43,7 @@ def test_windows_probe_verifies_live_identity():
         (0, "EDR-WIN26\nMicrosoft Windows 11 Enterprise\n"),
     ]
 
-    with patch("agent.lifecycle.windows.run_ssh", side_effect=responses):
+    with patch("core.lifecycle.windows.run_ssh", side_effect=responses):
         result = WindowsLifecycle().probe(cfg)
 
     assert result["ok"] is True

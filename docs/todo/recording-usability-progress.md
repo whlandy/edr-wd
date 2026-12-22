@@ -25,13 +25,13 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 ### U0（2026-10-22 19:07–19:28，Asia/Shanghai）
 
 - 实现（设计第 4 节拟名 → 实际落点，详见 U0.md 映射表）：
-  - 收集链抽取：新 `agent/recording/collection.py::collect_recording_artifacts`（+`_fetch_captures`）；`agent/cli.py` stop 分支改调，输出契约不变。
-  - requestId 去重与 PAUSED 管理提交：`target/recording/session.py::add_assertion` + 新 `_append_assertion_event`（RECORDING/PAUSED 提交、不经 resume；`ingest` 业务输入状态门不变，有对照测试）；返回带 sequence/requestId 的结果 dict。
-  - UI ACK：`target/recording/indicator.py` 新 `_submit_assertion/_apply_assert_ack` + `SubprocessTkIndicator._consume` ack 回传 —— 成功 ACK（含 sequence）才关表单，失败保留表单并弹可读错误，迟到 ack no-op。
-  - 结果可恢复：新 `target/recording/result_store.py::RecordingResultStore`（sessionId 目录隔离、原子写、拒覆盖未收集结果、`list_pending`）；`service.stop()` 落盘（失败不影响 stop 本身）；新 MCP 工具 `get_recording_result` / `open_recording_ui`。
-  - lifecycle 骨架：新 `target/recording/ui_controller.py::RecorderUIController`；`service.ui_snapshot`（无会话=真实 IDLE 态）。
+  - 收集链抽取：新 `scripts/core/recording/collection.py::collect_recording_artifacts`（+`_fetch_captures`）；`scripts/core/cli.py` stop 分支改调，输出契约不变。
+  - requestId 去重与 PAUSED 管理提交：`scripts/target/recording/session.py::add_assertion` + 新 `_append_assertion_event`（RECORDING/PAUSED 提交、不经 resume；`ingest` 业务输入状态门不变，有对照测试）；返回带 sequence/requestId 的结果 dict。
+  - UI ACK：`scripts/target/recording/indicator.py` 新 `_submit_assertion/_apply_assert_ack` + `SubprocessTkIndicator._consume` ack 回传 —— 成功 ACK（含 sequence）才关表单，失败保留表单并弹可读错误，迟到 ack no-op。
+  - 结果可恢复：新 `scripts/target/recording/result_store.py::RecordingResultStore`（sessionId 目录隔离、原子写、拒覆盖未收集结果、`list_pending`）；`service.stop()` 落盘（失败不影响 stop 本身）；新 MCP 工具 `get_recording_result` / `open_recording_ui`。
+  - lifecycle 骨架：新 `scripts/target/recording/ui_controller.py::RecorderUIController`；`service.ui_snapshot`（无会话=真实 IDLE 态）。
 - WIP 保护：cli.py（stop 指引/租约警告）、session.py（leaseSecondsRemaining）、test_recording_visibility.py 全部保留并在其上工作；新增 `test_stop_advisories_unchanged_contract` 锁住指引口径。
-- 测试：`python3 -m pytest test_case/test_recording/ -q -p no:cacheprovider` → **561 passed, 1 deselected**（重构前基线 545 passed，零回归；新增 `test_ui_ack_and_result_store.py` 16 条）。阶段内发现并修复 1 个真实缺陷：collection.py 首版把 `RawRecording` import 写成 `agent.recording.models`（收集期 5 模块 ImportError），改为 `target.recording.models` 后重验全绿。
+- 测试：`python3 -m pytest test_case/test_recording/ -q -p no:cacheprovider` → **561 passed, 1 deselected**（重构前基线 545 passed，零回归；新增 `test_ui_ack_and_result_store.py` 16 条）。阶段内发现并修复 1 个真实缺陷：collection.py 首版把 `RawRecording` import 写成 `core.recording.models`（收集期 5 模块 ImportError），改为 `target.recording.models` 后重验全绿。
 - 平台：macOS 离线 pytest 已验；live Tk 表单交互与 11.26 部署**待验**（按批次边界不部署远端服务）。
 - 验收对照：原 CLI start/stop 兼容 ✓；保存错误可见且表单保留 ✓（live 待验）；重复保存只落一条 ✓；停止后结果可恢复 ✓；不同 session 不串 ✓。
 - 证据：[result-report/20261022_192742_local/recording-usability/U0.md](../../result-report/20261022_192742_local/recording-usability/U0.md)。截图：本阶段为管理链路、无 GUI 交互可截，标注缺失。
@@ -49,7 +49,7 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 
 ### U1（2026-10-22 19:28–19:45，Asia/Shanghai）
 
-- 实现：`ui_controller.py` 扩展（`list_recordable_windows`/`focus_selected_window`/`start_from_selection`/`apply_ui_request` + 新 `RecorderPanelHost`：面板子进程、snapshot 推送、requestId 去重路由）；新 `recorder_panel.py`（服务级 Tk 面板：窗口下拉/刷新/定位/名称/开始/暂停/停止/状态行，录制中关闭弹「停止并保存/收起/取消」，收起可恢复；RECORDING_UI_MARKER 全程排除）；新 `agent/recording/ui_bridge.py`（确定性轮询 bridge：开面板→同会话续租→停止即 get_result→U0 共用收集链→真实路径）；`agent/cli.py` `record ui` + `--ui-interval`；新 `scripts/open_recorder.py`（目标机双击入口：端口探测→fastmcp 调 open_recording_ui，服务未运行打印指引退出 1）。
+- 实现：`ui_controller.py` 扩展（`list_recordable_windows`/`focus_selected_window`/`start_from_selection`/`apply_ui_request` + 新 `RecorderPanelHost`：面板子进程、snapshot 推送、requestId 去重路由）；新 `recorder_panel.py`（服务级 Tk 面板：窗口下拉/刷新/定位/名称/开始/暂停/停止/状态行，录制中关闭弹「停止并保存/收起/取消」，收起可恢复；RECORDING_UI_MARKER 全程排除）；新 `scripts/core/recording/ui_bridge.py`（确定性轮询 bridge：开面板→同会话续租→停止即 get_result→U0 共用收集链→真实路径）；`scripts/core/cli.py` `record ui` + `--ui-interval`；新 `scripts/open_recorder.py`（目标机双击入口：端口探测→fastmcp 调 open_recording_ui，服务未运行打印指引退出 1）。
 - 测试：576 passed/1 deselected（新增 `test_recorder_panel_entry.py` 15 条：列表排除、stale 两态、转义标题、去重防双开、幂等 host、bridge 用真实 endcloud 录制文档跑到真实落盘、断连重连/超预算、端口探测）。阶段内修复 2 个真实缺陷：host.start 的 `sys` 别名 NameError；面板 render 跨线程直调 Tk → 改 `_incoming` 队列 + Tk after 轮询。
 - live 验证：macOS 真子进程 Tk 面板拉起 3s 存活无错、干净停止（本机实测）。面板完整人工路径、双击入口、Windows/11.26：待验（未部署远端）。
 - 证据：[U1.md](../../result-report/20261022_192742_local/recording-usability/U1.md)。截图：自动化冒烟未截屏，标注缺失。
@@ -57,8 +57,8 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 ### U2（2026-10-22 19:45–21:11，Asia/Shanghai）
 
 - 实现：
-  - 新 `target/recording/assertion_draft.py`：类型化草稿纯逻辑——`build_assertion_draft`（text/value 期望必须字符串、visible/checked/enabled 必须真布尔；readStatus ok/unknown/error 如实携带）、`available_assertion_types`（无组件身份只开放窗口类；能力缺失的布尔隐藏，未知开放+提示）、`validate_assertion_draft`（draft→既有 add_assertion payload，规则单一权威）、`render_assertion_summary`（中文摘要，读取失败必须披露）、`preview_assertion`（unknown/error → undetermined 绝不通过；False/空串/0 合法值按相等比较）。
-  - 新 `target/recording/picker.py`：`PickerController` 状态机（begin→update_pointer(≤10Hz 限频)→confirm/confirm_with_type/cancel；无可读观测拒绝冻结、不造空白目标；取消恢复前态）。
+  - 新 `scripts/target/recording/assertion_draft.py`：类型化草稿纯逻辑——`build_assertion_draft`（text/value 期望必须字符串、visible/checked/enabled 必须真布尔；readStatus ok/unknown/error 如实携带）、`available_assertion_types`（无组件身份只开放窗口类；能力缺失的布尔隐藏，未知开放+提示）、`validate_assertion_draft`（draft→既有 add_assertion payload，规则单一权威）、`render_assertion_summary`（中文摘要，读取失败必须披露）、`preview_assertion`（unknown/error → undetermined 绝不通过；False/空串/0 合法值按相等比较）。
+  - 新 `scripts/target/recording/picker.py`：`PickerController` 状态机（begin→update_pointer(≤10Hz 限频)→confirm/confirm_with_type/cancel；无可读观测拒绝冻结、不造空白目标；取消恢复前态）。
   - `source.py`：`begin_pick/end_pick/inspect_at`；拾取期间 correlate 出的业务事件**不持久化**（`picking_dropped_events` 计数），确认键走管理通道。
   - `session.py`：`begin_pick/update_pick_pointer/freeze_pick/confirm_pick_with_type/cancel_pick`（PICKING 为视图态不改会话枚举；pending drafts 会话私有，跨会话/过期 commit 拒绝）、`commit_assertion_draft`（draftId=requestId 走 U0 去重；draft 自带窗口落 evidence）、`pending_verifiers()`、`add_assertion` 支持显式 `bindCausalId`（校验属本会话已录动作）、`_open_assertion_editor` 冻结类型化草稿传编辑器。
   - `indicator.py`：编辑器重写为**中文类型化向导**（验证方式下拉、布尔是/否、当前值/读取失败披露、摘要、立即试验=只读 read_target、保存走 draftId/ACK）；默认界面无组件 ID 与 JSON。
@@ -154,7 +154,7 @@ R2 修复已在原 ZCode 会话单次送达并确认开始执行，范围为该�
 
 - 性质：**定时任务（edrwd-recording-code-review）第三轮——在本批内实机复现受控闭环并留存全套原始证据**，未改任何共享业务代码（`git status` 34 个已跟踪改动 = 既有 WIP，未新增）。
 - 分支/HEAD：`hermes-remote` / `8a5374a`；目标 11.26（Win10，edr-ga v3.4.2，隧道 18765）。
-- 实机闭环：选择确定窗口（`connect`+`lock_window{pid:7020}`，区分同标题 1984）→ `start_recording`（REC-307ab1a5…，actionCount=1，corrErr=0）→ `click_target` Security Center 强 ID 标签 → `stop_recording` → 生产 `collection+compiler` 编译 **`ready` 0 issues**（强 ID selector，无 ancestry 依赖）→ 恢复确定初态（Protection 首页）→ `agent.cli replay` → **`taskSuccess=true`，`semanticResolutionRate=1.0`，`visualFallbackCount=0`，`coordinateFallbackCount=0`** → 最终断言（`control_checked_equals passed`）在实机 dump 独立确认（SC checked=True）→ 恢复初态 → `unlock_window`/`get_window_lock`/`recording_status` 确认无残留。
+- 实机闭环：选择确定窗口（`connect`+`lock_window{pid:7020}`，区分同标题 1984）→ `start_recording`（REC-307ab1a5…，actionCount=1，corrErr=0）→ `click_target` Security Center 强 ID 标签 → `stop_recording` → 生产 `collection+compiler` 编译 **`ready` 0 issues**（强 ID selector，无 ancestry 依赖）→ 恢复确定初态（Protection 首页）→ `core.cli replay` → **`taskSuccess=true`，`semanticResolutionRate=1.0`，`visualFallbackCount=0`，`coordinateFallbackCount=0`** → 最终断言（`control_checked_equals passed`）在实机 dump 独立确认（SC checked=True）→ 恢复初态 → `unlock_window`/`get_window_lock`/`recording_status` 确认无残留。
 - 关键观察：回放使驱动侧窗口锁上下文失效，恢复初态需重新 `connect`+`lock_window`（「窗口锁生命周期/会话归属」商业批次待覆盖）。
 - 证据：`result-report/20261028_193726-scheduled-round3-live-verify/`（REPORT.md + 全套 golden/replay-trace/evidence/SHA-256）。
 - 代码级复核：聚焦 closed-loop **193 passed**；全 recording/locator/execution **1358 passed / 4 跨轨过期夹具**（受保护）。

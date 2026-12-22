@@ -14,7 +14,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from agent.recording.v3_transport import (  # noqa: E402
+from core.recording.v3_transport import (  # noqa: E402
     MCPServerTools,
     RoleDerivationError,
     derive_role_map,
@@ -249,6 +249,6 @@ def test_in_process_carrier_forwards_module():
     """InProcessServerTools forwards attribute access to the server module —
     the same object the in-process tests pass today."""
     import target.server as server
-    from agent.recording.v3_transport import InProcessServerTools
+    from core.recording.v3_transport import InProcessServerTools
     tools = InProcessServerTools(server)
     assert tools.status is server.status

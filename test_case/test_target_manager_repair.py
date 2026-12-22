@@ -8,16 +8,16 @@ import pytest
 @pytest.fixture(autouse=True)
 def _no_real_waits(monkeypatch):
     """Unit contracts mock remote state, so production backoff is unnecessary."""
-    monkeypatch.setattr("agent.target_manager.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("core.target_manager.time.sleep", lambda _seconds: None)
 
 
 def test_kill_ports_uses_powershell_for_windows(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     commands = []
 
     monkeypatch.setattr(
-        "agent.ssh_runner.run_ssh",
+        "core.ssh_runner.run_ssh",
         lambda _ssh_cfg, command, **_kwargs: commands.append(command) or (0, ""),
     )
 
@@ -32,12 +32,12 @@ def test_kill_ports_uses_powershell_for_windows(monkeypatch):
 
 
 def test_kill_ports_uses_lsof_for_macos(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     commands = []
 
     monkeypatch.setattr(
-        "agent.ssh_runner.run_ssh",
+        "core.ssh_runner.run_ssh",
         lambda _ssh_cfg, command, **_kwargs: commands.append(command) or (0, ""),
     )
 
@@ -52,7 +52,7 @@ def test_kill_ports_uses_lsof_for_macos(monkeypatch):
 
 
 def test_ensure_server_running_repair_true_clears_target_port(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     cleared = []
 
@@ -89,7 +89,7 @@ def test_ensure_server_running_repair_true_clears_target_port(monkeypatch):
 
 
 def test_ensure_server_running_repair_false_does_not_clear_ports(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     cleared = []
 

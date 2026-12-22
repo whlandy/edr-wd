@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from agent.ssh_runner import run_ssh, SSHAuthError  # noqa: E402
-from agent.target_config import TargetConfig  # noqa: E402
+from core.ssh_runner import run_ssh, SSHAuthError  # noqa: E402
+from core.target_config import TargetConfig  # noqa: E402
 
 
 LOCAL_AGENT_IMPORTS = {

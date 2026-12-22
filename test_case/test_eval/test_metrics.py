@@ -29,7 +29,7 @@ from typing import Any
 
 import pytest
 
-from agent.eval.metrics import (
+from core.eval.metrics import (
     ALL_METRIC_CATEGORIES,
     ALL_METRIC_DIRECTIONS,
     CROSS_CUTTING_CATEGORY_THRESHOLD,
@@ -49,7 +49,7 @@ from agent.eval.metrics import (
     compute_all_metrics,
     compute_metric,
 )
-from agent.eval.reports import (
+from core.eval.reports import (
     REPORT_SCHEMA_VERSION,
     EvaluationReport,
     FixtureResult,

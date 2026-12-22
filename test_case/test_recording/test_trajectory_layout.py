@@ -44,7 +44,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from agent.recording.trajectory_layout import TrajectoryLayout  # noqa: E402
+from core.recording.trajectory_layout import TrajectoryLayout  # noqa: E402
 
 
 def test_create_builds_single_folder_skeleton(tmp_path):
@@ -195,7 +195,7 @@ def test_write_revision_trace_is_atomic_no_torn_or_tmp_files(tmp_path):
 def test_write_revision_trace_cleans_tmp_on_io_failure(tmp_path, monkeypatch):
     """A failure after the tmp file exists (e.g. fsync/IO error) must leave
     no tmp sibling and no trace file behind."""
-    import agent.recording.trajectory_layout as tl
+    import core.recording.trajectory_layout as tl
 
     layout = TrajectoryLayout.create(tmp_path, "log-center-export")
     rev_dir = layout.root / "revisions" / "REV-0001"
@@ -389,7 +389,7 @@ def test_publish_revision_same_revision_is_idempotent(tmp_path, monkeypatch):
 
     # Pointer already names REV-0001: publishing REV-0001 is a no-op — no
     # rewrite at all (rename never called), not an error.
-    import agent.recording.trajectory_layout as tl
+    import core.recording.trajectory_layout as tl
     real_rename = tl.Path.rename
     renames = []
     monkeypatch.setattr(
@@ -429,7 +429,7 @@ def test_publish_revision_does_not_undo_materialize_invariant(tmp_path):
 def test_publish_revision_cleans_tmp_on_io_failure(tmp_path, monkeypatch):
     """The pointer move is atomic (tmp + rename): an IO failure after the
     tmp file exists leaves no tmp sibling and the manifest untouched."""
-    import agent.recording.trajectory_layout as tl
+    import core.recording.trajectory_layout as tl
 
     layout = TrajectoryLayout.create(tmp_path, "log-center-export")
     _write_revision(layout)
@@ -522,7 +522,7 @@ def test_write_revision_source_map_cleans_tmp_on_io_failure(
         tmp_path, monkeypatch):
     """A failure after the tmp file exists (e.g. fsync/IO error) must leave
     no tmp sibling and no source-map file behind."""
-    import agent.recording.trajectory_layout as tl
+    import core.recording.trajectory_layout as tl
 
     layout = TrajectoryLayout.create(tmp_path, "log-center-export")
     layout.write_revision_trace("REV-0001", _v3_trace_two_steps())
@@ -544,7 +544,7 @@ def test_write_revision_source_map_cleans_tmp_on_io_failure(
 def test_source_map_payload_from_diagnostics_roundtrip(tmp_path):
     """The derivation output is byte-shape-equal to the round-18 pinned
     payload and flows through ``write_revision_source_map`` unchanged."""
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         source_map_payload_from_diagnostics,
     )
 
@@ -569,7 +569,7 @@ def test_source_map_payload_from_diagnostics_roundtrip(tmp_path):
 def test_source_map_payload_from_diagnostics_missing_source_events():
     """No ``sourceEvents`` (or no ``byStep``) in the diagnostics is a real
     shape mismatch — refused honestly, no field is invented."""
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         source_map_payload_from_diagnostics,
     )
 
@@ -585,7 +585,7 @@ def test_source_map_payload_from_diagnostics_without_coalesced_sources():
     """``coalescedSources`` is always emitted by the compiler today, but the
     derivation does not invent it when absent — the payload carries only
     what the diagnostics actually held."""
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         source_map_payload_from_diagnostics,
     )
 
@@ -601,7 +601,7 @@ def test_source_map_payload_from_diagnostics_without_coalesced_sources():
 def test_source_map_payload_from_diagnostics_refuses_shape_mismatch():
     """A non-mapping diagnostics or a non-mapping coalescedSources is a
     shape mismatch, refused — never silently passed through."""
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         source_map_payload_from_diagnostics,
     )
 
@@ -634,7 +634,7 @@ def _layout_with_trace(tmp_path, *, trace=None, revision="REV-0001"):
 
 
 def test_from_manifest_resolves_current_revision_trace_path(tmp_path):
-    from agent.recording.trajectory_layout import from_manifest
+    from core.recording.trajectory_layout import from_manifest
 
     layout = _layout_with_trace(tmp_path)
     resolved = from_manifest(layout.root)
@@ -646,7 +646,7 @@ def test_from_manifest_resolves_current_revision_trace_path(tmp_path):
 def test_from_manifest_follows_published_pointer_not_revision_0001(tmp_path):
     """After publishing REV-0002, discovery resolves the manifest pointer
     (REV-0002), never a hard-coded first revision."""
-    from agent.recording.trajectory_layout import from_manifest
+    from core.recording.trajectory_layout import from_manifest
 
     layout = _layout_with_trace(tmp_path)
     rev2_dir = layout.root / "revisions" / "REV-0002"
@@ -658,7 +658,7 @@ def test_from_manifest_follows_published_pointer_not_revision_0001(tmp_path):
 
 
 def test_from_manifest_refuses_missing_manifest(tmp_path):
-    from agent.recording.trajectory_layout import from_manifest
+    from core.recording.trajectory_layout import from_manifest
 
     absent = tmp_path / "trajectories" / "TRJ-0001"
     with pytest.raises(FileNotFoundError, match="manifest"):
@@ -671,7 +671,7 @@ def test_from_manifest_refuses_missing_manifest(tmp_path):
 
 
 def test_from_manifest_refuses_malformed_or_missing_pointer(tmp_path):
-    from agent.recording.trajectory_layout import from_manifest
+    from core.recording.trajectory_layout import from_manifest
 
     layout = _layout_with_trace(tmp_path)
     manifest_path = layout.root / "manifest.json"
@@ -704,8 +704,8 @@ def _migration_source(tmp_path):
     trace/source-map/views/README/exports 双文件/sources 原件+回执)。"""
     import sys as _sys
     import importlib.util as _ilu
-    from agent.recording import artifacts as _artifacts
-    from agent.recording.compiler import compile_recording
+    from core.recording import artifacts as _artifacts
+    from core.recording.compiler import compile_recording
     spec = _ilu.spec_from_file_location(
         "tg", "test_case/test_recording/test_golden_v3_window_sequence.py")
     tg = _ilu.module_from_spec(spec)
@@ -720,7 +720,7 @@ def _migration_source(tmp_path):
     # boundary deterministically, while keeping artifact persistence real.
     from unittest.mock import patch
     pipeline = {"entry": {"action": "DoNothing", "attach": {}}}
-    with patch("agent.recording.maa_export.to_maa_nodes",
+    with patch("core.recording.maa_export.to_maa_nodes",
                return_value=(pipeline, "migration test export")):
         _artifacts.write_compilation_artifacts(out, recording, result)
     source = out / "trajectories" / "TRJ-0001"
@@ -731,7 +731,7 @@ def _migration_source(tmp_path):
 def test_migration_plan_reports_facts_without_writing(tmp_path):
     """dry-run:报告文件数/字节数/当前修订/目标分配 id,零写入——目标
     record_dir 不因 dry-run 产生 trajectories/ 或任何文件(§7 先 dry-run)。"""
-    from agent.recording.trajectory_layout import plan_migration
+    from core.recording.trajectory_layout import plan_migration
     src = _migration_source(tmp_path)
     target_record = tmp_path / "target"
     target_record.mkdir()
@@ -755,7 +755,7 @@ def test_migration_copies_verifies_publishes_and_preserves_source(tmp_path):
     发布(manifest 逐字节保留含 currentRevision);源夹零改动不删除
     (§7 删除另行确认);from_manifest 从目标解析当前修订主轨迹。"""
     import shutil
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         execute_migration, from_manifest)
     src = _migration_source(tmp_path)
     before = {f.relative_to(src): f.read_bytes()
@@ -783,7 +783,7 @@ def test_migration_copies_verifies_publishes_and_preserves_source(tmp_path):
 def test_migration_allocates_next_id_and_never_overwrites_target(tmp_path):
     """目标已有 TRJ-0001 → 迁移分配 TRJ-0002,既有夹逐字节不动(§5 同名
     录制不覆盖)。"""
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         TrajectoryLayout, execute_migration)
     src = _migration_source(tmp_path)
     target_record = tmp_path / "target"
@@ -809,7 +809,7 @@ def test_migration_rewrite_keeps_internal_references_consistent(tmp_path):
       边界,不静默改写历史视图。
     """
     import json as _json
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         TrajectoryLayout, execute_migration, from_manifest)
     src = _migration_source(tmp_path)
     target_record = tmp_path / "target"
@@ -851,7 +851,7 @@ def test_migration_verify_failure_publishes_nothing(tmp_path):
     trace 再触发校验 → published=False、verifiedFiles=0;失败证据保留在
     暂存区(不静默清理也不谎报),公开发布位(trajectories/)零目标——
     半成品不冒充成功,消费者不可见。"""
-    from agent.recording.trajectory_layout import execute_migration
+    from core.recording.trajectory_layout import execute_migration
     src = _migration_source(tmp_path)
     target_record = tmp_path / "target"
     target_record.mkdir()
@@ -924,7 +924,7 @@ def test_migration_failed_target_is_undiscoverable_by_consumers(tmp_path):
     经 manifest 发现入口)无法加载该失败目标——公开位置不出现
     manifest.json。源原件逐字节不动。"""
     import shutil
-    from agent.recording.trajectory_layout import execute_migration
+    from core.recording.trajectory_layout import execute_migration
     src = _migration_source(tmp_path)
     before = {f.relative_to(src): f.read_bytes()
               for f in src.rglob("*") if f.is_file()}
@@ -957,7 +957,7 @@ def test_migration_interrupted_copy_leaves_no_published_target(tmp_path):
     不冒充发布。源原件不动。"""
     import shutil
     import pytest
-    from agent.recording.trajectory_layout import execute_migration
+    from core.recording.trajectory_layout import execute_migration
     src = _migration_source(tmp_path)
     before = {f.relative_to(src): f.read_bytes()
               for f in src.rglob("*") if f.is_file()}
@@ -993,8 +993,8 @@ def test_migration_success_publishes_once_and_consumer_loads_from_new_root(
     """正例(消费者级):正常迁移后 from_manifest 与 CLI _load_replay_golden
     都从新根消费 v3 轨迹;目标位置恰出现一个 TRJ 夹(发布=暂存→公开的
     一次落位);源与既有目标零改动。"""
-    from agent.recording.trajectory_layout import execute_migration
-    from agent.cli import _load_replay_golden
+    from core.recording.trajectory_layout import execute_migration
+    from core.cli import _load_replay_golden
     src = _migration_source(tmp_path)
     before = {f.relative_to(src): f.read_bytes()
               for f in src.rglob("*") if f.is_file()}
@@ -1026,7 +1026,7 @@ def test_migration_identity_follows_folder_on_collision(tmp_path):
     仅 trajectoryId 改写(字段集不变,currentRevision/taskKey 保留),
     from_manifest 在新根仍可解析当前修订。"""
     import json as _json
-    from agent.recording.trajectory_layout import (
+    from core.recording.trajectory_layout import (
         TrajectoryLayout, execute_migration, from_manifest)
     src = _migration_source(tmp_path)
     source_manifest = _json.loads(

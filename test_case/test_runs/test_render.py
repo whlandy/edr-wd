@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.trace.render_report import (
+from core.trace.render_report import (
     AttemptSplit,
     ManifestCorruptError,
     ManifestMissingError,
@@ -37,7 +37,7 @@ from agent.trace.render_report import (
     reconcile_totals,
     render_report,
 )
-from agent.trace.runs import (
+from core.trace.runs import (
     RunContext,
     atomic_write_json,
 )

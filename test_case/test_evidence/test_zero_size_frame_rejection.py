@@ -30,7 +30,7 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent"), str(_REPO / "test_case")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core"), str(_REPO / "test_case")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -113,8 +113,8 @@ def test_normal_png_still_persists_and_verifies(tmp_path: Path):
 
 
 def _recorder(tmp_path: Path):
-    from agent.recording.replay import ReplayEvidenceRecorder
-    from agent.trace import TraceStore
+    from core.recording.replay import ReplayEvidenceRecorder
+    from core.trace import TraceStore
 
     store = TraceStore(tmp_path)
     store.open(trace_id="TR-ZERO")
@@ -142,7 +142,7 @@ def test_zero_frame_never_becomes_verifiable_evidence(tmp_path: Path):
         "active_window": {"process_name": "EDRClient.exe", "pid": 4242,
                           "title": "EDRClient"},
     })
-    from agent.execution import StepMaterializationError
+    from core.execution import StepMaterializationError
 
     try:
         record = recorder.record(_Step(), observation)  # type: ignore[arg-type]

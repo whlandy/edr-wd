@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "target"))
+sys.path.insert(0, str(REPO / "scripts/target"))
 
 from scroll.backend import ScrollBackendSource  # noqa: E402
 from scroll.scroll_until_visible import run_scroll_until_visible  # noqa: E402

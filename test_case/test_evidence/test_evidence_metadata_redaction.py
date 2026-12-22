@@ -41,17 +41,17 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent"), str(_REPO / "test_case")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core"), str(_REPO / "test_case")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
 
-# 注意：本仓库 pythonpath 同时含 agent/ 与 ./，agent/trace 会以 `trace` 与
-# `agent.trace` 两个模块名各加载一次（类身份不同）。统一走 agent.* 命名空间，
-# 与被测生产代码（agent.recording.replay / agent.trace.evidence）一致。
-from agent.redaction import RedactionRegistry, default_registry  # noqa: E402
-from agent.trace.evidence import persist_screenshot  # noqa: E402
-from agent.trace.redaction import TextRule  # noqa: E402
+# 注意：本仓库 pythonpath 同时含 scripts/core/ 与 ./，scripts/core/trace 会以 `trace` 与
+# `core.trace` 两个模块名各加载一次（类身份不同）。统一走 agent.* 命名空间，
+# 与被测生产代码（core.recording.replay / core.trace.evidence）一致。
+from core.redaction import RedactionRegistry, default_registry  # noqa: E402
+from core.trace.evidence import persist_screenshot  # noqa: E402
+from core.trace.redaction import TextRule  # noqa: E402
 from fake_target import make_png  # noqa: E402
 
 
@@ -116,8 +116,8 @@ def test_persist_screenshot_clean_metadata_untouched(tmp_path: Path):
 
 
 def _recorder(tmp_path: Path, registry: RedactionRegistry | None = None):
-    from agent.recording.replay import ReplayEvidenceRecorder
-    from agent.trace import TraceStore
+    from core.recording.replay import ReplayEvidenceRecorder
+    from core.trace import TraceStore
 
     store = TraceStore(tmp_path)
     store.open(trace_id="TR-REDACT")

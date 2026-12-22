@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.eval.ci_gate import (
+from core.eval.ci_gate import (
     ALL_GATE_OUTCOMES,
     CI_GATE_SCHEMA_VERSION,
     CIInputError,
@@ -46,7 +46,7 @@ from agent.eval.ci_gate import (
     main,
     render_sanitised_gate_output,
 )
-from agent.eval.reports import (
+from core.eval.reports import (
     EvaluationReport,
     FixtureResult,
     REPORT_SCHEMA_VERSION,
@@ -617,7 +617,7 @@ class TestLayerBoundary:
     def test_gate_does_not_recompute_metrics(self):
         """The gate consumes threshold_decisions; it does
         NOT recompute metrics."""
-        import agent.eval.ci_gate as g
+        import core.eval.ci_gate as g
         import inspect
 
         source = inspect.getsource(g)
@@ -628,7 +628,7 @@ class TestLayerBoundary:
     def test_gate_does_not_re_evaluate_thresholds(self):
         """The gate consumes pre-computed decisions; it
         does NOT call the threshold evaluator."""
-        import agent.eval.ci_gate as g
+        import core.eval.ci_gate as g
         import inspect
 
         source = inspect.getsource(g)
@@ -639,7 +639,7 @@ class TestLayerBoundary:
     def test_gate_does_not_modify_reports_schema(self):
         """The gate reads report fields but does not
         write to them or redefine them."""
-        import agent.eval.ci_gate as g
+        import core.eval.ci_gate as g
         import inspect
 
         source = inspect.getsource(g)
@@ -652,16 +652,16 @@ class TestLayerBoundary:
         """The gate imports from reports only; it must
         not pull metrics / thresholds / runner / datasets
         / sanitisation."""
-        import agent.eval.ci_gate as g
+        import core.eval.ci_gate as g
         import inspect
 
         source = inspect.getsource(g)
-        assert "from agent.eval.reports import" in source
-        assert "from agent.eval.metrics import" not in source
-        assert "from agent.eval.thresholds import" not in source
-        assert "from agent.eval.runner import" not in source
-        assert "from agent.eval.datasets import" not in source
-        assert "from agent.eval.sanitisation import" not in source
+        assert "from core.eval.reports import" in source
+        assert "from core.eval.metrics import" not in source
+        assert "from core.eval.thresholds import" not in source
+        assert "from core.eval.runner import" not in source
+        assert "from core.eval.datasets import" not in source
+        assert "from core.eval.sanitisation import" not in source
 
 
 # ---------------------------------------------------------------------------
@@ -673,15 +673,15 @@ class TestIntegrationWithRunner:
     def test_runner_output_drives_gate(self):
         """End-to-end: runner produces report; gate
         evaluates it."""
-        from agent.eval.datasets import Fixture, FixtureIdentity
-        from agent.eval.metrics import (
+        from core.eval.datasets import Fixture, FixtureIdentity
+        from core.eval.metrics import (
             METRIC_DIRECTION_HIGHER_IS_BETTER,
             MetricFormula,
             MetricRegistry,
             MetricSpec,
         )
-        from agent.eval.runner import EvaluationRunner
-        from agent.eval.thresholds import (
+        from core.eval.runner import EvaluationRunner
+        from core.eval.thresholds import (
             THRESHOLD_DIRECTION_HIGHER_IS_BETTER,
             THRESHOLD_STATE_THRESHOLDED,
             ThresholdDeclaration,
@@ -749,15 +749,15 @@ class TestIntegrationWithRunner:
 
     def test_runner_with_low_metric_fails_gate(self):
         """End-to-end: low metric → gate fail."""
-        from agent.eval.datasets import Fixture, FixtureIdentity
-        from agent.eval.metrics import (
+        from core.eval.datasets import Fixture, FixtureIdentity
+        from core.eval.metrics import (
             METRIC_DIRECTION_HIGHER_IS_BETTER,
             MetricFormula,
             MetricRegistry,
             MetricSpec,
         )
-        from agent.eval.runner import EvaluationRunner
-        from agent.eval.thresholds import (
+        from core.eval.runner import EvaluationRunner
+        from core.eval.thresholds import (
             THRESHOLD_DIRECTION_HIGHER_IS_BETTER,
             THRESHOLD_STATE_THRESHOLDED,
             ThresholdDeclaration,

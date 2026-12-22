@@ -195,7 +195,7 @@ default.
 
 ## Catalog Schema
 
-Add one source of truth at `target/action_catalog.py`. Each action should carry:
+Add one source of truth at `scripts/target/action_catalog.py`. Each action should carry:
 
 ```json
 {
@@ -217,7 +217,7 @@ Add one source of truth at `target/action_catalog.py`. Each action should carry:
 ```
 
 Generate MCP metadata and `status.action_space` from this catalog. Do not keep
-a second hard-coded capability table in `target/server.py`.
+a second hard-coded capability table in `scripts/target/server.py`.
 
 Add `get_action_catalog(backend?, include_disabled=false)` and return a
 deterministic `catalog_digest`.

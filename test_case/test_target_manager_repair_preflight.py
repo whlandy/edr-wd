@@ -2,7 +2,7 @@
 
 import pytest
 
-from agent import target_manager
+from core import target_manager
 
 
 pytestmark = pytest.mark.unit

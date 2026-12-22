@@ -4,7 +4,7 @@ import json
 
 
 def test_repair_target_runs_deploy_install_ensure(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     calls = []
 
@@ -53,7 +53,7 @@ def test_repair_target_runs_deploy_install_ensure(monkeypatch):
 
 
 def test_repair_target_stops_when_install_fails(monkeypatch):
-    from agent import target_manager
+    from core import target_manager
 
     ensure_calls = []
 

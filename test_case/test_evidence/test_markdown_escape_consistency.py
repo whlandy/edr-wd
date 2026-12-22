@@ -1,7 +1,7 @@
 """trace.md renderer escape-consistency regression (§6r).
 
-`agent/trace/markdown.py::_escape_markdown` must satisfy the same
-contract as `agent/trace/markdown_escape.escape_markdown` (the repo's
+`scripts/core/trace/markdown.py::_escape_markdown` must satisfy the same
+contract as `scripts/core/trace/markdown_escape.escape_markdown` (the repo's
 canonical user-controlled-value escape, as used by recovery_markdown
 and render_report) on top of its HTML escaping:
 
@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent"), str(_REPO / "test_case")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core"), str(_REPO / "test_case")):
     if p not in sys.path:
         sys.path.insert(0, p)
 

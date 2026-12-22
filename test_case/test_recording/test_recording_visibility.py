@@ -1,6 +1,6 @@
 """端侧录制可观测性回归：空录/租约告警与 verifier 分类指引。
 
-对应 doc/edr-endpoint-recording-hardening.md P1：
+对应 docs/design/edr-endpoint-recording-hardening.md P1：
   * SessionReceipt 新增 leaseSecondsRemaining 展示字段（RECORDING/PAUSED 计算剩余，
     其余状态 None）；
   * record stop 输出的 recording_stop_advisories：空录（区分租约过期）给重录指引，
@@ -9,7 +9,7 @@
   * with_lease_warning：剩余 <60s 时追加警告，其余原样返回。
 """
 
-from agent.cli import recording_stop_advisories, with_lease_warning
+from core.cli import recording_stop_advisories, with_lease_warning
 from target.recording.session import CaptureSessionState, SessionReceipt
 
 

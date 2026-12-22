@@ -13,13 +13,13 @@
 
 ## 2. 代码现状与确认的问题
 
-核查基线：2026-10-22，本地 HEAD `8a5374a`。执行前重新核对；当前 `agent/cli.py`、`target/recording/session.py` 和新增 `test_recording_visibility.py` 有既有 WIP，需要保留。
+核查基线：2026-10-22，本地 HEAD `8a5374a`。执行前重新核对；当前 `scripts/core/cli.py`、`scripts/target/recording/session.py` 和新增 `test_recording_visibility.py` 有既有 WIP，需要保留。
 
 | 现有位置 | 现状 | 体验缺口 |
 |---|---|---|
-| `agent/cli.py::_cmd_record()` | start 要填名称、进程、标题；connect → lock → verify → start | 没有空闲态前台入口，依赖 Agent 帮忙找窗口、填参数 |
-| `target/recording/service.py::RecordingService.start()` | 会话建立后才创建 indicator | 录制前没有面板；浮窗销毁后也没有可恢复入口 |
-| `target/recording/indicator.py::TkRecordingIndicator._run()` | 活跃态浮窗，Pause / Add assertion / Stop | 没有“定位被录制窗口”；按钮文字、提示、错误反馈不足 |
+| `scripts/core/cli.py::_cmd_record()` | start 要填名称、进程、标题；connect → lock → verify → start | 没有空闲态前台入口，依赖 Agent 帮忙找窗口、填参数 |
+| `scripts/target/recording/service.py::RecordingService.start()` | 会话建立后才创建 indicator | 录制前没有面板；浮窗销毁后也没有可恢复入口 |
+| `scripts/target/recording/indicator.py::TkRecordingIndicator._run()` | 活跃态浮窗，Pause / Add assertion / Stop | 没有“定位被录制窗口”；按钮文字、提示、错误反馈不足 |
 | 同文件 `_show_assertion_editor()` | 普通 Entry 手填 assertion、expected、controlType、ID、name；expected 尝试 JSON 解析 | 文本 `123` 可能变数字；不知道支持哪些断言、name 与 value 的区别 |
 | 同文件 Add assertion 按钮 | 直接调用 `_show_assertion_editor()` | 绕过 `RecordingSession.request_assertion_editor()` 的选中目标及窗口上下文准备；无法可靠获取新目标 |
 | `session.py::_open_assertion_editor()` | 用当前指针命中，失败后取 last_observed_target；保留前序事件窗口 | 点击浮窗时指针已离开业务组件；回退目标没有明确提示、重选和确认 |
@@ -28,13 +28,13 @@
 | `indicator.py::SubprocessTkIndicator._consume()` | 子进程请求回调；保存表单后立即关闭 | 缺少带 requestId 的成功/失败 ACK；异常可能无法呈现给用户 |
 | `session.py::stop()` 与 CLI stop 路径 | 目标端 stop 返回 raw；Agent CLI 负责抓截图、编译、落盘 | 仅点击浮窗 Stop 不能证明 Agent 产物已下载，不能把“停止”写成“报告已生成” |
 
-已有取值预填、窗口归属、脱敏、回放证据与租约展示能力继续复用。旧 `doc/assertion-value-prefill-design.md` 的“没有 value”是历史现状，不作为本轮事实。既有加固文档中的 stop 后“补 record assert”不能照搬：当前 editor 只接受活跃/暂停会话，停止后修复需单独的带序号编辑能力；本轮只承诺录制中补断言。
+已有取值预填、窗口归属、脱敏、回放证据与租约展示能力继续复用。旧 `docs/design/assertion-value-prefill-design.md` 的“没有 value”是历史现状，不作为本轮事实。既有加固文档中的 stop 后“补 record assert”不能照搬：当前 editor 只接受活跃/暂停会话，停止后修复需单独的带序号编辑能力；本轮只承诺录制中补断言。
 
 ## 3. 范围、默认决策与界面
 
 ### 3.1 常驻入口与目标窗口定位
 
-1. 在 Agent 端增加 `python3 -m agent.cli --target <name> record ui`，打开/恢复该目标交互桌面的面板，并维持录制管理连接和产物收集。不调用 LLM。
+1. 在 Agent 端增加 `python3 -m core.cli --target <name> record ui`，打开/恢复该目标交互桌面的面板，并维持录制管理连接和产物收集。不调用 LLM。
 2. 提供目标端启动脚本及 Windows 桌面快捷方式、macOS `.command` 安装说明，双击显示同一面板。启动脚本复用现有安装/认证配置；服务未运行则展示启动指引或明确的启动按钮，不假报成功。
 3. 面板是目标端服务级 UI，空闲时也存在。Windows Session 0 / 锁屏 / RDP 已断开时报告 `interactive_session_unavailable`，不在不可见桌面后台录制。显示“此面板位于 11.26 的交互桌面”，避免误以为它会出现在 Agent Mac 本机。
 4. 窗口列表显示产品、进程、标题、PID；UIA 根 ID 与 HWND 在详情中。允许刷新和从当前前台窗口选择；有多个候选时必须由人确认。自动建议从现有 product spec 来，不能把 `EDRClient.exe` 或 `HiSecEndpointAgent.exe` 写死成唯一真值。
@@ -101,24 +101,24 @@ UIA/AX 不可读时提供“组件列表”搜索，数据来自最新窗口控�
 
 | 文件/模块 | 函数或类 | 职责与依赖 |
 |---|---|---|
-| 新 `target/recording/ui_controller.py` | `RecorderUIController.show()` / `hide()` / `snapshot()` | 服务级面板生命周期；视图态与 CaptureSessionState 分离；从 RecordingService 读取事实 |
+| 新 `scripts/target/recording/ui_controller.py` | `RecorderUIController.show()` / `hide()` / `snapshot()` | 服务级面板生命周期；视图态与 CaptureSessionState 分离；从 RecordingService 读取事实 |
 | 同模块 | `list_recordable_windows()` / `focus_selected_window(selection_id)` | 复用 backend 窗口列表与现有 connect/lock/verify 身份规则；不复刻一套进程匹配 |
 | 同模块 | `start_from_selection(selection_id, name)` | 预检交互桌面、唯一归属、现有会话及持有者，再调用服务 start；同名产物自动唯一后缀 |
 | 同模块 | `apply_ui_request(request)` / `complete_ui_request(request_id, result)` | 管理命令分发、ACK、requestId 去重；接回 UI 主线程 |
-| `target/recording/indicator.py` | 扩展 `IndicatorCallbacks`、`SubprocessTkIndicator._consume()`、`_indicator_child_main()` | 从直接打开编辑器改为向会话请求目标；增加双向 response/error 消息；Tk 保持子进程主线程 |
-| 同模块或新 `target/recording/recorder_panel.py` | `RecorderPanel.render(snapshot)` / `show_assertion_wizard(draft)` | 只负责界面、中文提示、禁用状态及保存 ACK，不直接改 session 私有成员 |
-| 新 `target/recording/picker.py` | `PickerController.begin()` / `update_pointer()` / `confirm()` / `cancel()` | 维护临时拾取模式、窗口/组件快照、overlay 与状态恢复；管理输入与业务输入分流 |
-| `target/recording/source.py` | `QueuedCaptureSource.begin_pick()` / `end_pick()` / `inspect_at()` | 原生包入队后的管理路由；复用现有 correlator/resolver，所有 UIA/AX 工作在 worker |
-| `target/recording/windows.py` / `macos.py` | `resolve_pick_target()`、平台确认/取消键过滤 | 返回完整目标与窗口；不改变既有 action 关联、scope 和源窗口捕获语义 |
-| 新 `target/recording/assertion_draft.py` | `build_assertion_draft()` / `available_assertion_types()` / `validate_assertion_draft()` / `render_assertion_summary()` | 类型化、可测的纯逻辑；区别 text/value/boolean；沿用已有断言类型及时间解析 |
+| `scripts/target/recording/indicator.py` | 扩展 `IndicatorCallbacks`、`SubprocessTkIndicator._consume()`、`_indicator_child_main()` | 从直接打开编辑器改为向会话请求目标；增加双向 response/error 消息；Tk 保持子进程主线程 |
+| 同模块或新 `scripts/target/recording/recorder_panel.py` | `RecorderPanel.render(snapshot)` / `show_assertion_wizard(draft)` | 只负责界面、中文提示、禁用状态及保存 ACK，不直接改 session 私有成员 |
+| 新 `scripts/target/recording/picker.py` | `PickerController.begin()` / `update_pointer()` / `confirm()` / `cancel()` | 维护临时拾取模式、窗口/组件快照、overlay 与状态恢复；管理输入与业务输入分流 |
+| `scripts/target/recording/source.py` | `QueuedCaptureSource.begin_pick()` / `end_pick()` / `inspect_at()` | 原生包入队后的管理路由；复用现有 correlator/resolver，所有 UIA/AX 工作在 worker |
+| `scripts/target/recording/windows.py` / `macos.py` | `resolve_pick_target()`、平台确认/取消键过滤 | 返回完整目标与窗口；不改变既有 action 关联、scope 和源窗口捕获语义 |
+| 新 `scripts/target/recording/assertion_draft.py` | `build_assertion_draft()` / `available_assertion_types()` / `validate_assertion_draft()` / `render_assertion_summary()` | 类型化、可测的纯逻辑；区别 text/value/boolean；沿用已有断言类型及时间解析 |
 | 同模块 | `preview_assertion(draft, reader)` | 复用现有回放/verifier 比较逻辑或抽共享纯函数，禁止写第二套含义不同的比较器 |
-| `target/recording/session.py` | `request_assertion_editor()`、`add_assertion()`；新增 `commit_assertion_draft()` / `pending_verifiers()` | 会话内校验、显式窗口/动作绑定、原子保存、更新租约/计数；兼容旧 payload |
-| `target/recording/service.py` | 新 `ui_snapshot()` / `open_ui()` / `get_result(session_id)` | 活跃状态无 session 时也可读；按 sessionId 查询停止结果，不返回别人的会话 |
-| 新 `target/recording/result_store.py` | `save_stopped_recording()` / `load_stopped_recording()` / `mark_collected()` | 原子持久化 source-redacted raw 与截图，服务重启可恢复；现有严格 schema 不变 |
-| `target/server.py` | 新 MCP `open_recording_ui()` / `get_recording_result(session_id)` | 复用既有连接认证、GUI冲突门及序列化错误；旧 MCP 工具签名保持兼容 |
-| 新 `agent/recording/collection.py` | `collect_recording_artifacts(agent, result, output_root, profile)` | 抽取 CLI stop 已有抓图、hash 校验、compile、write_compilation_artifacts；CLI 与 UI bridge 共用 |
-| 新 `agent/recording/ui_bridge.py` | `run_recording_ui_bridge()` / `poll_recording_ui()` / `collect_finished_session()` | 确定性轮询、会话绑定、租约、停止结果下载、重连、退出；不依赖模型会话存活 |
-| `agent/cli.py` | parser 新 `record ui`，`_cmd_record()` 分发 | 打开目标 UI 并运行 bridge；旧 start/status/assert/stop/compile 保持 |
+| `scripts/target/recording/session.py` | `request_assertion_editor()`、`add_assertion()`；新增 `commit_assertion_draft()` / `pending_verifiers()` | 会话内校验、显式窗口/动作绑定、原子保存、更新租约/计数；兼容旧 payload |
+| `scripts/target/recording/service.py` | 新 `ui_snapshot()` / `open_ui()` / `get_result(session_id)` | 活跃状态无 session 时也可读；按 sessionId 查询停止结果，不返回别人的会话 |
+| 新 `scripts/target/recording/result_store.py` | `save_stopped_recording()` / `load_stopped_recording()` / `mark_collected()` | 原子持久化 source-redacted raw 与截图，服务重启可恢复；现有严格 schema 不变 |
+| `scripts/target/server.py` | 新 MCP `open_recording_ui()` / `get_recording_result(session_id)` | 复用既有连接认证、GUI冲突门及序列化错误；旧 MCP 工具签名保持兼容 |
+| 新 `scripts/core/recording/collection.py` | `collect_recording_artifacts(agent, result, output_root, profile)` | 抽取 CLI stop 已有抓图、hash 校验、compile、write_compilation_artifacts；CLI 与 UI bridge 共用 |
+| 新 `scripts/core/recording/ui_bridge.py` | `run_recording_ui_bridge()` / `poll_recording_ui()` / `collect_finished_session()` | 确定性轮询、会话绑定、租约、停止结果下载、重连、退出；不依赖模型会话存活 |
+| `scripts/core/cli.py` | parser 新 `record ui`，`_cmd_record()` 分发 | 打开目标 UI 并运行 bridge；旧 start/status/assert/stop/compile 保持 |
 | 新 `scripts/open_recorder.py` + 安装说明 | `main()` / `show_existing_recorder()` | 双击入口；复用安装配置，已运行就显示同一面板，不开启重复捕获 |
 
 依赖链：

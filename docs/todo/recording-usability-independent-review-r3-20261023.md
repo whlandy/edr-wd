@@ -24,16 +24,16 @@
 
 | 问题 | 影响 | 源码位置 |
 | --- | --- | --- |
-| 同 PID、同标题窗口候选标签相同 | 下拉不能准确表达用户选择 | `target/recording/ui_controller.py` 的 list_windows 路由 |
-| 同名双窗直接开始录制 | 仅进程名和标题正则的 scope 可纳入另一窗口 | `target/recording/ui_controller.py:229` |
+| 同 PID、同标题窗口候选标签相同 | 下拉不能准确表达用户选择 | `scripts/target/recording/ui_controller.py` 的 list_windows 路由 |
+| 同名双窗直接开始录制 | 仅进程名和标题正则的 scope 可纳入另一窗口 | `scripts/target/recording/ui_controller.py:229` |
 | 进程身份不可解析报参数 required | 错误提示不对应用户实际问题 | 同上 |
 | 新入口未复用 connect/lock/verify | 捕获开始前的所有权验证链缺失 | 同上 |
-| 已运行面板再次打开不发 restore | 面板 withdraw 后入口无法恢复它 | `target/recording/ui_controller.py:358` |
-| 父进程回调返回 None 被包装 ok=true | 未取得提交结果也可能给表单成功 ACK | `target/recording/indicator.py:537` |
-| save_capture 接受 str 并 encode | 非 PNG 字节可被当截图写入 | `target/recording/result_store.py:129` |
-| 截图写入异常被 continue 吞掉 | stop 的 resultStore 仍显示 ok=true、captures=0 | `target/recording/service.py:159` |
-| 新服务实例不能取回磁盘截图 | 重启后 raw 在、截图无法经当前取证入口下载 | `target/recording/service.py:284`；`target/server.py` get_recording_capture |
-| 历史 pending 收集成功不标 collected | 下次启动继续重复收集 | `agent/recording/ui_bridge.py:43` |
+| 已运行面板再次打开不发 restore | 面板 withdraw 后入口无法恢复它 | `scripts/target/recording/ui_controller.py:358` |
+| 父进程回调返回 None 被包装 ok=true | 未取得提交结果也可能给表单成功 ACK | `scripts/target/recording/indicator.py:537` |
+| save_capture 接受 str 并 encode | 非 PNG 字节可被当截图写入 | `scripts/target/recording/result_store.py:129` |
+| 截图写入异常被 continue 吞掉 | stop 的 resultStore 仍显示 ok=true、captures=0 | `scripts/target/recording/service.py:159` |
+| 新服务实例不能取回磁盘截图 | 重启后 raw 在、截图无法经当前取证入口下载 | `scripts/target/recording/service.py:284`；`scripts/target/server.py` get_recording_capture |
+| 历史 pending 收集成功不标 collected | 下次启动继续重复收集 | `scripts/core/recording/ui_bridge.py:43` |
 
 以上不仅是旧报告转述：当前工作区测试失败后，复读了 start_from_selection、面板 alreadyRunning、父进程 ACK、capture、持久化异常及历史收集实现。尤其 R2 自报“磁盘恢复已接通”与当前生产 `capture()` 仅返回 evidence_store.get 的实现不符；现有 load_captures 工具函数存在不等于 MCP 调用链已使用。
 

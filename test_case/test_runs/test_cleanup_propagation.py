@@ -20,14 +20,14 @@ import dataclasses
 
 import pytest
 
-from agent.execution.cleanup_contract import (
+from core.execution.cleanup_contract import (
     CleanupExecutionResult,
     CleanupSkippedError,
     MockCleanupRunner,
     apply_cleanup_to_manifest,
 )
-from agent.trace.integrity import IntegrityReport
-from agent.trace.manifest import (
+from core.trace.integrity import IntegrityReport
+from core.trace.manifest import (
     CLEANUP_STATUS_FAILED,
     CLEANUP_STATUS_PASSED,
     CLEANUP_STATUS_UNKNOWN,

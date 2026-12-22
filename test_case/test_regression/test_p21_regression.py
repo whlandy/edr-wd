@@ -39,21 +39,21 @@ import pytest
 # pythonpath (Issue 6 — no in-test sys.path mutation).
 
 
-from agent.execution.transitions import (
+from core.execution.transitions import (
     TransitionKind,
     TransitionResult,
     classify_transition,
 )
-from agent.execution.checkpoints import (
+from core.execution.checkpoints import (
     CheckpointDecision,
     CheckpointKind,
     decide_checkpoint,
 )
-from agent.execution.sop_index import (
+from core.execution.sop_index import (
     SopIndexLoadError,
     load_sop_index,
 )
-from agent.execution.sop_index import SopIndexEntry
+from core.execution.sop_index import SopIndexEntry
 from target.observations import build_snapshot
 
 
@@ -339,7 +339,7 @@ def _empty_index():
     decision function under test does not depend on filesystem
     fixtures.
     """
-    from agent.execution.sop_index import SopIndex
+    from core.execution.sop_index import SopIndex
     return SopIndex(entries=tuple())
 
 
@@ -414,7 +414,7 @@ def test_regression_topology_signature_includes_process_name():
     this as one window. Detecting the bug requires OS-level
     state that the snapshot layer does not expose.
     """
-    from agent.execution.transitions import _topology_signature
+    from core.execution.transitions import _topology_signature
     from target.observations import build_snapshot
 
     # Two windows that DIFFER on a structural field produce

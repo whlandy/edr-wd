@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,
@@ -194,7 +194,7 @@ def test_positive_owner_relation_directed_either_direction():
 
 
 def test_golden_owner_window_id_self_reference_refused():
-    from agent.recording.models import WindowSequence, WINDOW_SEQUENCE_SCHEMA
+    from core.recording.models import WindowSequence, WINDOW_SEQUENCE_SCHEMA
     with pytest.raises(Exception, match="ownerWindowId"):
         seq = WindowSequence(
             schema=WINDOW_SEQUENCE_SCHEMA,
@@ -205,12 +205,12 @@ def test_golden_owner_window_id_self_reference_refused():
                       "ownerWindowId": "W1"},),
             steps=(), cleanup=(),
         )
-        from agent.recording.models import _validate_window_sequence
+        from core.recording.models import _validate_window_sequence
         _validate_window_sequence(seq, (), (), None)
 
 
 def test_golden_owner_window_id_dangling_refused():
-    from agent.recording.models import WindowSequence, WINDOW_SEQUENCE_SCHEMA
+    from core.recording.models import WindowSequence, WINDOW_SEQUENCE_SCHEMA
     seq = WindowSequence(
         schema=WINDOW_SEQUENCE_SCHEMA,
         windows=({"id": "W1",
@@ -220,7 +220,7 @@ def test_golden_owner_window_id_dangling_refused():
                   "ownerWindowId": "W9"},),
         steps=(), cleanup=(),
     )
-    from agent.recording.models import _validate_window_sequence
+    from core.recording.models import _validate_window_sequence
     with pytest.raises(Exception, match="not a declared window"):
         _validate_window_sequence(seq, (), (), None)
 
@@ -256,7 +256,7 @@ class _OwnerNarrowBackend:
 
 def _binding_protocol(backend):
     """构造最小 WindowBindingProtocol（租约/策略桩；U3 已覆盖全链）。"""
-    from agent.recording import window_binding as wb
+    from core.recording import window_binding as wb
     protocol = wb.WindowBindingProtocol.__new__(wb.WindowBindingProtocol)
     protocol._backend = backend
     protocol._policy = None
@@ -272,7 +272,7 @@ def _binding_protocol(backend):
 
 
 def _bound_parent(protocol, identity):
-    from agent.recording import window_binding as wb
+    from core.recording import window_binding as wb
     protocol._bindings["W1"] = wb._Binding(
         window_id="W1", token="tok", native_id="2229890", bound_pid=1984,
         bound_title="EDRClient", bound_root="", identity=identity,

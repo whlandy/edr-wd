@@ -4,7 +4,7 @@
 
 ## 现状与证据边界
 
-- 当前 legacy 入口依次执行 connect、strict lock、verify；这发生在 trace store 打开及可能的 product-run 租约申请之前（`agent/recording/runtime.py`）。无 rootAutomationId 会选择 legacy 锁路径；**不意味着不会申请租约**：锁成功后仍会根据目标能力调用 `_begin_product_run_if_available`。锁失败则不会走到租约申请。
+- 当前 legacy 入口依次执行 connect、strict lock、verify；这发生在 trace store 打开及可能的 product-run 租约申请之前（`scripts/core/recording/runtime.py`）。无 rootAutomationId 会选择 legacy 锁路径；**不意味着不会申请租约**：锁成功后仍会根据目标能力调用 `_begin_product_run_if_available`。锁失败则不会走到租约申请。
 - Windows 多条件连接返回 `connect_target_not_found` 或 `connect_target_ambiguous`；其他错误不等价于目标缺失。`activate_edr` 可能启动客户端和 Windows 服务，不能作为“只激活已有窗口”的实现。
 - 附件转述了一次较晚的窗口枚举：EDRClient 和 logo1 当前无窗口。此处未独立取得原始响应、时间戳和对应历史 connect 请求，不能据此认定先前失败时的根因；原始证据待补。
 - GoldenTrace 当前不含 `recording.windows`，其严格字段解析也不接受随意增加的顶层字段；通用窗口因果链不在本阶段内。

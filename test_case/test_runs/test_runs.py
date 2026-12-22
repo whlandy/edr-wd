@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.trace.runs import (
+from core.trace.runs import (
     ALLOWED_METRIC_KEYS,
     CaseAttemptRef,
     InvalidStateTransitionError,

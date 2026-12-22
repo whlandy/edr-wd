@@ -410,7 +410,7 @@ def test_restart_readonly_rebuild_traceable_no_revival(tmp_path,
         e.get("stateAfterRef") for e in fresh if e["outcome"] == "unknown"), \
         outcomes
     # 重建历史重放出与原报告一致的可追溯结论。
-    from agent.recording.execution_ledger import build_run_report
+    from core.recording.execution_ledger import build_run_report
     rebuilt = build_run_report(fresh, screenshots={})
     assert rebuilt["outcome"] == original_report["outcome"]
     rebuilt_types = [f["type"] for step in rebuilt["steps"]

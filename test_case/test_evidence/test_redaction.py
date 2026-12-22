@@ -14,7 +14,7 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent"), str(_REPO / "test_case")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core"), str(_REPO / "test_case")):
     if p not in sys.path:
         sys.path.insert(0, p)
 

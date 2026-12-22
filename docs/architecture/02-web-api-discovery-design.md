@@ -116,7 +116,7 @@ The complete feature lives on the agent host.
 
 ```text
 CLI / calling agent
-  -> agent/api_discovery/orchestrator.py
+  -> scripts/core/api_discovery/orchestrator.py
        -> browser adapter (CDP or Playwright)
        -> optional mitmproxy adapter
        -> UI state crawler
@@ -132,7 +132,7 @@ HAR files, JS bundles, screenshots, and reports remain agent-local.
 ## 6. Proposed Module Layout
 
 ```text
-agent/api_discovery/
+scripts/core/api_discovery/
   __init__.py
   models.py                 # dependency-light immutable models and enums
   config.py                 # configuration loading and validation
@@ -176,9 +176,9 @@ test_case/test_api_discovery/
     discovery_run.json
 ```
 
-Do not add these classes to `agent/e2e_report.py`; that module remains the
+Do not add these classes to `scripts/core/e2e_report.py`; that module remains the
 compatibility report helper for live target E2E. API discovery may reuse its
-atomic-write and image metadata conventions through `agent/trace` utilities.
+atomic-write and image metadata conventions through `scripts/core/trace` utilities.
 
 ## 7. Core Data Model
 
@@ -427,7 +427,7 @@ site support the substitution.
 
 ## 8. Browser Adapter Contract
 
-`agent/api_discovery/browser.py` defines a protocol; orchestration must not
+`scripts/core/api_discovery/browser.py` defines a protocol; orchestration must not
 import Playwright directly.
 
 ```python
@@ -460,7 +460,7 @@ Dependencies:
 
 ### 8.1 CDPBrowserSession
 
-`agent/api_discovery/cdp_browser.py` uses Chrome DevTools Protocol domains:
+`scripts/core/api_discovery/cdp_browser.py` uses Chrome DevTools Protocol domains:
 
 ```text
 Page
@@ -514,7 +514,7 @@ rewrite.
 
 ## 9. Network Capture And Correlation
 
-`agent/api_discovery/network.py` owns event normalisation.
+`scripts/core/api_discovery/network.py` owns event normalisation.
 
 ```python
 class NetworkRecorder:
@@ -572,7 +572,7 @@ discarded; they are tagged `background` and excluded from the page-core table.
 
 ### 10.1 Control Inventory
 
-`agent/api_discovery/ui_inventory.py`:
+`scripts/core/api_discovery/ui_inventory.py`:
 
 ```python
 def inventory_visible_controls(snapshot: BrowserSnapshot) -> tuple[UIControl, ...]: ...
@@ -592,7 +592,7 @@ Inventory rules:
 
 ### 10.2 Action Generation
 
-`agent/api_discovery/ui_classifier.py`:
+`scripts/core/api_discovery/ui_classifier.py`:
 
 ```python
 def classify_control(control: UIControl, context: ClassificationContext) -> ControlSemantics: ...
@@ -634,7 +634,7 @@ or production mutation values.
 
 ## 11. State Graph And Traversal
 
-`agent/api_discovery/state_graph.py`:
+`scripts/core/api_discovery/state_graph.py`:
 
 ```python
 class DiscoveryGraph:
@@ -645,7 +645,7 @@ class DiscoveryGraph:
     def to_dict(self) -> dict[str, object]: ...
 ```
 
-`agent/api_discovery/crawler.py`:
+`scripts/core/api_discovery/crawler.py`:
 
 ```python
 class UIStateCrawler:
@@ -715,7 +715,7 @@ top-level sibling tab of the same name.
 
 ## 12. Baseline Restore
 
-`agent/api_discovery/reset.py`:
+`scripts/core/api_discovery/reset.py`:
 
 ```python
 @dataclass(frozen=True)
@@ -747,7 +747,7 @@ Restore order:
 
 ### 13.1 Asset Collection
 
-`agent/api_discovery/bundle_assets.py`:
+`scripts/core/api_discovery/bundle_assets.py`:
 
 ```python
 def collect_javascript_assets(browser: BrowserSession) -> tuple[JavaScriptAsset, ...]: ...
@@ -760,7 +760,7 @@ Source maps are collected only when already exposed by the application.
 
 ### 13.2 Parser
 
-`agent/api_discovery/bundle_parser.py`:
+`scripts/core/api_discovery/bundle_parser.py`:
 
 ```python
 def extract_endpoint_literals(source: str, asset: JavaScriptAsset) -> tuple[StaticEndpoint, ...]: ...
@@ -789,7 +789,7 @@ only result is `heuristic`, never `static_confirmed`.
 
 ## 14. Endpoint Merge And Schema Inference
 
-`agent/api_discovery/endpoint_merge.py`:
+`scripts/core/api_discovery/endpoint_merge.py`:
 
 ```python
 def canonicalize_url(url: str, rules: CanonicalizationRules) -> CanonicalURL: ...
@@ -799,7 +799,7 @@ def compute_endpoint_confidence(record: EndpointRecord) -> EndpointConfidence: .
 def classify_side_effect(record: EndpointRecord, call_sites: Sequence[StaticCallSite]) -> str: ...
 ```
 
-`agent/api_discovery/schema_inference.py`:
+`scripts/core/api_discovery/schema_inference.py`:
 
 ```python
 def infer_value_schema(value: object, *, depth: int = 0) -> dict[str, object]: ...
@@ -815,8 +815,8 @@ production values in the final report.
 
 ## 15. Redaction
 
-`agent/api_discovery/redaction.py` must reuse concepts from `agent/redaction.py`
-and `agent/trace/redaction.py` without introducing a third inconsistent policy.
+`scripts/core/api_discovery/redaction.py` must reuse concepts from `scripts/core/redaction.py`
+and `scripts/core/trace/redaction.py` without introducing a third inconsistent policy.
 
 ```python
 def redact_request_headers(headers: Mapping[str, str]) -> RedactionResult: ...
@@ -869,7 +869,7 @@ For the user's existing local convention, CLI accepts:
 --output-root ~/Desktop/edr-cloud-api
 ```
 
-`agent/api_discovery/artifacts.py`:
+`scripts/core/api_discovery/artifacts.py`:
 
 ```python
 class DiscoveryArtifactStore:
@@ -883,7 +883,7 @@ class DiscoveryArtifactStore:
 All writes are atomic: temporary file in the destination directory, `fsync`,
 and replace.
 
-`agent/api_discovery/report.py`:
+`scripts/core/api_discovery/report.py`:
 
 ```python
 def build_report_model(result: DiscoveryResult) -> DiscoveryReport: ...
@@ -909,7 +909,7 @@ The report must show:
 
 ## 17. Orchestrator
 
-`agent/api_discovery/orchestrator.py` is the only public programmatic entry.
+`scripts/core/api_discovery/orchestrator.py` is the only public programmatic entry.
 
 ```python
 class APIDiscoveryOrchestrator:
@@ -972,7 +972,7 @@ def finalize(result, artifacts) -> DiscoveryResult:
 
 ## 18. CLI Contract
 
-Extend `agent/cli.py`:
+Extend `scripts/core/cli.py`:
 
 ```text
 edr-ga api-discover URL
@@ -1006,7 +1006,7 @@ workflow is browser/agent-local and does not require `--target`.
 Example:
 
 ```bash
-python -m agent.cli api-discover \
+python -m core.cli api-discover \
   'https://170.170.12.157:31943/public/dist/iam/platform-web/index.html#/edr/policyconfig' \
   --scope-tab '通用策略' \
   --cdp-endpoint http://127.0.0.1:9222 \
@@ -1017,7 +1017,7 @@ python -m agent.cli api-discover \
 
 The proxy is a secondary recorder, not the controller.
 
-`agent/api_discovery/proxy.py` may be added after core CDP support:
+`scripts/core/api_discovery/proxy.py` may be added after core CDP support:
 
 ```python
 class ProxyRecorder(Protocol):
@@ -1077,7 +1077,7 @@ messages and never affect normal edr-gui-automation commands.
 ## 21. Function Dependency Graph
 
 ```text
-agent.cli.main
+core.cli.main
   -> run_api_discovery_command
      -> DiscoveryConfig
      -> APIDiscoveryOrchestrator.run
@@ -1131,7 +1131,7 @@ agent.cli.main
 
 ## 22. Error Model
 
-`agent/api_discovery/errors.py`:
+`scripts/core/api_discovery/errors.py`:
 
 ```python
 class DiscoveryError(Exception): ...
@@ -1299,7 +1299,7 @@ Acceptance criteria:
 
 The design is implemented when:
 
-1. `python -m agent.cli api-discover ...` completes on the fixture page;
+1. `python -m core.cli api-discover ...` completes on the fixture page;
 2. the crawler explores every safe nested state within configured budgets;
 3. state-changing branches restore before sibling exploration;
 4. no write endpoint is called in default mode;

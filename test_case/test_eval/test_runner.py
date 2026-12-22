@@ -30,12 +30,12 @@ from typing import Any, Mapping
 
 import pytest
 
-from agent.eval.datasets import (
+from core.eval.datasets import (
     DatasetRegistry,
     Fixture,
     FixtureIdentity,
 )
-from agent.eval.metrics import (
+from core.eval.metrics import (
     METRIC_DIRECTION_HIGHER_IS_BETTER,
     METRIC_DIRECTION_LOWER_IS_BETTER,
     MetricFormula,
@@ -44,13 +44,13 @@ from agent.eval.metrics import (
     compute_all_metrics,
     compute_metric,
 )
-from agent.eval.reports import (
+from core.eval.reports import (
     REPORT_SCHEMA_VERSION,
     EvaluationReport,
     FixtureResult,
     MetricValue,
 )
-from agent.eval.runner import (
+from core.eval.runner import (
     ALL_DETERMINISM_CLASSES,
     DETERMINISM_CLASS_D0,
     DETERMINISM_CLASS_D1,
@@ -65,7 +65,7 @@ from agent.eval.runner import (
     compute_threshold_registry_fingerprint,
     fixture_identity_to_dict,
 )
-from agent.eval.thresholds import (
+from core.eval.thresholds import (
     THRESHOLD_DIRECTION_HIGHER_IS_BETTER,
     THRESHOLD_DIRECTION_LOWER_IS_BETTER,
     THRESHOLD_STATE_THRESHOLDED,
@@ -748,7 +748,7 @@ class TestLayerBoundary:
     def test_runner_does_not_modify_reports(self) -> None:
         """The runner must not import or modify reports.py
         internals (other than the documented public API)."""
-        import agent.eval.runner as r
+        import core.eval.runner as r
         import inspect
 
         source = inspect.getsource(r)
@@ -780,7 +780,7 @@ class TestLayerBoundary:
     def test_runner_uses_thresholds_pure_evaluator(self) -> None:
         """The runner calls the P3.2.D evaluator; it does
         not implement its own pass/fail logic."""
-        import agent.eval.runner as r
+        import core.eval.runner as r
         import inspect
 
         source = inspect.getsource(r)
@@ -790,7 +790,7 @@ class TestLayerBoundary:
     def test_runner_uses_metrics_compute_all(self) -> None:
         """The runner calls the P3.2.C compute_all_metrics;
         it does not implement its own metric computation."""
-        import agent.eval.runner as r
+        import core.eval.runner as r
         import inspect
 
         source = inspect.getsource(r)

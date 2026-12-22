@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.runtime import build_replay_runtime
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.runtime import build_replay_runtime
 from target.recording.models import RecordingModelError
 
 pytestmark = pytest.mark.unit
@@ -57,7 +57,7 @@ class _Agent:
 
 
 def _build(agent, tmp_path):
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
 
     class _Provider:
         def __init__(self, *args, **kwargs):

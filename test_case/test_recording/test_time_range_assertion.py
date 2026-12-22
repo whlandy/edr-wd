@@ -8,12 +8,12 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from agent.execution.expectations import (
+from core.execution.expectations import (
     evaluate_control_text_time_range, evaluate_window_text_time_range,
 )
-from agent.execution.models import StepStatus
-from agent.recording.compiler import compile_recording
-from agent.recording.replay import _verifier_expectation
+from core.execution.models import StepStatus
+from core.recording.compiler import compile_recording
+from core.recording.replay import _verifier_expectation
 from target.recording.models import (
     CaptureScope, ObservedTarget, RawCaptureEvent, RecordingModelError,
 )

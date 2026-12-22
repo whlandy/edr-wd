@@ -27,7 +27,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "test_case"))
 
-from agent.target_config import TargetConfig  # noqa: E402
+from core.target_config import TargetConfig  # noqa: E402
 
 _failures: list[str] = []
 

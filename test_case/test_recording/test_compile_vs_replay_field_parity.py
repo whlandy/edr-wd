@@ -2,10 +2,10 @@
 
 Defect being pinned (found adversarially on 2026-10-28):
 
-``agent/recording/compiler.py::_weak_selector_candidate_count`` decides whether
+``scripts/core/recording/compiler.py::_weak_selector_candidate_count`` decides whether
 a weak-identity step compiles to ``ready`` by counting candidates in the
 recorded control tree. It claimed to use "the same field semantics the replay
-locator uses" (``agent/locator/hybrid.py::collect_candidates``), but the two
+locator uses" (``scripts/core/locator/hybrid.py::collect_candidates``), but the two
 did NOT agree on mixed-type values:
 
 - compiler compared ``str(node["text"]) != str(selector_name)`` (string-coerced);
@@ -29,12 +29,12 @@ from __future__ import annotations
 
 import pytest
 
-from agent.locator.hybrid import HybridLocator, LocatorRequest
-from agent.recording.compiler import (
+from core.locator.hybrid import HybridLocator, LocatorRequest
+from core.recording.compiler import (
     _weak_selector_candidate_count,
     _get_field,
 )
-from agent.recording.selectors import synthesize_selector
+from core.recording.selectors import synthesize_selector
 from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
 _ANCHOR_CHAIN = (
@@ -154,7 +154,7 @@ def test_compiler_does_not_mark_numeric_text_ready_when_locator_rejects():
     """End-to-end honesty: a weak-identity click whose recorded tree text is a
     number compiles `incomplete` (compile_weak_identity_unresolved), never
     `ready`, because the replay locator would resolve 0 candidates for it."""
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from target.recording.models import RawRecording
 
     ev = _event_for(text=123)

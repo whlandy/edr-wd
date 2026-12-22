@@ -67,7 +67,7 @@ form as P2.5 and P3.1.
 
 - YAML / JSON layout of fixture files.
 - Storage location of fixtures and reports.
-- Module names (`agent/eval/...`).
+- Module names (`scripts/core/eval/...`).
 - Specific metric formulas (the gate locks the metric id and
   taxonomy category but NOT the algorithm).
 - Specific threshold values.
@@ -704,7 +704,7 @@ reviewer signs off.
 
 ## Out of Scope
 
-- Any new code under `agent/eval/`, `target/`, or test
+- Any new code under `scripts/core/eval/`, `target/`, or test
   directories.
 - Metric formula implementations.
 - Threshold value selection.
@@ -794,11 +794,11 @@ without a fresh reviewer round.
 
 | Area | Reusable in P3.2 |
 |------|------------------|
-| P3.1 catalog (`agent/planner/catalog_view.py`) | Yes — D22 references the catalog for the reproducibility digest |
+| P3.1 catalog (`scripts/core/planner/catalog_view.py`) | Yes — D22 references the catalog for the reproducibility digest |
 | P3.1 prompt template | Yes — D22 references the prompt template for the reproducibility digest |
-| P3.1 redaction registry (`agent/redaction.py`) | Yes — D18 reuses D16 redaction contract; D21 reuses for sanitised expected/observed |
+| P3.1 redaction registry (`scripts/core/redaction.py`) | Yes — D18 reuses D16 redaction contract; D21 reuses for sanitised expected/observed |
 | P3.1 schema versioning | Yes — D18 introduces `report_schema.v1` in the same lineage |
-| P3.1 confirmation gate (`agent/execution/confirmation.py`) | Yes — D19 `confirmation_correctness` metric depends on the gate |
+| P3.1 confirmation gate (`scripts/core/execution/confirmation.py`) | Yes — D19 `confirmation_correctness` metric depends on the gate |
 | P2.4 trace + report (P2.4.A/B/C/D) | No — P2.4 reports are run-level, not eval-level; out of scope |
 
 ---

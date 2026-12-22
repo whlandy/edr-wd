@@ -14,11 +14,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.execution.expectations import (
+from core.execution.expectations import (
     evaluate_region_query, region_clock, region_row_provider,
 )
-from agent.execution.models import StepStatus
-from agent.recording.mcp_runtime import MCPObservationProvider
+from core.execution.models import StepStatus
+from core.recording.mcp_runtime import MCPObservationProvider
 from target.protocol_models import Expectation
 from target import server as target_server
 

@@ -17,7 +17,7 @@
 
 ## 1. Problem Statement
 
-P2.1 (`agent/execution/checkpoints.py::decide_checkpoint`) answers a
+P2.1 (`scripts/core/execution/checkpoints.py::decide_checkpoint`) answers a
 **declarative** question:
 
 > *Should this step be checkpointed, and if so, at what level?*
@@ -67,7 +67,7 @@ separated.
 ### 4.1 Module Layout
 
 ```
-agent/execution/
+scripts/core/execution/
 ├── checkpoints.py        # P2.1 — DECIDE (frozen at 6107cf3)
 ├── recovery.py           # P2.2 — EXECUTE  (new)
 │   ├── RecoveryBudget
@@ -78,7 +78,7 @@ agent/execution/
 │   └── InverseRegistry / SOPInverseAction
 └── ...
 
-agent/trace/
+scripts/core/trace/
 ├── events.py             # +3 events: branch_created, recovery_result, replan_created
 ├── projections.py        # step-results.json: branches: [...] view
 └── markdown.py           # trace.md: "Recovery" subsection per branch
@@ -360,7 +360,7 @@ Conclusion: it cannot be part of any cross-snapshot identity
 computation. The `-1` fallback in `_topology_signature` is
 **correct** and should stay.
 
-Action: update `target/observations/models.py::Target` docstring
+Action: update `scripts/target/observations/models.py::Target` docstring
 with this explicit contract once P2.2 implementation starts
 (deferred to code phase; design decision is locked now).
 
@@ -370,7 +370,7 @@ Current test:
 
 ```python
 def test_regression_topology_signature_includes_process_name():
-    from agent.execution.transitions import _topology_signature
+    from core.execution.transitions import _topology_signature
     ...
 ```
 
@@ -392,7 +392,7 @@ becomes the contract.
 ## 7. Interface Contracts (proposed signatures)
 
 ```python
-# agent/execution/recovery.py
+# scripts/core/execution/recovery.py
 
 # --- Public enums (Round 1 additional changes) -----------------
 
@@ -520,7 +520,7 @@ def plan_recovery(
 ```
 
 ```python
-# agent/execution/recovery_inverse.py
+# scripts/core/execution/recovery_inverse.py
 
 @dataclass(frozen=True)
 class SOPInverseAction:

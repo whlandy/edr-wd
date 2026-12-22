@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import pytest
 
-from agent.recording import window_binding as wb
-from agent.recording.compiler import compile_recording
+from core.recording import window_binding as wb
+from core.recording.compiler import compile_recording
 from test_case.test_recording.test_d2_owner_relation_binding import (
     _click, _compile, _recording, _window,
     _MENU_HANDLE, _SETTINGS_HANDLE, _SIBLING_HANDLE,

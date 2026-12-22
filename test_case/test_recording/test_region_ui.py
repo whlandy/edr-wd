@@ -418,8 +418,8 @@ def test_list_controls_route_is_kept_for_highlight_reuse():
 # ── 面板子进程：旧入口移除 + 遮罩生命周期（假 Tk） ─────────────────
 
 
-PANEL_PATH = "target/recording/recorder_panel.py"
-INDICATOR_PATH = "target/recording/indicator.py"
+PANEL_PATH = "scripts/target/recording/recorder_panel.py"
+INDICATOR_PATH = "scripts/target/recording/indicator.py"
 
 
 def _source(path: str) -> str:
@@ -2309,7 +2309,7 @@ def test_child_main_pulls_snapshot_on_open(monkeypatch, tmp_path):
     """面板打开即向后端拉实时快照——指示器状态与后端一致（监督实测
     陈旧 recording/2steps）。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     assert 'panel._request("snapshot")' in source   # 打开即拉快照
     assert "panel._host_lost.set()" in source       # EOF 置位在泵线程
@@ -2599,7 +2599,7 @@ def test_region_input_grace_env_override(monkeypatch):
 def test_child_main_mutex_guard_source_and_semantics():
     """child main 拿不到互斥即上报退出（源级断言 + 语义）。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     assert "acquire_panel_instance_mutex()" in source
     assert '"already_running"' in source            # 上报 reason 可被服务识别
@@ -2643,9 +2643,9 @@ def test_mutex_wait_semantics_fixes_f24_regression():
 def test_acquire_mutex_uses_wait_not_getlasterror():
     """源级断言：不再用 GetLastError（windll 读取不可靠且 183≠占用）。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
-    overlay = _Path("target/recording/region_overlay.py").read_text(
+    overlay = _Path("scripts/target/recording/region_overlay.py").read_text(
         encoding="utf-8")
     assert "GetLastError() == 183" not in overlay   # 旧缺陷路径已移除
     assert "WaitForSingleObject(handle" in overlay  # 所有权判定在位
@@ -3083,7 +3083,7 @@ def test_render_region_hotkey_requests_assertion():
 def test_hotkey_thread_body_has_full_instrumentation():
     """源级断言：pump-start/wm-hotkey/on-activate/loop-exit 全点位在位。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/region_overlay.py").read_text(
+    source = _Path("scripts/target/recording/region_overlay.py").read_text(
         encoding="utf-8")
     for marker in ("pump-start thread=", "wm-hotkey thread=",
                    "on-activate ok", "on-activate error",
@@ -3390,7 +3390,7 @@ def test_press_after_completed_selection_rearms():
 def test_probe_extra_covers_interactive_widgets():
     """源级断言：探针 attach 的 extra 列表并入交互控件（多控件补偿在位）。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     assert "_collect_interactive_widgets(overlay)" in source
     assert "extra.append(widget)" in source
@@ -3427,7 +3427,7 @@ def test_host_lost_note_reports_chain_state():
 def test_confirm_chain_instrumentation_in_place():
     """源级断言：四步打点 + stdin-eof + host-lost 定谳行全在位。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     for marker in ("confirm-clicked", "confirm-request emitted",
                    "confirm-response confirmed", "wizard-opening",
@@ -3511,7 +3511,7 @@ def test_exit_differentiator_instrumentation_in_place():
     """atexit 区分器：外部 TerminateProcess/os._exit 不触发 atexit——
     有行=优雅退出，无行=外部终止（F38 静默退出定谳收口）。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     assert "atexit" in source
     assert "mainloop-exited" in source
@@ -3654,7 +3654,7 @@ def test_return_key_invokes_confirm_button():
 def test_keyboard_channel_wiring_in_place():
     """源级断言：focus_set + Return 绑定 + 打点 + funcid 卸载登记在位。"""
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     for marker in ("_region_confirm_button.focus_set()",
                    'bind_all("<Return>", _on_return)',
@@ -3718,7 +3718,7 @@ def test_poll_return_edge_fires_confirm(monkeypatch):
 
 def test_return_poll_wiring_in_place():
     from pathlib import Path as _Path
-    source = _Path("target/recording/recorder_panel.py").read_text(
+    source = _Path("scripts/target/recording/recorder_panel.py").read_text(
         encoding="utf-8")
     for marker in ("key-return fired (poll edge)",
                    "decision.get(\"returnEdge\")", "_fire_return_key"):
@@ -3755,7 +3755,7 @@ def test_region_state_routes_through_apply():
 def test_api_tools_wired_in_server_source():
     """源级断言：三个 MCP 工具注册在 server.py。"""
     from pathlib import Path as _Path
-    source = _Path("target/server.py").read_text(encoding="utf-8")
+    source = _Path("scripts/target/server.py").read_text(encoding="utf-8")
     for marker in ('name="region_state_query"',
                    'name="region_confirm_action"',
                    'name="region_save_action"'):
@@ -4147,7 +4147,7 @@ def test_desktop_reattach_logging_throttled():
 def test_region_update_action_wired_in_server_source():
     """源级断言：region_update_action 注册且 rect 四元组直通。"""
     from pathlib import Path as _Path
-    source = _Path("target/server.py").read_text(encoding="utf-8")
+    source = _Path("scripts/target/server.py").read_text(encoding="utf-8")
     assert 'name="region_update_action"' in source
     assert '"rect": [int(left), int(top), int(right), int(bottom)]' in source
 
@@ -4291,7 +4291,7 @@ def test_panel_pushed_emits_object_frame():
 def test_confirm_action_pushes_ack_in_server_source():
     """源级断言：confirm 工具在 confirmed 时推送面板 ack。"""
     from pathlib import Path as _Path
-    source = _Path("target/server.py").read_text(encoding="utf-8")
+    source = _Path("scripts/target/server.py").read_text(encoding="utf-8")
     assert "push_to_panel" in source
     assert '"ack": request_id' in source
 
@@ -4323,7 +4323,7 @@ def test_render_ack_with_api_request_id_opens_wizard(monkeypatch):
 
 def test_region_toggle_action_wired_in_server_source():
     from pathlib import Path as _Path
-    source = _Path("target/server.py").read_text(encoding="utf-8")
+    source = _Path("scripts/target/server.py").read_text(encoding="utf-8")
     assert 'name="region_toggle_action"' in source
     assert '"container": bool(container), "key": str(key or "")' in source
 
@@ -4353,7 +4353,7 @@ def test_region_verifier_resolves_with_container_identity():
     两 issue（container_unresolved/selector_ambiguous）不发。"""
     from target.recording.models import (CaptureScope, ObservedTarget,
                                          RawCaptureEvent)
-    from agent.recording.compiler import _compile_event
+    from core.recording.compiler import _compile_event
     scope = CaptureScope("win", "windows_pywinauto", "EDRClient.exe",
                          "^EDR$")
     observed = ObservedTarget(
@@ -4390,7 +4390,7 @@ def test_region_verifier_resolves_with_container_identity():
 def test_region_verifier_none_without_observed():
     """fixed_components+observed 缺失 → container_unresolved 复现（护栏）。"""
     from target.recording.models import CaptureScope, RawCaptureEvent
-    from agent.recording.compiler import _compile_event
+    from core.recording.compiler import _compile_event
     scope = CaptureScope("win", "windows_pywinauto", "EDRClient.exe",
                          "^EDR$")
     event = RawCaptureEvent(
@@ -4671,7 +4671,7 @@ def test_wizard_form_field_dedup_is_bounded():
     import sys
 
     code = (
-        "import sys; sys.path.insert(0, 'target')\n"
+        "import sys; sys.path.insert(0, 'scripts/target')\n"
         "from recording.region_wizard import RegionWizardForm\n"
         "f = RegionWizardForm({'components': [\n"
         "    {'key': str(i), 'controlType': 'Custom'} for i in range(5)]})\n"
@@ -4746,7 +4746,7 @@ def test_server_key_roundtrip_boundary():
     assert [v.get("key") for v in red["values"]] == ["a", "b"]
     assert red["values"][1]["value"] is None  # 保护/缺失不伪造
     # 虚拟行双通道+叶 evaluate
-    from agent.execution.expectations import _virtual_component_row
+    from core.execution.expectations import _virtual_component_row
     row = _virtual_component_row({"ok": True, "values": red["values"]})
     assert row["componentValues"] == {"a": "A", "b": None}
     from recording.region_assertion import evaluate_region_conditions

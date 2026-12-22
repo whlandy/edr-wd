@@ -13,7 +13,7 @@ R1 · 2026-11-07（上海时间）。状态：设计/待实施，不代表已有
 
 默认一个恢复作业最多一轮有界修复搜索、一次完整 Agent 重录和一次重录产物验证回放；具体候选数/期限由作业配置明确，初版修复候选上限3。不得递归恢复自己的重录、无限修复/重试、把每20分钟唤醒当新预算。用户追加新信息后可显式建立新的恢复作业。
 
-继承09/10 R1/11，0046已独立通过范围不重做。本文是11的增量闭环，不取代原生录制器/编译器/执行器/账本，不引入完整AW注册/Workflow Compiler平台。上级 `doc/record-to-aw-ai-work-guide.md` 与 `record-to-aw-workflow.md` 的语义/预期/版本边界继续有效；每个操作点是执行步骤，不自动等于可复用AW。
+继承09/10 R1/11，0046已独立通过范围不重做。本文是11的增量闭环，不取代原生录制器/编译器/执行器/账本，不引入完整AW注册/Workflow Compiler平台。上级 `docs/design/record-to-aw-ai-work-guide.md` 与 `record-to-aw-workflow.md` 的语义/预期/版本边界继续有效；每个操作点是执行步骤，不自动等于可复用AW。
 
 ## 2. 必须区分的失败
 
@@ -81,7 +81,7 @@ step_plan → preflight → recording_started → agent_execution → stop_and_c
 
 ### 6.3 重录不是完成
 
-新原件生成后使用既有 `collect_recording_artifacts`、真实compiler和现有普通materializer/受控v3 adapter验证。当前入口位置已查到：`agent/recording/collection.py`、`compiler.py`、`replay.py:GoldenStepMaterializer`、`execution_ledger.py:execute_v3_window_stage_real`，以及`scripts/s5_acceptance_round.py`；CC必须核对真实签名/调用关系，不再复制循环或手造success receipt。
+新原件生成后使用既有 `collect_recording_artifacts`、真实compiler和现有普通materializer/受控v3 adapter验证。当前入口位置已查到：`scripts/core/recording/collection.py`、`compiler.py`、`replay.py:GoldenStepMaterializer`、`execution_ledger.py:execute_v3_window_stage_real`，以及`scripts/s5_acceptance_round.py`；CC必须核对真实签名/调用关系，不再复制循环或手造success receipt。
 
 新录制可编译ready仍不算成功：必须恢复/确认验证初态，以**新的run和binding**回放新原件并验证原业务预期。重录操作已经使状态变成目标值时，禁止直接用该状态让回放no-op假通过。初态无法安全重建应blocked，不能无限重做。
 

@@ -1,7 +1,7 @@
 """D88 guard: v3 execution must not hardcode the Windows backend.
 
-D87 fixed `agent/cli.py:_v3_capability`, but the controlled execution chain in
-`agent/recording/execution_ledger.py` still asked for
+D87 fixed `scripts/core/cli.py:_v3_capability`, but the controlled execution chain in
+`scripts/core/recording/execution_ledger.py` still asked for
 `get_capability(profile_id, "windows_pywinauto")` in three places, so every
 macOS v3 replay died with `product_profile_unknown: macos_calculator/
 windows_pywinauto` before any GUI action. The resolver must follow the
@@ -9,7 +9,7 @@ installed profile's own backend and still reject unknown profiles.
 """
 import pytest
 
-from agent.recording.execution_ledger import (
+from core.recording.execution_ledger import (
     _backend_for_profile,
     _product_digest,
     _product_digest as _digest,

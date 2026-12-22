@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording.collection import collect_recording_artifacts
+from core.recording.collection import collect_recording_artifacts
 from target.recording.models import (
     CaptureScope, ObservedTarget, RawCaptureEvent, RecordingModelError,
 )
@@ -201,7 +201,7 @@ def test_mcp_capture_tool_accepts_optional_session_id():
     """MCP 工具签名兼容：旧单参调用仍合法，session_id 为可选参数。"""
     import inspect
     server_source = (Path(__file__).resolve().parents[2] /
-                     "target" / "server.py").read_text(encoding="utf-8")
+                     "scripts/target" / "server.py").read_text(encoding="utf-8")
     assert "def get_recording_capture(capture_id: str, session_id: str | None = None)" \
         in server_source
 

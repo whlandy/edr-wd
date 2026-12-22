@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 test_target_config_platforms.py — Smoke tests for the platform-aware
-schema in agent/target_config.py.
+schema in scripts/core/target_config.py.
 
 Runs without pytest; suitable for `python scripts/test_target_config_platforms.py`.
 
@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from agent.target_config import (  # noqa: E402
+from core.target_config import (  # noqa: E402
     TargetConfig,
     _normalize_target,
     _validate_platform_specific,

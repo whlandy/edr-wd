@@ -52,21 +52,21 @@
 ## 2. 受保护成果核验（只读，file:line 为 23:09:54 快照）
 
 ### 2.1 recorder_panel.py `_request` 签名（任务书指定）
-- `target/recording/recorder_panel.py:169`：`def _request(self, request_name: str, **args: Any) -> None:` —— **存在** ✓。
+- `scripts/target/recording/recorder_panel.py:169`：`def _request(self, request_name: str, **args: Any) -> None:` —— **存在** ✓。
 - 无 name 形参冲突：首参名为 `request_name` 而非 `name`，业务参数经 `**args` 透传；实查 `recorder_panel.py:110-112` 存在 `self._request("start", selectionId=..., name=self._name_var.get())` 调用——`name` 作为 kwarg 进入 `args`，若首参误命名 `name` 此处将 TypeError。**结论：无冲突回归** ✓（A 轨改造此文件时须保持 `request_name` 命名）。
 
 ### 2.2 windows_pywinauto.py 聚焦与 App Paths（任务书指定 ~L659 / ~L688-721）
-- `target/automation/windows_pywinauto.py:659-681` `focus_existing_window`：按 HWND 取窗→三重复核身份（pid、标题、进程名 casefold）→set_focus→**聚焦后再次复核身份**，两段均返回 `recording_window_stale`；异常兜底 `recording_window_focus_failed`。docstring 明确"never resolve or launch an application"。**逻辑完整** ✓。
+- `scripts/target/automation/windows_pywinauto.py:659-681` `focus_existing_window`：按 HWND 取窗→三重复核身份（pid、标题、进程名 casefold）→set_focus→**聚焦后再次复核身份**，两段均返回 `recording_window_stale`；异常兜底 `recording_window_focus_failed`。docstring 明确"never resolve or launch an application"。**逻辑完整** ✓。
 - `windows_pywinauto.py:683-692` `activate_app`：仅接受 App Paths 注册的 exe 名，拒绝 bundle_id/空名（`registered_app_invalid`）；`:694-738` `activate_registered_app`：exe basename 正则校验→HKLM/HKCU 双 hive 查 `App Paths`→路径必须是绝对路径且以该 exe 结尾，否则 `registered_app_not_found`（:720-721）→单窗口聚焦/多窗口 `window_role_ambiguous`/无窗口经 Popen 启动并区分 `registered_app_focus_failed`/`registered_app_launch_failed`。**逻辑完整，未发现快捷改键或路径放宽** ✓。
 
 ### 2.3 ui_controller.py 面板宿主加固（任务书指定）
-- `target/recording/ui_controller.py:462-463`：启动前 `self._ready.clear()` + `self._last_error = None`（注释明确"previous child's readiness/error must not authorize this launch"）——**存在** ✓。
+- `scripts/target/recording/ui_controller.py:462-463`：启动前 `self._ready.clear()` + `self._last_error = None`（注释明确"previous child's readiness/error must not authorize this launch"）——**存在** ✓。
 - `ui_controller.py:479-490`：就绪超时→stop 并抛 `RecordingModelError("recording_panel_unavailable", "recorder panel startup timed out", path="panel")`（:481-484）；子进程上报 `panelError` → `:527-529` 记入 `_last_error` 并置 ready → `:485-490` stop 并抛 `recording_panel_unavailable`。**清理与抛错链完整** ✓。
 - 追加：幂等恢复（:448-454，重复打开不启第二个面板进程、withdraw 面板被 restore）仍在。**结论：三项任务书指定成果均未被 A/B 并行改动破坏**。
 
 ### 2.4 追加核验（父 session 审计增量第 5 条）
-- `target/recording/session.py:268-306` `ingest`：**scope 过滤** `:273-274`（`event.scope != self.scope` 直接拒收）与 **key_down/key_up/pointer_move 丢弃** `:281-282` 均在位；保护值明文防线 `:283-284` 与 sequence 连续性 `:285-287` 未动。新入口尚未破坏该语义 ✓。注意 `:275-280` Shift+Ctrl/Meta+A 旧快捷键仍在（处置见 §4）。
-- `target/recording/result_store.py`：`_atomic_write`（:47-64，mkstemp+os.replace）；`_capture_frame_path`（:151-180）symlink/逃逸三重防护——captures 目录 `is_symlink()` 先于 mkdir（:161-166）、帧路径 `is_symlink()` 拒写（:169-174）、resolve 后必须仍位于 root 之下（:175-180）；读路径同样拒 symlink（:186-187）。**R4/R5 成果未被触碰** ✓。
+- `scripts/target/recording/session.py:268-306` `ingest`：**scope 过滤** `:273-274`（`event.scope != self.scope` 直接拒收）与 **key_down/key_up/pointer_move 丢弃** `:281-282` 均在位；保护值明文防线 `:283-284` 与 sequence 连续性 `:285-287` 未动。新入口尚未破坏该语义 ✓。注意 `:275-280` Shift+Ctrl/Meta+A 旧快捷键仍在（处置见 §4）。
+- `scripts/target/recording/result_store.py`：`_atomic_write`（:47-64，mkstemp+os.replace）；`_capture_frame_path`（:151-180）symlink/逃逸三重防护——captures 目录 `is_symlink()` 先于 mkdir（:161-166）、帧路径 `is_symlink()` 拒写（:169-174）、resolve 后必须仍位于 root 之下（:175-180）；读路径同样拒 symlink（:186-187）。**R4/R5 成果未被触碰** ✓。
 
 ## 3. 文件所有权对照表（以 A、B 任务书为准）
 
@@ -75,11 +75,11 @@
 ### A 轨（快捷键框选 UI）
 | 文件 | 快照状态 |
 |---|---|
-| target/recording/recorder_panel.py | ✅（未跟踪新文件，已存在） |
-| target/recording/ui_controller.py | ✅ |
-| target/recording/indicator.py | ✅（:123 "Add assertion" 按钮仍在，待移除） |
-| target/recording/region_overlay.py | 🆕 |
-| target/recording/region_wizard.py | 🆕 |
+| scripts/target/recording/recorder_panel.py | ✅（未跟踪新文件，已存在） |
+| scripts/target/recording/ui_controller.py | ✅ |
+| scripts/target/recording/indicator.py | ✅（:123 "Add assertion" 按钮仍在，待移除） |
+| scripts/target/recording/region_overlay.py | 🆕 |
+| scripts/target/recording/region_wizard.py | 🆕 |
 | test_case/test_recording/test_region_ui.py | 🆕 |
 | test_case/test_recording/test_recorder_panel_entry.py | 🆕 |
 | test_case/test_recording/test_key_command_navigation_merge.py | 🆕 |
@@ -89,19 +89,19 @@
 ### B 轨（条件模型/编译回放）
 | 文件 | 快照状态 |
 |---|---|
-| target/recording/region_assertion.py | 🆕 |
-| target/recording/assertion_draft.py | ✅（未跟踪新文件，已存在） |
-| target/recording/session.py | ✅（已改，见 2.4） |
-| target/recording/service.py | ✅ |
-| target/recording/models.py | ✅（:192 `_validate_assertion`） |
-| agent/recording/compiler.py | ✅（已改） |
-| agent/recording/replay.py | ✅（已改） |
-| agent/execution/expectations.py | ✅ |
-| agent/execution/executor.py | ✅（已改） |
-| target/automation/base.py | ✅（已改） |
-| target/automation/windows_pywinauto.py | ✅（已改，见 2.2） |
-| target/pywinauto_client.py | ✅（已改） |
-| target/recording/time_assertions.py | 待核对（快照未单列，验收时定位） |
+| scripts/target/recording/region_assertion.py | 🆕 |
+| scripts/target/recording/assertion_draft.py | ✅（未跟踪新文件，已存在） |
+| scripts/target/recording/session.py | ✅（已改，见 2.4） |
+| scripts/target/recording/service.py | ✅ |
+| scripts/target/recording/models.py | ✅（:192 `_validate_assertion`） |
+| scripts/core/recording/compiler.py | ✅（已改） |
+| scripts/core/recording/replay.py | ✅（已改） |
+| scripts/core/execution/expectations.py | ✅ |
+| scripts/core/execution/executor.py | ✅（已改） |
+| scripts/target/automation/base.py | ✅（已改） |
+| scripts/target/automation/windows_pywinauto.py | ✅（已改，见 2.2） |
+| scripts/target/pywinauto_client.py | ✅（已改） |
+| scripts/target/recording/time_assertions.py | 待核对（快照未单列，验收时定位） |
 | test_case/test_recording/test_region_assertion_model.py | 🆕 |
 | test_case/test_recording/test_region_query_replay.py | 🆕 |
 | test_case/test_recording/test_management.py | ✅（已改） |
@@ -130,12 +130,12 @@
 
 | # | 位置 | 快照锚点 |
 |---|---|---|
-| 1 | target/recording/models.py `_validate_assertion` | :192 起（目标端类型表） |
-| 2 | target/recording/session.py `add_assertion` 类型表 | 验收时定位（会话侧白名单） |
-| 3 | agent/recording/models.py `_validate_verifier` 与 `_strict` allowed 集 | :38 / :21（Agent 端 verifier 校验） |
-| 4 | agent/recording/compiler.py | 编译期类型分发 |
-| 5 | agent/recording/replay.py `_verifier_expectation` | 回放期期望解析 |
-| 6 | agent/execution/expectations.py | 求值器注册表 |
+| 1 | scripts/target/recording/models.py `_validate_assertion` | :192 起（目标端类型表） |
+| 2 | scripts/target/recording/session.py `add_assertion` 类型表 | 验收时定位（会话侧白名单） |
+| 3 | scripts/core/recording/models.py `_validate_verifier` 与 `_strict` allowed 集 | :38 / :21（Agent 端 verifier 校验） |
+| 4 | scripts/core/recording/compiler.py | 编译期类型分发 |
+| 5 | scripts/core/recording/replay.py `_verifier_expectation` | 回放期期望解析 |
+| 6 | scripts/core/execution/expectations.py | 求值器注册表 |
 
 任何一处缺失即判"编译/回放断链"，不接受"UI 能保存但回放不消费"的字段。
 

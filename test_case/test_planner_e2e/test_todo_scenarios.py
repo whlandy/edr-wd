@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from agent.planner import (
+from core.planner import (
     REPLAN_REASON_STALE_TARGET_REF,
     REPLAN_REASON_UNEXPECTED_TRANSITION,
     SCHEMA_VERSION,

@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pytest
 
-from agent.trace.markdown_escape import escape_markdown
-from agent.trace.runs import CaseAttemptRef, RunContext
-from agent.trace.render_report import render_report
+from core.trace.markdown_escape import escape_markdown
+from core.trace.runs import CaseAttemptRef, RunContext
+from core.trace.render_report import render_report
 
 
 # ---------------------------------------------------------------------

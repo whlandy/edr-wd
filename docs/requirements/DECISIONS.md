@@ -139,7 +139,7 @@ Recap from architecture §24 deferred lists:
 | ID | Title | Status (P2.5 round 2) |
 |----|-------|------------------------|
 | 1 | UUIDv7 vs ULID | D1 — contract locked; option at P3.1 |
-| 2 | `target/screenshot_bytes()` location | D3 — contract locked; module at P3.1 |
+| 2 | `scripts/target/screenshot_bytes()` location | D3 — contract locked; module at P3.1 |
 | 3 | Image transport threshold | D4 — contract locked; threshold value at P3.1 |
 
 All three have contracts; option selection is the P3.1
@@ -150,8 +150,8 @@ implementation's job.
 ## Prior Closed Decisions (P0..P2.x)
 
 ### P0.1
-- **Top-level `shared/` vs `target/protocol.py`**: chose
-  `target/protocol_models/`.
+- **Top-level `shared/` vs `scripts/target/protocol.py`**: chose
+  `scripts/target/protocol_models/`.
 - **Catalog digest method**: chose SHA-256 of canonical JSON.
 - **`runtime_capability` vs `static_capability` split**: kept
   static in P0.1, runtime probe in P1.1 territory.
@@ -221,7 +221,7 @@ implementation's job.
 - **Reruns**: deterministic; same `request_id` semantics.
 
 ### P2.4
-- **Limits**: `agent/limits.py` dataclass with explicit
+- **Limits**: `scripts/core/limits.py` dataclass with explicit
   defaults.
 - **Restart identity**: `server_instance_id` distinguishes
   prior in-flight work from new requests; old `request_id`

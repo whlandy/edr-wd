@@ -1,6 +1,6 @@
 """2112 缺口4:helper 接入真实执行链(replay 结果 → §7.6 账本 → 报告)。
 
-- agent.recording.execution_ledger.record_case_run:把真实
+- core.recording.execution_ledger.record_case_run:把真实
   CaseRunResult(StepResult 列表)按步骤写入 AttemptLedger(append-only,
   每步 begin→complete);
 - 动作前持久化:begin 先于动作结果落盘(顺序可检测);
@@ -20,8 +20,8 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-from agent.execution.models import CaseOutcome, CaseRunResult, StepResult, StepStatus
-from agent.recording import execution_ledger
+from core.execution.models import CaseOutcome, CaseRunResult, StepResult, StepStatus
+from core.recording import execution_ledger
 from target.windowing import attempt_ledger
 
 

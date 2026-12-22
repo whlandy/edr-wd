@@ -27,8 +27,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.runtime import build_replay_runtime
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.runtime import build_replay_runtime
 from target.recording.models import RecordingModelError
 
 pytestmark = pytest.mark.unit
@@ -95,7 +95,7 @@ def _last_trace_event(trace_dir):
 def test_legacy_assembly_failure_unlocks_window(tmp_path):
     """begin_product_run 缺失的 legacy 目标：装配失败必须尝试 unlock_window。"""
     agent = _AssemblyFailureAgent(tools=())
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
 
     original = runtime_mod.MCPObservationProvider
 
@@ -118,7 +118,7 @@ def test_legacy_assembly_failure_unlocks_window(tmp_path):
 def test_legacy_assembly_failure_finalizes_trace(tmp_path):
     """legacy 装配失败后，已打开的 trace 必须以 trace_aborted 终结。"""
     agent = _AssemblyFailureAgent(tools=())
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
 
     original = runtime_mod.MCPObservationProvider
 

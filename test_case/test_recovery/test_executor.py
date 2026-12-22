@@ -27,7 +27,7 @@ from typing import Mapping
 
 import pytest
 
-from agent.execution.recovery import (
+from core.execution.recovery import (
     FailureContext,
     RecoveryBudget,
     RecoveryErrorCode,
@@ -39,7 +39,7 @@ from agent.execution.recovery import (
     RestoreResult,
     RestoreStrategy,
 )
-from agent.execution.recovery_executor import (
+from core.execution.recovery_executor import (
     ExecutionOutcome,
     RecoveryExecutor,
     RequestedEvent,

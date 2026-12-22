@@ -30,8 +30,8 @@
 
 - **A 轨 10 项、B 轨 21 项、B 追加 6 项全部对上**（明细见 r2.md §3）；A/B 四份批次报告（region-ui-batch1/2、region-model-batch1/2）均存在。
 - **越权/意外标注（2 项，待主 session 确认归属）**：
-  1. `target/protocol_models/expectations.py`、`test_case/test_execution_unit/test_expectations.py` 被修改但不在任务书清单——内容为 region_query 注册连带，倾向归属 B 轨；
-  2. `target/server.py` 的 `get_recording_capture` 签名扩展（可选 session_id）+描述变更——向后兼容但**非"既有工具零变化"**，且 R1 时 server.py 已是 M，并发下不可精确归因。
+  1. `scripts/target/protocol_models/expectations.py`、`test_case/test_execution_unit/test_expectations.py` 被修改但不在任务书清单——内容为 region_query 注册连带，倾向归属 B 轨；
+  2. `scripts/target/server.py` 的 `get_recording_capture` 签名扩展（可选 session_id）+描述变更——向后兼容但**非"既有工具零变化"**，且 R1 时 server.py 已是 M，并发下不可精确归因。
 - 其余全部 M 文件均为 R1 既有 WIP，无新增越权。
 
 ## 4. 反"离线绿冒充实机"审查要点（R2 执行记录）

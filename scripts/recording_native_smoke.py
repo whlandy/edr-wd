@@ -17,7 +17,7 @@ def call(label, name, args):
 
 if ctx['receipt'].get('code') != 'recording_session_missing' and ctx['receipt'].get('state') != 'stopped':
     raise SystemExit('Abort: existing session requires review')
-from agent.ssh_runner import run_ssh
+from core.ssh_runner import run_ssh
 cfg = json.loads((root / 'config/targets.local.json').read_text())['targets']['11.26-desktop-s917l7s-win10']
 # Reuse the independently observed fixture PID; do not launch a duplicate.
 title = r'^edr-gui-automation Native Recording QA [[]qa-native-02[]]$'
@@ -44,7 +44,7 @@ finally:
     stopped = call('11-stop', 'stop_recording', {})
     call('12-status', 'recording_status', {'heartbeat': False})
 if stopped.get('ok'):
-    from agent.cli import _target_agent
-    from agent.recording.collection import collect_recording_artifacts
+    from core.cli import _target_agent
+    from core.recording.collection import collect_recording_artifacts
     artifacts, issues = collect_recording_artifacts(_target_agent('11.26-desktop-s917l7s-win10', None), stopped, out / 'artifacts', None, timeout=20)
     print('artifacts', artifacts.directory, 'capture issues', issues, flush=True)

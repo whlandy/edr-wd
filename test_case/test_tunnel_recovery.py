@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from agent import tunnel
+from core import tunnel
 
 
 def test_ensure_tunnel_replaces_owned_but_unhealthy_process(monkeypatch, tmp_path):

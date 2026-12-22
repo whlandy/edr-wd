@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording import ui_bridge
+from core.recording import ui_bridge
 from scripts import open_recorder
 from target.recording.assertion_draft import build_assertion_draft, preview_assertion
 from target.recording.indicator import (
@@ -263,7 +263,7 @@ class _InventorySource(NullRecordingIndicator):
 
 
 def test_component_list_chain_binds_named_action_and_compiles_ready(tmp_path):
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from test_phase0_recording import _event, _recording, _scroll
 
     session = RecordingSession("REC-" + "9" * 32, "flow",

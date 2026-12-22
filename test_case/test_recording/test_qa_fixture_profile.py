@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from agent.products import backend_for_product
-from agent.products.registry import get_product_profile
-from agent.recording.compiler import compile_recording
-from agent.recording.runtime import build_replay_runtime
+from core.products import backend_for_product
+from core.products.registry import get_product_profile
+from core.recording.compiler import compile_recording
+from core.recording.runtime import build_replay_runtime
 from target.action_dispatcher.conditions import check_product_action
 from target.product_policy import ProductRunContext
 from target.product_profiles import (
@@ -123,7 +123,7 @@ def test_edr_and_existing_entries_survive_fixture_registration():
     assert any(a.startswith("hisec.") for a in hisec.allowed_action_ids)
     assert get_capability("windows_notepad", "windows_pywinauto")
     catalog = json.loads(
-        (Path(__file__).resolve().parents[2] / "target" / "product_specs" / "apps.json")
+        (Path(__file__).resolve().parents[2] / "scripts/target" / "product_specs" / "apps.json")
         .read_text(encoding="utf-8"))
     app_ids = {app["app_id"] for app in catalog["apps"]}
     assert {"edrclient", "notepad", "calculator", "qa_recording_fixture"} <= app_ids

@@ -15,7 +15,7 @@
 ## 2026-11-03 03:17 检查轮：S0 独立复验通过
 
 - UI：主轮 finished、Prompt 空，后台只有 Finished 34，未见运行/排队/审批。CC 已交付并等待独立复验。
-- HEAD：`c4ac5442b71e83191881b098c70a1e8901489f48`。本批业务 diff 仅 `agent/recording/compiler.py`、`test_case/test_recording/test_phase0_recording.py`。
+- HEAD：`c4ac5442b71e83191881b098c70a1e8901489f48`。本批业务 diff 仅 `scripts/core/recording/compiler.py`、`test_case/test_recording/test_phase0_recording.py`。
 - 实现独立审查：collapsed-window 比较改为同 selector 首次源事件；A→B→A 与 A→B→A2 的两项测试语义正确，未通过忽略歧义直接放行。
 - 复验前后 SHA256 一致：compiler `5c251d919fc7b24a9324404348f538e52166f5d1848b87f81ec0945867ca9feb`；phase0 测试 `3ba4761822256d37fc0aa16cb7b0ad6ec4aef3eddd453d3c9be45d4fbcbaf2f4`。
 - 独立执行 `python3 -m pytest -q test_case/test_recording -p no:cacheprovider`：**1434 passed, 1 skipped, 1 deselected，98.25s**。

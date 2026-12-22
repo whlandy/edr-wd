@@ -76,9 +76,9 @@ Diff size (6107cf3^..origin/hermes_remote):
 
 ### P2.1 — Transition Detection And Checkpoint Policy
 
-- `agent/execution/transitions.py` — `classify_transition`
+- `scripts/core/execution/transitions.py` — `classify_transition`
   returning one of 10 transition kinds (architecture §15.1).
-- `agent/execution/checkpoints.py` — `decide_checkpoint` with
+- `scripts/core/execution/checkpoints.py` — `decide_checkpoint` with
   4 kinds (logical / session / application_state /
   environment_snapshot).
 - Decision inputs merged: catalog `transition_policy`, step
@@ -109,11 +109,11 @@ Diff size (6107cf3^..origin/hermes_remote):
 
 ### P2.4 — Production Hardening
 
-- `agent/limits.py` — `Limits` dataclass with explicit defaults
+- `scripts/core/limits.py` — `Limits` dataclass with explicit defaults
   (max_image_bytes, max_event_payload_bytes,
   max_events_per_trace, max_trace_duration_seconds,
   max_screenshots_per_case).
-- `agent/redaction.py` — `RedactionRegistry` with
+- `scripts/core/redaction.py` — `RedactionRegistry` with
   `apply_text` / `apply_image` / `audit_artifacts`.
 - Restart handler (`on_target_restart`) distinguishes
   `server_instance_id` from prior in-flight requests; old
@@ -125,7 +125,7 @@ Diff size (6107cf3^..origin/hermes_remote):
 
 ### P2.4.D — Markdown Escape + Acceptance
 
-- `agent/trace/markdown_escape.py` — `escape_markdown()` helper
+- `scripts/core/trace/markdown_escape.py` — `escape_markdown()` helper
   with conservative scope (pipe / backtick / backslash /
   CR/LF / control chars).
 - Escape ordering: control chars → backslash → pipe →
@@ -164,7 +164,7 @@ Diff size (6107cf3^..origin/hermes_remote):
 | Item | Where it landed | P3 contract |
 |------|----------------|--------------|
 | UUIDv7 vs ULID | P2.5 D1 | P3.1 review records option |
-| `target/screenshot_bytes()` location | P2.5 D3 | P3.1 review records module |
+| `scripts/target/screenshot_bytes()` location | P2.5 D3 | P3.1 review records module |
 | Image transport threshold value | P2.5 D4 (default 1 MiB) | P3.1 review records value |
 | Structured-output schema | P3.1 D11 | contract locked |
 | Plan validation contract | P3.1 D12 | contract locked |

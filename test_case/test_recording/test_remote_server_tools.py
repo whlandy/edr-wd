@@ -1,6 +1,6 @@
 import json
 import pytest
-from agent.recording.remote_server_tools import McpServerTools
+from core.recording.remote_server_tools import McpServerTools
 
 
 def tools():

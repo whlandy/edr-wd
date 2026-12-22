@@ -2,11 +2,11 @@
 
 
 def test_windows_ensure_returns_task_integrity_error(monkeypatch):
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     lifecycle = WindowsLifecycle()
     monkeypatch.setattr(
-        "agent.lifecycle.windows._is_port_listening", lambda *_a, **_k: False,
+        "core.lifecycle.windows._is_port_listening", lambda *_a, **_k: False,
     )
     monkeypatch.setattr(
         lifecycle, "_ensure_firewall_rule", lambda _cfg: {"ok": True},
@@ -25,7 +25,7 @@ def test_windows_ensure_returns_task_integrity_error(monkeypatch):
     )
     ssh_calls = []
     monkeypatch.setattr(
-        "agent.lifecycle.windows.run_ssh",
+        "core.lifecycle.windows.run_ssh",
         lambda *_a, **_k: ssh_calls.append(_a[1]) or (0, "closed"),
     )
 
@@ -40,11 +40,11 @@ def test_windows_ensure_returns_task_integrity_error(monkeypatch):
 
 
 def test_macos_ensure_returns_launchagent_integrity_error(monkeypatch):
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     lifecycle = MacOSLifecycle()
     monkeypatch.setattr(
-        "agent.lifecycle.macos._is_port_listening", lambda *_a, **_k: False,
+        "core.lifecycle.macos._is_port_listening", lambda *_a, **_k: False,
     )
     monkeypatch.setattr(
         lifecycle, "_target_integrity", lambda _cfg: {"ok": True},
@@ -60,7 +60,7 @@ def test_macos_ensure_returns_launchagent_integrity_error(monkeypatch):
     )
     ssh_calls = []
     monkeypatch.setattr(
-        "agent.lifecycle.macos.run_ssh",
+        "core.lifecycle.macos.run_ssh",
         lambda *_a, **_k: ssh_calls.append(_a[1]) or (0, ""),
     )
 

@@ -1,11 +1,11 @@
 # API Discovery Module — P-level Task Tracker
 
 > Source design: `docs/architecture/02-web-api-discovery-design.md`
-> Module root: `agent/api_discovery/`  ·  Tests: `test_case/test_api_discovery/`
+> Module root: `scripts/core/api_discovery/`  ·  Tests: `test_case/test_api_discovery/`
 > Status legend: `[ ]` pending · `[x]` done · `[~]` in-progress
 > Rule: ONE task per scheduled run. Implement → test → commit (NO push) → mark `[x]`.
 
-Work is scoped to `agent/api_discovery/`, `test_case/test_api_discovery/`, and this
+Work is scoped to `scripts/core/api_discovery/`, `test_case/test_api_discovery/`, and this
 tracker only, so it never disturbs unrelated uncommitted changes.
 
 ---
@@ -13,16 +13,16 @@ tracker only, so it never disturbs unrelated uncommitted changes.
 ## Phase A — Models, CDP, Network Recorder
 
 ### P0.1 — Core models + enums (`models.py`, `errors.py`)
-- [ ] `agent/api_discovery/__init__.py`
-- [ ] `agent/api_discovery/models.py`: frozen dataclasses + enums per §7
+- [ ] `scripts/core/api_discovery/__init__.py`
+- [ ] `scripts/core/api_discovery/models.py`: frozen dataclasses + enums per §7
   - Enums: `DiscoverySource`, `InteractionRisk`, `EndpointConfidence`, `ResetStrategy`
   - Models: `DiscoveryConfig`, `UIControl`, `EndpointRecord`, `RequestRecord`, `ResponseRecord`, `DiscoveryReport`, `DiscoverySourceRef`
   - Every model: `to_dict()` + strict `from_dict()` (unknown-field rejection)
-- [ ] `agent/api_discovery/errors.py`: typed failures (`DiscoveryError`, `ConfigValidationError`, `BrowserConnectError`, `StepTimeoutError`, ...)
+- [ ] `scripts/core/api_discovery/errors.py`: typed failures (`DiscoveryError`, `ConfigValidationError`, `BrowserConnectError`, `StepTimeoutError`, ...)
 - [ ] Unit tests: `test_case/test_api_discovery/test_models.py`
 
 ### P0.2 — Config loading + validation (`config.py`)
-- [ ] `agent/api_discovery/config.py`: `DiscoveryConfig` defaults + `validate_discovery_config()`
+- [ ] `scripts/core/api_discovery/config.py`: `DiscoveryConfig` defaults + `validate_discovery_config()`
   - Reject unbounded budget, non-HTTP(S) start URL, output outside record root, `allow_write_requests=True` w/o auth ref
 - [ ] Unit tests: `test_case/test_api_discovery/test_config.py`
 
@@ -36,7 +36,7 @@ tracker only, so it never disturbs unrelated uncommitted changes.
 ### P0.4 — Network recorder (`network.py`, `har.py`)
 - [ ] `network.py`: capture request/response, correlate request→response→UI action, normalise into `RequestRecord`/`ResponseRecord` (dedupe, strip secrets)
 - [ ] `har.py`: HAR persistence + sanitisation
-- [ ] Redaction reuse: `redaction.py` traces `agent/redaction.py` concepts
+- [ ] Redaction reuse: `redaction.py` traces `scripts/core/redaction.py` concepts
 - [ ] Unit tests: `test_case/test_api_discovery/test_network_correlation.py`, `test_redaction.py`
 
 ## Phase B — State Crawler And Evidence
@@ -57,7 +57,7 @@ tracker only, so it never disturbs unrelated uncommitted changes.
 - [ ] Fixture integration test: `test_case/test_api_discovery/fixtures/policy_general.html` + `test_crawler.py`
 
 ### P1.4 — Evidence capture
-- [ ] Screenshots + action observations after each explored action (reuse `agent/trace` conventions)
+- [ ] Screenshots + action observations after each explored action (reuse `scripts/core/trace` conventions)
 - [ ] Attribute every observed request to its triggering control path
 - [ ] Unit tests: `test_case/test_api_discovery/test_evidence.py`
 
@@ -90,7 +90,7 @@ tracker only, so it never disturbs unrelated uncommitted changes.
 - [ ] Unit tests: `test_case/test_api_discovery/test_report.py`
 
 ### P3.3 — CLI wiring (`cli.py`)
-- [ ] `add_api_discovery_arguments()` + `run_api_discovery_command()`; register `api-discover` subcommand on `agent/cli.py`
+- [ ] `add_api_discovery_arguments()` + `run_api_discovery_command()`; register `api-discover` subcommand on `scripts/core/cli.py`
 - [ ] `api-discover` completes on fixture page (Definition of Done §25.1)
 - [ ] Unit tests + smoke: `test_case/test_api_discovery/test_cli.py`
 

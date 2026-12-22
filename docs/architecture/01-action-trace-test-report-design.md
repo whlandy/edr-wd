@@ -28,7 +28,7 @@ available, but cannot reliably:
 - generate a readable test trace and run-level report from execution evidence.
 
 The implementation must add these capabilities without breaking existing MCP
-tool names, profile runners, or direct callers of `target/server.py`.
+tool names, profile runners, or direct callers of `scripts/target/server.py`.
 
 ## 2. Goals
 
@@ -92,7 +92,7 @@ ownership changes, and irreversible effects.
 
 ## 5. Deployment And Ownership Boundaries
 
-edr-gui-automation keeps the existing agent/target split.
+edr-gui-automation keeps the existing scripts/core/target split.
 
 ```text
 LLM or test author
@@ -100,7 +100,7 @@ LLM or test author
        -> catalog and plan validation
        -> trace store and report renderer
        -> MCP manager
-            -> target/server.py
+            -> scripts/target/server.py
                  -> target action dispatcher
                  -> Windows UIA or macOS AX backend
                  -> target-side screenshot capture
@@ -158,7 +158,7 @@ target/
   observations.py           # snapshots, target IDs, fingerprints
   server.py                 # MCP wrappers; backward-compatible tools
 
-agent/execution/
+scripts/core/execution/
   models.py                 # plans, cases, steps, expectations, results
   validator.py              # catalog/schema/policy validation
   executor.py               # state machine and MCP calls
@@ -166,7 +166,7 @@ agent/execution/
   checkpoints.py            # checkpoint policy and recovery strategies
   redaction.py              # argument/text/image redaction policy
 
-agent/trace/
+scripts/core/trace/
   events.py                 # typed event payloads
   store.py                  # crash-safe append and artifact persistence
   integrity.py              # hash-chain and evidence verification
@@ -178,8 +178,8 @@ test_case/schema/
 ```
 
 If introducing a top-level `shared/` package creates deployment friction,
-place equivalent dependency-light models under `target/protocol.py` and mirror
-only agent-specific models under `agent/execution/`. Do not import the full
+place equivalent dependency-light models under `scripts/target/protocol.py` and mirror
+only agent-specific models under `scripts/core/execution/`. Do not import the full
 agent package from the target service.
 
 ## 7. Action Catalog
@@ -726,12 +726,12 @@ for a new plan.
 
 The case trace is regenerated after each completed step and contains:
 
-1. case identity, target/profile, attempt, trace/plan/catalog IDs;
+1. case identity, scripts/target/profile, attempt, trace/plan/catalog IDs;
 2. start/end time, duration, current/final status;
 3. environment and application versions when available;
 4. a compact step result table;
 5. one section per atomic step in execution order;
-6. action, sanitized target/arguments, expectations, and actual results;
+6. action, sanitized scripts/target/arguments, expectations, and actual results;
 7. embedded before/after/failure screenshots using relative paths;
 8. retry, branch, checkpoint, and recovery information;
 9. errors and cleanup result;

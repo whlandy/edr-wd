@@ -32,18 +32,18 @@ confirmation policy.
 
 ### In Scope
 
-- `agent/planner/catalog_view.py`:
+- `scripts/core/planner/catalog_view.py`:
   - Filter the catalog by live enablement for the current backend
     and any declared profile constraints (`windows_hisec`,
     `macos_hisec`, `macos_generic`).
   - Expose `enabled_actions_for(backend, profile) -> list[ActionSpec]`
     and a JSON view consumable as a planner tool list.
-- `agent/planner/schema.py`:
+- `scripts/core/planner/schema.py`:
   - JSON Schema for `ActionSequence` derived from the P0.2 models.
     Mark `additionalProperties: false` on every object.
   - `LLMPlanRequest`: `{snapshot_id, target, profile, allowed_actions:
     [action_id...], schema_ref, hints}`.
-- `agent/planner/prompt.py`:
+- `scripts/core/planner/prompt.py`:
   - System prompt listing only `allowed_actions` with descriptions,
     `input_schema`, `requires`, `side_effect`, `risk`,
     `rollback_class`, `preferred_over`.
@@ -55,7 +55,7 @@ confirmation policy.
     - declare `transition.expected` and `on_error` per step;
     - never bypass `requires` (`connected_window`, `window_lock`,
       `target_ref`).
-- `agent/planner/parse.py`:
+- `scripts/core/planner/parse.py`:
   - Strict JSON parser; rejects any deviation from the schema; on
     failure, surfaces `code: "plan_schema_invalid"` with a JSON
     pointer to the offending field.
@@ -64,17 +64,17 @@ confirmation policy.
   - Resolves optional `action_code` against the chosen `action_id`
     and rejects mismatches.
   - Validates `target_ref` belongs to the supplied `snapshot_id`.
-- `agent/planner/persist.py`:
+- `scripts/core/planner/persist.py`:
   - Persist `plan_created` event with sanitized args (no secret
     arguments, no full selector text if it matches a redaction rule).
   - Persist `plan_validated` or `plan_rejected` with structured
     errors.
-- `agent/planner/post_step.py`:
+- `scripts/core/planner/post_step.py`:
   - After any state-changing step, the planner view is re-queried
     for a fresh snapshot; if the previous `target_ref` is stale,
     the planner is asked to replan (a single bounded replan — no
     arbitrary loops).
-- `agent/planner/confirmation.py`:
+- `scripts/core/planner/confirmation.py`:
   - High-risk actions (`risk ∈ {high, irreversible}`,
     `side_effect ∈ {gui_mutation, system_mutation}` when policy
     demands confirmation) require a deterministic policy gate; the
@@ -119,26 +119,26 @@ confirmation policy.
 ### Interface And Data Requirements
 
 ```python
-# agent/planner/catalog_view.py
+# scripts/core/planner/catalog_view.py
 def enabled_actions_for(backend: str, profile: str) -> list[ActionSpec]: ...
 def planner_tool_list(backend: str, profile: str) -> list[dict]: ...
 
-# agent/planner/schema.py
+# scripts/core/planner/schema.py
 PLAN_JSON_SCHEMA: dict  # derived from ActionSequence + TestCase
 LLMPlanRequest: dataclass
 LLMPlanResponse: dataclass
 
-# agent/planner/parse.py
+# scripts/core/planner/parse.py
 def parse_plan(payload: dict, *,
                catalog: CatalogView,
                snapshot_id: str) -> tuple[ActionSequence, list[ValidationError]]: ...
 
-# agent/planner/post_step.py
+# scripts/core/planner/post_step.py
 def needs_replan(prev_plan: ActionSequence,
                  snapshot_after: ObservationSnapshot,
                  catalog: CatalogView) -> bool: ...
 
-# agent/planner/confirmation.py
+# scripts/core/planner/confirmation.py
 class ConfirmationPolicy:
     def requires_confirmation(self, action: ActionSpec) -> bool: ...
     def confirm(self, action_id: str, token: str) -> bool: ...
@@ -174,7 +174,7 @@ class ConfirmationPolicy:
 
 ### Deliverables
 
-- `agent/planner/{catalog_view,schema,prompt,parse,persist,post_step,confirmation}.py`.
+- `scripts/core/planner/{catalog_view,schema,prompt,parse,persist,post_step,confirmation}.py`.
 - JSON Schema export under `test_case/schema/plan.schema.json`
   (matching `test-case.schema.json` placement in architecture §6).
 - Tests under `test_case/test_planner/` (unit) and
@@ -206,18 +206,18 @@ availability a unit-CI requirement.
 
 ### In Scope
 
-- `agent/eval/datasets.py`:
+- `scripts/core/eval/datasets.py`:
   - Versioned fixtures: `eval-fixtures/v1/...` with deterministic
     snapshots, expected plans, expected outcomes, and expected
     metric ranges.
   - Each fixture is a tuple: `(snapshot, profile, expected_plan_id?,
     allowed_actions, expected_step_results, expected_metrics_delta)`.
-- `agent/eval/runner.py`:
+- `scripts/core/eval/runner.py`:
   - Run fixtures against a stub planner + executor; collect
     metrics; compare against expected ranges.
   - Run against real planner with stub executor; verify selection
     distribution and reasoning quality.
-- `agent/eval/metrics.py`:
+- `scripts/core/eval/metrics.py`:
   - Aggregations required (architecture §21):
     - action selections and validation failures by `action_id`
     - semantic vs coordinate ratio
@@ -231,11 +231,11 @@ availability a unit-CI requirement.
       durations
   - Metrics writers must reject payloads containing
     `args`, observed text, or selector hints.
-- `agent/eval/thresholds.py`:
+- `scripts/core/eval/thresholds.py`:
   - Configurable thresholds with sane defaults; regression
     reports which metric, expected range, and observed value, and
     points back to the trace evidence.
-- `agent/eval/ci_gate.py`:
+- `scripts/core/eval/ci_gate.py`:
   - Command-line tool that runs evaluation; supports `--no-gui`
     for unit-CI (uses fixtures and stub executor).
 - Reproducibility: a regression report must include a content
@@ -269,7 +269,7 @@ availability a unit-CI requirement.
 ### Interface And Data Requirements
 
 ```python
-# agent/eval/runner.py
+# scripts/core/eval/runner.py
 class EvalRun:
     fixtures: list[Fixture]
     metrics: Metrics
@@ -281,13 +281,13 @@ def run_eval(fixtures_root: Path,
              *,
              no_gui: bool = True) -> EvalRun: ...
 
-# agent/eval/metrics.py
+# scripts/core/eval/metrics.py
 class Metrics:
     def add(self, key: str, value: float, *,
             tags: dict | None = None) -> None: ...
     def to_json(self) -> dict: ...   # raises on secret pattern
 
-# agent/eval/thresholds.py
+# scripts/core/eval/thresholds.py
 @dataclass(frozen=True)
 class Thresholds:
     max_replan_rate: float = 0.2
@@ -319,8 +319,8 @@ class Thresholds:
 
 ### Deliverables
 
-- `agent/eval/{datasets,runner,metrics,thresholds,ci_gate}.py`.
-- Eval fixtures under `agent/eval/fixtures/v1/`.
+- `scripts/core/eval/{datasets,runner,metrics,thresholds,ci_gate}.py`.
+- Eval fixtures under `scripts/core/eval/fixtures/v1/`.
 - Eval README documenting the regression thresholds and how to
   reproduce.
 - Sample regression report under
@@ -346,7 +346,7 @@ architecture §23).
 
 | Area | Existing piece | Reusable in P3 |
 |------|----------------|-----------------|
-| Backend | `target/automation/*` | Yes — planner and eval continue to dispatch through existing backend methods. |
+| Backend | `scripts/target/automation/*` | Yes — planner and eval continue to dispatch through existing backend methods. |
 | Executor | (built in P1.2) | Yes — eval runs against the same executor. |
 | Tests | `test_case/test_e2e/*` | Reused as the basis for live-eval sample runs; P3.2 does not modify their scripts. |
 | Skill instructions | `SKILL.md` | Will need a one-line addendum once P3 ships (mention planner gate for irreversible actions); out of scope for this requirements document. |

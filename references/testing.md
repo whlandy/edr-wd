@@ -8,15 +8,15 @@ interpreting live target failures.
 Live MCP smoke:
 
 ```bash
-python target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp
-python target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp --gui
+python scripts/target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp
+python scripts/target/tests/smoke_mcp_client.py --base-url http://127.0.0.1:8765/mcp --gui
 ```
 
 macOS screenshot memory regression (requires an authorized local GUI session):
 
 ```bash
 python -m pytest -q test_case/test_macos_capture_isolation.py test_case/test_recording/test_macos_capture.py
-python target/tests/macos_capture_memory_probe.py --count 160 --idle 15
+python scripts/target/tests/macos_capture_memory_probe.py --count 160 --idle 15
 ```
 
 The live probe runs two workers using the same Python executable, discards
@@ -50,7 +50,7 @@ The runner dispatches by `target.app_profile` or platform default:
 - `macos_generic` -> `test_case/run_macos_generic.py`
 - `macos_hisec` -> `test_case/run_macos_hisec.py`
 
-If a target/backend mismatch is detected, fail clearly or route through the
+If a scripts/target/backend mismatch is detected, fail clearly or route through the
 existing profile-resolution code. Do not silently fall back to Windows tests.
 
 ## Pytest Suites
@@ -106,7 +106,7 @@ do report that real GUI behavior remains unverified.
 Focused local checks:
 
 ```bash
-python3 target/tests/test_window_lock_contract.py
+python3 scripts/target/tests/test_window_lock_contract.py
 python3 scripts/test_profile_resolution.py
 python3 scripts/test_target_config_platforms.py
 ```
@@ -117,16 +117,16 @@ Recording is target-scoped and requires a unique process/window match. Start the
 recorder only after the target MCP server is ready:
 
 ```bash
-python3 -m agent.cli --target TARGET record start \
+python3 -m core.cli --target TARGET record start \
   --name policy-flow \
   --process-name EDRClient.exe \
   --window-title '^EDRClient$'
 
-python3 -m agent.cli --target TARGET record status
-python3 -m agent.cli --target TARGET record pause
-python3 -m agent.cli --target TARGET record resume
-python3 -m agent.cli --target TARGET record assert
-python3 -m agent.cli --target TARGET record stop --output-root recordings
+python3 -m core.cli --target TARGET record status
+python3 -m core.cli --target TARGET record pause
+python3 -m core.cli --target TARGET record resume
+python3 -m core.cli --target TARGET record assert
+python3 -m core.cli --target TARGET record stop --output-root recordings
 ```
 
 `record start` connects, locks, and verifies the owning window before installing
@@ -144,7 +144,7 @@ EDRClient default for its platform) into the generated golden trace;
 An existing recording can be recompiled offline:
 
 ```bash
-python3 -m agent.cli record compile recordings/policy-flow/recording.json \
+python3 -m core.cli record compile recordings/policy-flow/recording.json \
   --output-root recordings --profile windows_hisec
 ```
 
@@ -176,7 +176,7 @@ the golden trace's binding:
 > ```bash
 > # 看 golden 状态的快速检查（ready / incomplete + 哪些 step、为何 incomplete）
 > python3 - <<'PY'
-> from agent.recording.models import GoldenTrace
+> from core.recording.models import GoldenTrace
 > import json, sys
 > g = GoldenTrace.from_dict(json.load(open(sys.argv[1])))
 > bad = [(s.step_id, s.action_id, tuple(s.issues))

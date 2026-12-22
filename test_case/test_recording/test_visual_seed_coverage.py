@@ -22,10 +22,10 @@ from PIL import Image, ImageDraw
 
 import pytest
 
-from agent.execution import StepMaterializationError
-from agent.recording.pillow_matcher import PillowTemplateMatcher
-from agent.recording.models import ReplaySelector
-from agent.recording.visual import SafeVisualResolver
+from core.execution import StepMaterializationError
+from core.recording.pillow_matcher import PillowTemplateMatcher
+from core.recording.models import ReplaySelector
+from core.recording.visual import SafeVisualResolver
 
 pytestmark = pytest.mark.unit
 
@@ -180,9 +180,9 @@ def test_context_tie_drops_context_and_element_path_decides():
 
     def matcher(template, _observation):
         if template == "element.png":
-            from agent.recording.visual import VisualCandidate
+            from core.recording.visual import VisualCandidate
             return [VisualCandidate((20, 30, 40, 50), 0.99)]
-        from agent.recording.visual import VisualCandidate
+        from core.recording.visual import VisualCandidate
         return [VisualCandidate((10, 20, 60, 70), 0.98),
                 VisualCandidate((110, 20, 160, 70), 0.979)]
 
@@ -338,7 +338,7 @@ def test_out_of_policy_scale_candidate_is_rejected():
     """Counterexample: a candidate at scale 0.6 (outside 0.75..1.5) must be
     refused even at high confidence — no silent first-pick."""
     selector = _selector("template.png")
-    from agent.recording.visual import VisualCandidate
+    from core.recording.visual import VisualCandidate
     resolver = SafeVisualResolver(
         lambda _path, _obs: [VisualCandidate((10, 10, 20, 20), 0.99, scale=0.6)],
         template_verifier=lambda _path, _visual: True,

@@ -24,9 +24,9 @@ import pytest
 
 # ── Target resolution (Phase 4) ───────────────────────────────────────────────
 
-from agent.target_config import TargetConfig
-from agent.subagent import TargetSubAgentPool
-from agent.e2e_report import (
+from core.target_config import TargetConfig
+from core.subagent import TargetSubAgentPool
+from core.e2e_report import (
     E2EEvidenceLifecycle,
     create_run_dir,
     sanitise_trace_value,

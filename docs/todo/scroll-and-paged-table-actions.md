@@ -7,16 +7,16 @@ Partially implemented.
 The original scroll design has been reduced to the unfinished work only. The
 completed PR1/PR2/PR3 baseline is now code, not TODO:
 
-- `target/scroll/results.py`: `ScrollResult`, `Reason`, and `Strategy`.
-- `target/scroll/observer.py`: before/after observation diffing.
-- `target/scroll/scroll_and_verify.py`: one-dispatch verify wrapper.
-- `target/scroll/policy.py`: bounded `ScrollPolicy` and single-attempt executor.
-- `target/scroll/state_machine.py`: deterministic scroll state machine.
-- `target/scroll/detect.py`: `PageDetector` and `PageStructure`.
-- `target/scroll/controller.py`: `PageController`.
-- `target/scroll/verifier.py`: `PageVerifier` and `ScrollCoordinator`.
-- `target/scroll/backend.py`: backend bridge for the composite chain.
-- `target/server.py`: MCP `scroll_region` tool.
+- `scripts/target/scroll/results.py`: `ScrollResult`, `Reason`, and `Strategy`.
+- `scripts/target/scroll/observer.py`: before/after observation diffing.
+- `scripts/target/scroll/scroll_and_verify.py`: one-dispatch verify wrapper.
+- `scripts/target/scroll/policy.py`: bounded `ScrollPolicy` and single-attempt executor.
+- `scripts/target/scroll/state_machine.py`: deterministic scroll state machine.
+- `scripts/target/scroll/detect.py`: `PageDetector` and `PageStructure`.
+- `scripts/target/scroll/controller.py`: `PageController`.
+- `scripts/target/scroll/verifier.py`: `PageVerifier` and `ScrollCoordinator`.
+- `scripts/target/scroll/backend.py`: backend bridge for the composite chain.
+- `scripts/target/server.py`: MCP `scroll_region` tool.
 - `test_case/test_scroll/`: current unit/contract coverage.
 
 Verification gate at cleanup time:

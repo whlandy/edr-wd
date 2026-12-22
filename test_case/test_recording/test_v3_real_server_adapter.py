@@ -342,8 +342,8 @@ def _compile_golden(flow="a_b_a", clear_verifiers=False):
     import dataclasses as _dc
     ns = runpy.run_path(
         "test_case/test_recording/test_golden_v3_window_sequence.py")
-    from agent.recording.compiler import compile_recording
-    from agent.recording.models import GoldenTrace
+    from core.recording.compiler import compile_recording
+    from core.recording.models import GoldenTrace
     if flow == "a_b_a":
         raw = ns["_cross_window_events"]()
     else:
@@ -446,7 +446,7 @@ def test_real_adapter_a_b_a_dispatches_once_per_step(monkeypatch, tmp_path):
     恰一次→end;核对实际动作参数(btnApply/logRow/btnBack)、窗口顺序
     (W1→W2→W1)、输入次数(3)、持久 previous 链;token 不进返回。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("a_b_a", clear_verifiers=True)
     backend = _fake_backend_for("a_b_a")
@@ -479,7 +479,7 @@ def test_real_adapter_a_b_a_dispatches_once_per_step(monkeypatch, tmp_path):
     assert step_outcomes["step-0002"]["outcome"] == "unknown"
     # 持久 previous 链(step-0002/0003 的 attempt 事件含 previous)。
     history = result["report"]  # build_run_report 只给失败步;直接重建:
-    from agent.recording.execution_ledger import AttemptLedgerHook  # noqa
+    from core.recording.execution_ledger import AttemptLedgerHook  # noqa
     ledger = AttemptLedger(tmp_path / "h")
     events = ledger.rebuild_history(run_id=result["runId"])
     assert [e["stepId"] for e in events] == ["step-0001", "step-0002"]
@@ -504,7 +504,7 @@ def test_real_adapter_same_window_consecutive_steps(monkeypatch, tmp_path):
     target_ref + 恰一次;transition=same_window_reverified;重验不断
     (§7.2 连续同窗 reverify 语义)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -529,7 +529,7 @@ def test_real_adapter_receipt_is_real_action_receipt(monkeypatch, tmp_path):
     """真实 ActionReceipt(dispatcher 产物):持久 receiptPayload 保留
     action_id/code/result 形状;不是合成回执。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -554,7 +554,7 @@ def test_real_adapter_rejects_unknown_window_in_role_map(monkeypatch,
                                                          tmp_path):
     """映射引用 golden 未声明的 W → ValueError;0 server 调用。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -572,7 +572,7 @@ def test_real_adapter_rejects_unknown_window_in_role_map(monkeypatch,
 def test_real_adapter_rejects_non_product_role(monkeypatch, tmp_path):
     """role 不在已装产品 window_roles → ValueError(不是放行任意 role)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -592,7 +592,7 @@ def test_real_adapter_rejects_identity_outside_role_domain(monkeypatch,
     EDRClient.exe/logo1 — 映射到 entry role(HisecEndpointAgent.exe)
     → process 域不符拒绝。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -609,7 +609,7 @@ def test_real_adapter_capability_gap_refuses_bind(monkeypatch, tmp_path):
     """缺能力(coverage=unknown / generation=0)→ 真实 capability 门
     拒绝声明/绑定 → blocked,0 输入,finally 清 holder。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window", capability={
@@ -631,7 +631,7 @@ def test_real_adapter_expired_lease_refuses_bind(monkeypatch, tmp_path):
     token)→ 真实租约门拒绝。此处:预置一个 active run(不同 token)
     → begin_product_run product_run_conflict → blocked,0 输入。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -656,7 +656,7 @@ def test_real_adapter_same_name_sibling_replacement_zero_input(monkeypatch,
     """同名兄弟替代:聚焦回调内锁定实例 owner pid 漂移(真实 connect/
     lock 间)→ 权威锁失败 → blocked,0 输入(真实 dispatcher 安全门)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -686,7 +686,7 @@ def test_real_adapter_unowned_process_refused(monkeypatch, tmp_path):
     """同名未注册进程窗口(不同 exe)在 fake OS 中存在 → 归属检查
     (exe_path_for_pid 返回非已装路径)→ 绑定拒绝,0 输入。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for(
@@ -708,7 +708,7 @@ def test_real_adapter_declared_control_missing_blocks_zero_input(
     """声明控件不在 fresh observation → blocked(0 输入;不猜测/不
     用临近控件替代)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -737,9 +737,9 @@ def test_real_adapter_assertion_only_step_never_synthesizes_click(
     0 输入,不假 pass)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, step_map, identities = _compile_golden("same_window")
     first = dataclasses.replace(
         golden.steps[0], action_id=None, args={},
@@ -769,7 +769,7 @@ def test_real_adapter_duplicate_automation_id_refuses_dispatch(
     text)→ 多候选 0 业务输入拒绝(不挑第一项/最近);同时核对
     fake OS dump_tree 只投影当前已绑定窗口(不再遍历全部窗口)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -831,7 +831,7 @@ def test_real_adapter_post_state_unknown_latches_and_persists(
     provider 对照:after 写真实 revision/observation(不同于
     before);不用 pre-action observation 冒充 post-state。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -890,7 +890,7 @@ def test_real_adapter_lease_expiry_refuses_after_expiry(monkeypatch,
     conflict 对照;旧 facade 隔离 1956 已验收不重开)。"""
     import time as _time
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -920,7 +920,7 @@ def test_real_adapter_lease_conflict_case_is_named_as_conflict(
     真实过期由 test_real_adapter_lease_expiry_refuses_after_expiry
     覆盖。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -944,7 +944,7 @@ def test_real_adapter_lease_conflict_case_is_named_as_conflict(
 def _run_with_provider(monkeypatch, tmp_path, provider, golden=None,
                        backend=None, **stage_kw):
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     if golden is None:
         golden, _, _ = _compile_golden("same_window")
@@ -1048,7 +1048,7 @@ def test_authoritative_state_source_not_callable_lambda(monkeypatch,
     正向:不传 provider → 正常两步(真实 revision 持久,after 观测
     引用是动作后新观测,不同于 before)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -1085,7 +1085,7 @@ def test_authoritative_state_run_id_matches_server_run(monkeypatch,
     stage 自建绕开校验的任意 ID);durable 事件 runId == server
     begin_product_run 返回的 run_id。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -1109,7 +1109,7 @@ def test_authoritative_after_observation_is_new_registration(
     两次观测产生不同注册引用)。before 引用不得复用为 after(旧
     run/前动作观测重贴 ID 不行 — 归属校验 + 每次注册新 id)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
     backend = _fake_backend_for("same_window")
@@ -1148,7 +1148,7 @@ def test_prewrite_failure_zero_focus_zero_input(monkeypatch, tmp_path):
     0 业务输入(不只是业务 0;首次任何 focus/prepare 副作用前 attempt
     begin 必须成功持久)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
 
     class FailBegin(AttemptLedger):
@@ -1214,7 +1214,7 @@ def test_authority_override_registered_observation_accepted(
     之后取其注册 id 传入)→ 正常 dispatch(证明 override 走同一验证,
     不是无条件拒绝)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("same_window")
     backend = _fake_backend_for("same_window")
@@ -1270,7 +1270,7 @@ def _golden_with_checked_verifier(expected):
     """真实 compiler 产物 + 模型合法 checked 断言(dataclasses.replace,
     1129 探针同法;经 GoldenTrace.from_dict 严格重读)。"""
     import dataclasses
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, step_map, identities = _compile_golden("same_window")
     first = dataclasses.replace(
         golden.steps[0],
@@ -1299,7 +1299,7 @@ def test_business_verifier_false_fails_blocks_next_step(monkeypatch,
     ExpectationResult failed(真实求值,非 receipt 合成)→ durable
     fail、下一步 0 输入。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _golden_with_checked_verifier(True)
     backend = _checkbox_backend(False)
@@ -1326,7 +1326,7 @@ def test_business_verifier_true_passes(monkeypatch, tmp_path):
     """checked expected=true,OS 实况 true → 严格 pass 推进;durable
     断言引用真实 observation id(不是 receipt 合成)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _golden_with_checked_verifier(True)
     backend = _checkbox_backend(True)
@@ -1356,7 +1356,7 @@ def test_unrelated_receipt_assertions_cannot_substitute(monkeypatch,
     于 receipt.assertions — 声明 checked/OS true → 严格 pass;
     declaration 数量对齐不产生假 pass(真实求值按 type/expected)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _golden_with_checked_verifier(True)
     backend = _checkbox_backend(True)
@@ -1378,7 +1378,7 @@ def test_business_verifier_missing_observation_not_pass(monkeypatch,
                                                         tmp_path):
     """观测 unknown/缺失 → 断言不可 pass(unknown 锁存,不推进)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
 
     def provider(window_id, *, phase, authoritative):
@@ -1408,9 +1408,9 @@ def test_assertion_only_true_and_false_actually_evaluated(monkeypatch,
     输入;true → pass(推进),false → fail(阻断下一步)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def build(expected):
         # 声明恒为 checked expected=True;OS 实况由 backend 决定 —
@@ -1466,7 +1466,7 @@ def test_unmodified_compiler_a_b_a_full_verifiers_positive_chain(
     verifiers → 正向链恢复:实际窗口顺序/3 输入/previous 链/每步
     真实断言/本次观测引用。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, step_map, identities = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1503,10 +1503,10 @@ def test_window_closed_but_present_must_fail(monkeypatch, tmp_path):
     阻断;不得"窗口仍在却 closed 通过"后继续执行第二步)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, _, _ = _compile_golden("a_b_a")
     declared = dict(golden.steps[0].verifiers[0])
     declared["expected"] = {**declared["expected"], "exists": False}
@@ -1533,10 +1533,10 @@ def test_window_target_mapping_four_cells(monkeypatch, tmp_path):
     """四格:目标实际存在/不存在 × exists true/false,同一真实链。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def run(expected_exists, log_center_present):
         golden, _, _ = _compile_golden("same_window")
@@ -1594,7 +1594,7 @@ def test_window_target_mapping_four_cells(monkeypatch, tmp_path):
 def test_window_mapping_explicit_title_vs_legacy(monkeypatch, tmp_path):
     """显式 title/titleRegex 指定目标时不残留源窗口互斥约束;未指定
     目标的 legacy 本窗行为保持(selector 自身约束)。"""
-    from agent.recording.replay import _verifier_expectation
+    from core.recording.replay import _verifier_expectation
     golden, _, _ = _compile_golden("a_b_a")
     step = golden.steps[0]
     # 显式 title → 映射不得含源窗口 title_regex(^logo1$)。
@@ -1652,7 +1652,7 @@ def test_lost_inventory_read_failure_unknown_latch(monkeypatch, tmp_path):
     恰 2、durable/report unknown 锁存;第三步 0 focus/input。负断言
     不以故障读/空 list 放行。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1680,7 +1680,7 @@ def test_lost_inventory_ref_not_hash_forgery(monkeypatch, tmp_path):
     冒充观测注册;成功清单 → 既有观测/账本接口的稳定脱敏引用
     (本 run 注册 id 形状),无真实引用 → 诚实 unknown。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1726,10 +1726,10 @@ def test_lost_without_declared_close_unknown_blocks(monkeypatch, tmp_path):
     的正常关闭继续通过(已有正向链覆盖,不重开)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, _, _ = _compile_golden("a_b_a")
     second = dataclasses.replace(golden.steps[1], verifiers=())
     golden = GoldenTrace.from_dict(dataclasses.replace(
@@ -1763,7 +1763,7 @@ def test_lost_declared_close_with_sufficient_facts_continues(
     """正常对照:显式声明关闭 + 成功非空清单事实充分 → 按契约继续
     (A→B→A 三 pass;LOST 保持,不复活/不重试/不找兄弟)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1785,10 +1785,10 @@ def test_nonrequired_step_unknown_still_blocks(monkeypatch, tmp_path):
     """首步/中间 nonrequired 未知仍阻断(nonrequired 不绕过严格门)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def run(required):
         golden, _, _ = _compile_golden("a_b_a")
@@ -1820,10 +1820,10 @@ def test_normal_path_negative_assertion_inventory_failure_blocks(
     旧 _product_window_facts 的 [] 回退当否定证据。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, _, _ = _compile_golden("a_b_a")
     declared = dict(golden.steps[0].verifiers[0])
     declared["expected"] = {**declared["expected"], "exists": False}
@@ -1857,10 +1857,10 @@ def test_normal_inventory_success_empty_and_nonempty_cells(
     成功空 + exists=true → fail。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     cells = {"t": (True, True), "f_present": (False, True),
              "f_absent": (False, False), "t_absent": (True, False)}
@@ -1919,7 +1919,7 @@ def test_inventory_evidence_carries_payload_and_provenance(
     归属 + 真实时点 — 只落 hash 串、重启无法还原事实 = 不合格。
     禁止 native handle/pid/token 落普通状态(递归脱敏)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1953,7 +1953,7 @@ def test_concise_report_one_entry_per_step_with_previous_ref(
     失败处按 ref 可定位;首步 previous 为空;缺图不是失败(不生成
     占位图/不强制 evidence_missing 缺陷)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden("a_b_a")
     backend = _fake_backend_for("a_b_a")
@@ -1998,10 +1998,10 @@ def _run_a_b_a_sample(monkeypatch, tmp_path, fail_step2=False):
     第二步断言改为必然失败(model 合法)。返回 (result, events)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, _, _ = _compile_golden("a_b_a")
     if fail_step2:
         second = dataclasses.replace(
@@ -2113,8 +2113,8 @@ def _compile_effect_golden():
     import runpy, dataclasses
     ns = runpy.run_path(
         "test_case/test_recording/test_golden_v3_window_sequence.py")
-    from agent.recording.compiler import compile_recording
-    from agent.recording.models import GoldenTrace
+    from core.recording.compiler import compile_recording
+    from core.recording.models import GoldenTrace
     raw = ns["_cross_window_events"]()
     evs = list(raw.events)
     evs[1] = dataclasses.replace(evs[1], assertion={
@@ -2136,7 +2136,7 @@ def test_effects_appeared_and_absent_true_chain(monkeypatch, tmp_path):
     本窗业务断言 → 关闭 absent → 返回 A 全 pass;效果逐项真实评估;
     前态基线/后差分入单份特征链。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _compile_effect_golden()
     backend = _fake_backend_for("a_b_a")
@@ -2170,7 +2170,7 @@ def test_report_steps_project_window_effect_same_as_ledger(
     与账本 stateAfterRef.windowEffect 同份(kind/outcome/satisfied 逐键)
     — 效果评估结果进报告投影,不再只埋账本;无 effects 步零字段变更。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _compile_effect_golden()
     backend = _fake_backend_for("a_b_a")
@@ -2208,7 +2208,7 @@ def test_effects_multiple_increment_refused(monkeypatch, tmp_path):
     """双增量拒绝:appeared 求值时两个新候选 → ambiguous → unknown
     锁存(不挑第一项)。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _compile_effect_golden()
     backend = _fake_backend_for("a_b_a")
@@ -2263,7 +2263,7 @@ def test_effects_partial_failure_blocks(monkeypatch, tmp_path):
     """多 effects 部分失败:appeared 成立但 absent 到期未发生(窗口
     仍在)→ 该步 unknown/fail 锁存,不因单效果 pass 而放行。"""
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden = _compile_effect_golden()
     backend = _fake_backend_for("a_b_a")
@@ -2312,9 +2312,9 @@ def test_visual_only_step_honestly_refused_not_target_not_in_observation(
     受控链 — 不实装视觉解析(更大片)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     # 最短反例:step-0001 声明控件身份置空(visual-only)。
     first = dataclasses.replace(
@@ -2359,10 +2359,10 @@ def test_visual_only_step_resolves_and_dispatches_click_window(monkeypatch,
     import io
     import target.server as server
     from PIL import Image, ImageDraw
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
-    from agent.recording.runtime import build_visual_resolver
+    from core.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.runtime import build_visual_resolver
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     # 最短正例:step-0001 声明控件身份置空 + visual 模板(真实 PNG,
     # digest 对齐 build_visual_resolver 的 asset_root 校验)。
@@ -2465,9 +2465,9 @@ def test_visual_only_step_without_resolver_still_refused(monkeypatch,
     语义解析。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     first = dataclasses.replace(
         golden.steps[0],
@@ -2491,10 +2491,10 @@ def test_window_effect_pass_business_fail_still_blocks(monkeypatch,
     """窗口效果 pass 但业务断言 fail 仍停(窗口效果不代替业务成功)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     # 第二步加业务断言(logRow checked=true),OS 实况 false。
     second = None
@@ -2528,11 +2528,11 @@ def test_drag_dual_end_resolution_and_unique_target(monkeypatch,
     端点歧义 → 0 越权输入拒绝。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
-    from agent.recording.models import ReplaySelector
+    from core.recording.models import GoldenTrace
+    from core.recording.models import ReplaySelector
 
     def build_drag(end_automation_id="btnBack"):
         golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
@@ -2609,10 +2609,10 @@ def test_scroll_dispatches_once_with_verified_lock(monkeypatch,
     录制 XY。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace, ReplaySelector
+    from core.recording.models import GoldenTrace, ReplaySelector
 
     def build_scroll():
         golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
@@ -2655,10 +2655,10 @@ def test_cleanup_explicit_mapping_runs_after_failure(monkeypatch,
     import dataclasses
     import json as _json
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace, ReplaySelector
+    from core.recording.models import GoldenTrace, ReplaySelector
 
     def build_with_cleanup():
         golden, _, _ = _compile_golden("a_b_a")
@@ -2730,10 +2730,10 @@ def test_cleanup_unverifiable_skips_with_reason(monkeypatch, tmp_path):
     import dataclasses
     import json as _json
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     golden, _, _ = _compile_golden("a_b_a")
     second = dataclasses.replace(
@@ -2791,10 +2791,10 @@ def test_effect_absent_present_is_not_satisfied(monkeypatch, tmp_path):
     一律不升级成功;失败持久必要 baseline/diff/outcome/拒绝原因。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     # 只去掉第二步业务 verifier(隔离窗口效果门;非完整正向)。
     golden = GoldenTrace.from_dict(dataclasses.replace(
@@ -2837,10 +2837,10 @@ def test_absent_requires_exact_bound_instance(monkeypatch, tmp_path):
     (binding.py 差分不能只看 disappeared 非空)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     golden = GoldenTrace.from_dict(dataclasses.replace(
         golden, steps=tuple(dataclasses.replace(s, verifiers=())
@@ -2880,10 +2880,10 @@ def test_cleanup_prewrite_gate_and_durability(monkeypatch, tmp_path):
     skipped。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def build():
         golden, backend = _cleanup_fixture()
@@ -2938,7 +2938,7 @@ def test_cleanup_prewrite_gate_and_durability(monkeypatch, tmp_path):
 def _cleanup_fixture():
     """显式 cleanup fixture(same_window checked=false 主步 fail)。"""
     import dataclasses
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, _, _ = _compile_golden("same_window")
     first = dataclasses.replace(
         golden.steps[0],
@@ -2974,10 +2974,10 @@ def test_scroll_args_materialized_not_recorded(monkeypatch, tmp_path):
     不得抵达 OS。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace, ReplaySelector
+    from core.recording.models import GoldenTrace, ReplaySelector
     golden, _, _ = _compile_golden("same_window", clear_verifiers=True)
     scroll_step = dataclasses.replace(
         golden.steps[0], action_id="pointer.scroll",
@@ -3018,10 +3018,10 @@ def test_unique_increment_binding_consumed(monkeypatch, tmp_path):
     appearedRef 不落 native 原值(真正不透明引用)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     # 隔离绑定门:去掉首步业务 verifier(非完整正向 fixture)。
     golden = GoldenTrace.from_dict(dataclasses.replace(
@@ -3099,7 +3099,7 @@ def test_transient_prewrite_stops_all_gui(monkeypatch, tmp_path):
     **cleanup 也 0 输入**(写盘故障后全 run 停止 GUI;不因磁盘恢复
     而自动恢复;不重试未知动作)。"""
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     golden, backend = _cleanup_fixture()
     _install_fake_os(monkeypatch, backend)
@@ -3117,7 +3117,7 @@ def test_transient_postwrite_stops_all_gui(monkeypatch, tmp_path):
     主动作 1 输入后全 run 停止 GUI(cleanup 0 输入;不确定边界
     不可清除)。"""
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     golden, backend = _cleanup_fixture()
     _install_fake_os(monkeypatch, backend)
@@ -3137,10 +3137,10 @@ def test_cleanup_true_assertions_and_provenance(monkeypatch, tmp_path):
     binding revision/observation(非全 pending)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden, backend = _cleanup_fixture()
     # cleanup 也声明 checked=true(与主步同型;OS 实际 false)。
     golden = GoldenTrace.from_dict({
@@ -3188,10 +3188,10 @@ def test_absent_bound_instance_vs_real_sibling_disappearance(
     仍可见 → absent 不成立(fail/unknown 锁存;第三步 0 副作用)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     golden = _compile_effect_golden()
     golden = GoldenTrace.from_dict(dataclasses.replace(
         golden, steps=tuple(dataclasses.replace(s, verifiers=())
@@ -3321,7 +3321,7 @@ def test_real_write_failure_latches_storage(monkeypatch, tmp_path):
     → 主步 0 输入且 cleanup 0 输入(全 run 停止 GUI;磁盘恢复不清除
     边界);保留 started→unknown 重建与正常 end 释放。"""
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     golden, backend = _cleanup_fixture()
     _install_fake_os(monkeypatch, backend)
@@ -3344,10 +3344,10 @@ def test_cleanup_uses_real_post_action_observation(monkeypatch, tmp_path):
     before/after observationRef 必须不同(真实动作后新观测)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def run(pre_checked, post_checked):
         golden, _, _ = _compile_golden("same_window")
@@ -3430,10 +3430,10 @@ def test_cleanup_actual_previous_chain(monkeypatch, tmp_path):
     import dataclasses
     import json as _json
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace, ReplaySelector
+    from core.recording.models import GoldenTrace, ReplaySelector
     golden, _, _ = _compile_golden("same_window")
     first = dataclasses.replace(
         golden.steps[0],
@@ -3495,7 +3495,7 @@ def test_ledgered_dispatch_begin_signature(monkeypatch, tmp_path):
     """机械回归(2013):LedgeredDispatch.begin_attempt_for 合法调用
     不再 NameError(误带 hook 专属参数)。"""
     import json as _json
-    from agent.recording.execution_ledger import LedgeredDispatch
+    from core.recording.execution_ledger import LedgeredDispatch
     from target.windowing.attempt_ledger import AttemptLedger
     ledger = AttemptLedger(tmp_path / "h")
     dispatch = LedgeredDispatch(
@@ -3518,10 +3518,10 @@ def test_cleanup_declared_effects_actually_evaluated(monkeypatch,
     正例:cleanup 效果目标确实消失 → absent 成立。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     def build(cleanup_target_visible):
         golden, backend = _cleanup_fixture()
@@ -3591,7 +3591,7 @@ def test_cleanup_prestate_persisted_before_dispatch(
     from pathlib import Path as _Path
     import json as _json
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, backend = _cleanup_fixture()
@@ -3636,7 +3636,7 @@ def test_cleanup_previous_ref_carries_window_id(monkeypatch, tmp_path):
     # 该 fixture 无 cleanup;使用 _cleanup_fixture 的 run 验证。
     golden, backend = _cleanup_fixture()
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     _install_fake_os(monkeypatch, backend)
@@ -3662,9 +3662,9 @@ def test_cleanup_self_close_absent_effect_verified(monkeypatch, tmp_path):
     LOST(如无效果声明)仍 must unknown(不放宽)。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     from target.windowing.attempt_ledger import AttemptLedger
 
     def build(declare_effect):
@@ -3755,7 +3755,7 @@ def test_cleanup_self_close_unknown_receipt_not_pass(monkeypatch,
     → cleanup 不得 pass,整体 unknown 锁存(absent 不清除回执未知)。"""
     import json as _json
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
 
@@ -3767,7 +3767,7 @@ def test_cleanup_self_close_unknown_receipt_not_pass(monkeypatch,
                                          "windowId": "W1",
                                          "verification": "explicit_assertion",
                                          "timeoutSeconds": 2.0}]}]
-    from agent.recording.models import GoldenTrace as _GT
+    from core.recording.models import GoldenTrace as _GT
     golden = _GT.from_dict({
         **golden.to_dict(),
         "cleanup": [{**golden.to_dict()["cleanup"][0],
@@ -3824,7 +3824,7 @@ def test_cleanup_self_close_unverifiable_control_verifier_not_pass(
     (checked/btnClose)→ 关闭后无法动作后求值 → 不得默认通过,
     整体 unknown(reason 可追查)。"""
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
 
@@ -3836,7 +3836,7 @@ def test_cleanup_self_close_unverifiable_control_verifier_not_pass(
                                          "windowId": "W1",
                                          "verification": "explicit_assertion",
                                          "timeoutSeconds": 2.0}]}]
-    from agent.recording.models import GoldenTrace as _GT
+    from core.recording.models import GoldenTrace as _GT
     golden = _GT.from_dict({
         **golden.to_dict(),
         "cleanup": [{**golden.to_dict()["cleanup"][0],
@@ -3884,7 +3884,7 @@ def test_cleanup_self_close_absent_persisted_for_restart_rebuild(
     AttemptLedger 只读重建后 cleanup attempt 的 assertionResultRefs
     恢复 absent/pass(与内存摘要同一份账本记录),报告特征可恢复。"""
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
 
@@ -3896,7 +3896,7 @@ def test_cleanup_self_close_absent_persisted_for_restart_rebuild(
                                          "windowId": "W1",
                                          "verification": "explicit_assertion",
                                          "timeoutSeconds": 2.0}]}]
-    from agent.recording.models import GoldenTrace as _GT
+    from core.recording.models import GoldenTrace as _GT
     golden = _GT.from_dict({
         **golden.to_dict(),
         "cleanup": [{**golden.to_dict()["cleanup"][0],
@@ -3955,10 +3955,10 @@ def test_cross_window_independent_step_actually_evaluated(monkeypatch,
     import json as _json
     from pathlib import Path as _Path
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
     from target.recording.models import RawRecording
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from target.windowing.attempt_ledger import AttemptLedger
 
     spec = importlib.util.spec_from_file_location(
@@ -4034,9 +4034,9 @@ def test_cleanup_window_open_exists_false_self_close_passes(monkeypatch,
     求值,不再误读空清单。"""
     import dataclasses
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     from target.windowing.attempt_ledger import AttemptLedger
     golden0, _, _ = _compile_golden("same_window")
     first = dataclasses.replace(golden0.steps[0],
@@ -4101,11 +4101,11 @@ def test_cleanup_window_open_inventory_read_failure_stays_unknown(
     """P2(2324 三态):清单读取失败 → 窗口断言 unknown(事实缺失),
     cleanup 整体 unknown——不以空清单/本窗回退冒充否定证据。"""
     import dataclasses
-    import agent.recording.execution_ledger as EL
+    import core.recording.execution_ledger as EL
     import target.server as server
-    from agent.recording.execution_ledger import \
+    from core.recording.execution_ledger import \
         execute_v3_window_stage_real
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
     from target.windowing.attempt_ledger import AttemptLedger
     golden0, _, _ = _compile_golden("same_window")
     first = dataclasses.replace(golden0.steps[0],

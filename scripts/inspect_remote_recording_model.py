@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from agent.ssh_runner import _paramiko_connect, run_ssh
+from core.ssh_runner import _paramiko_connect, run_ssh
 
 out = root / 'result-report/20261024-234846-raw-probe'
 cfg = json.loads((root / 'config/targets.local.json').read_text())['targets']['11.26-desktop-s917l7s-win10']
@@ -21,7 +21,7 @@ try:
 finally:
     client.close()
 (out / 'remote-models.py').write_bytes(before)
-after = (root / 'target/recording/models.py').read_bytes()
+after = (root / 'scripts/target/recording/models.py').read_bytes()
 diff = ''.join(difflib.unified_diff(before.decode().splitlines(True), after.decode().splitlines(True), fromfile='recording/models.py.before', tofile='recording/models.py.after'))
 (out / 'models.patch').write_text(diff)
 manifest = {'remotePath': remote, 'beforeSha256': hashlib.sha256(before).hexdigest(), 'localReviewedSha256': hashlib.sha256(after).hexdigest()}

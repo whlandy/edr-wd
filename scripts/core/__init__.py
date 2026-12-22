@@ -1,0 +1,1 @@
+"""EDR GUI automation controller."""

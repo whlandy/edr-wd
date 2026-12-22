@@ -19,7 +19,7 @@ import threading
 
 import pytest
 
-from agent.cli import recording_stop_advisories
+from core.cli import recording_stop_advisories
 from target.recording.indicator import SubprocessTkIndicator
 from target.recording.models import CaptureScope, RawCaptureEvent
 from target.recording.result_store import RecordingResultStore

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from agent.e2e_report import (
+from core.e2e_report import (
     E2EEvidenceLifecycle,
     create_run_dir,
     persist_target_screenshot,

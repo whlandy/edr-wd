@@ -11,7 +11,7 @@ from target.automation.macos_accessibility import MacOSAccessibilityBackend
 from target.automation.windows_pywinauto import WindowsPywinautoBackend
 
 def _windows_gui_method_source(name: str) -> str:
-    source = (Path(__file__).resolve().parents[1] / "target" / "pywinauto_client.py").read_text()
+    source = (Path(__file__).resolve().parents[1] / "scripts/target" / "pywinauto_client.py").read_text()
     tree = ast.parse(source)
     cls = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                and node.name == "WindowsGUI")

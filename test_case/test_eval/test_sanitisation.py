@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from agent.eval.sanitisation import (
+from core.eval.sanitisation import (
     ALL_EXPECTATION_KINDS,
     ALL_OBSERVED_KINDS,
     EXPECTATION_KIND_MATCH_TARGET,
@@ -248,37 +248,37 @@ class TestLayerBoundary:
     def test_sanitisation_does_not_import_thresholds(self) -> None:
         """D21 sanitisation kinds MUST NOT depend on D20
         threshold policy."""
-        import agent.eval.sanitisation as s
+        import core.eval.sanitisation as s
         import inspect
 
         source = inspect.getsource(s)
         # Look for actual import statements, not docstring mentions.
-        assert "import agent.eval.thresholds" not in source
-        assert "from agent.eval.thresholds" not in source, (
+        assert "import core.eval.thresholds" not in source
+        assert "from core.eval.thresholds" not in source, (
             "sanitisation.py MUST NOT import thresholds "
             "module; D21 is independent of D20 policy"
         )
 
     def test_sanitisation_does_not_import_reports(self) -> None:
         """D21 sanitisation kinds MUST NOT modify reports.py."""
-        import agent.eval.sanitisation as s
+        import core.eval.sanitisation as s
         import inspect
 
         source = inspect.getsource(s)
-        assert "import agent.eval.reports" not in source
-        assert "from agent.eval.reports" not in source, (
+        assert "import core.eval.reports" not in source
+        assert "from core.eval.reports" not in source, (
             "sanitisation.py MUST NOT import reports module; "
             "D21 is a separate taxonomy layer"
         )
 
     def test_sanitisation_does_not_import_runner(self) -> None:
         """D21 sanitisation kinds MUST NOT depend on runner."""
-        import agent.eval.sanitisation as s
+        import core.eval.sanitisation as s
         import inspect
 
         source = inspect.getsource(s)
-        assert "import agent.eval.runner" not in source
-        assert "from agent.eval.runner" not in source, (
+        assert "import core.eval.runner" not in source
+        assert "from core.eval.runner" not in source, (
             "sanitisation.py MUST NOT import runner; "
             "D21 is independent of runner mechanics"
         )

@@ -23,8 +23,8 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.compiler import compile_recording
-from agent.recording.execution_ledger import execute_v3_window_stage_real
+from core.recording.compiler import compile_recording
+from core.recording.execution_ledger import execute_v3_window_stage_real
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,
@@ -269,7 +269,7 @@ def _lang_recording(*, labels=("Language", "语言设置", "Idioma"),
 
 
 def _propose(recording):
-    from agent.recording.trace_repair import propose_repairs
+    from core.recording.trace_repair import propose_repairs
     result = compile_recording(recording)
     proposal = propose_repairs(recording, result.golden, result.diagnostics)
     return result, proposal
@@ -316,7 +316,7 @@ def test_r01_structural_candidate_repairs_unwalked_instance():
             assert parent_step.to_dict() == candidate_step.to_dict()
     # 原件 hash 不变(候选生成是纯函数)。
     import hashlib
-    from agent.recording.models import canonical_json
+    from core.recording.models import canonical_json
     sha = "sha256:" + hashlib.sha256(
         canonical_json(recording.to_dict()).encode()).hexdigest()
     assert candidate.parent_sha256 == sha
@@ -344,7 +344,7 @@ def test_r01_candidate_passes_real_v3_chain_with_business_assertion(
     # 三个顺序窗口按录制顺序"存活"(每刻清单里恰一个 EDRClient-N
     # 窗口,销毁实例从清单移除);dialog role 断言需要 native parent
     # 边(宽泛 dialog role 不能认领无父边窗口),fake 枚举透传之。
-    from agent.recording.models import GoldenTrace
+    from core.recording.models import GoldenTrace
 
     backend = _ParentAwareBackend({})
     backend._windows = {
@@ -583,7 +583,7 @@ def test_negative_incomplete_proof_frames_refuse_candidate():
 
 def test_negative_out_of_scope_issues_are_refused():
     """反例D: 非 trace-缺陷类(覆盖/面板计数)明确拒修,不静默。"""
-    from agent.recording.trace_repair import propose_repairs
+    from core.recording.trace_repair import propose_repairs
     recording = _lang_recording()
     result = compile_recording(recording)
     proposal = propose_repairs(

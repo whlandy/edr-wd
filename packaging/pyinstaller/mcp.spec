@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """PyInstaller spec for the agent-side `mcp` executable.
 
-Builds a one-file agent CLI facade over the repository's root `agent/` and
+Builds a one-file agent CLI facade over the repository's root `scripts/core/` and
 `target/` source of truth (packaging/DESIGN.md: no duplicated package tree).
 
 Runtime data layout inside the frozen app:
@@ -11,7 +11,7 @@ Runtime data layout inside the frozen app:
                          scp_dir_to falls back to enumerating it without git)
       config/targets.example.json   documentation-only example config
 
-`agent/` and `target/` Python modules are frozen via the pathex/imports
+`scripts/core/` and `target/` Python modules are frozen via the pathex/imports
 machinery, not copied as loose `datas` — only data files that the runtime
 reads from disk (`Path(__file__)`-relative) are bundled.
 
@@ -24,28 +24,28 @@ from pathlib import Path
 SPEC_DIR = Path(SPECPATH).resolve()
 REPO_ROOT = SPEC_DIR.parent.parent
 
-agent_pkg = REPO_ROOT / "agent"
-target_pkg = REPO_ROOT / "target"
+agent_pkg = REPO_ROOT / "scripts/core"
+target_pkg = REPO_ROOT / "scripts/target"
 if not (agent_pkg / "cli.py").exists() or not (target_pkg / "server.py").exists():
     raise SystemExit(
         "mcp.spec must run from packaging/pyinstaller/ inside the edr-ga "
-        "repository (agent/ and target/ must exist at the repo root)."
+        "repository (scripts/core/ and target/ must exist at the repo root)."
     )
 
-pathex = [str(REPO_ROOT), str(agent_pkg), str(target_pkg)]
+pathex = [str(REPO_ROOT / "scripts"), str(REPO_ROOT), str(agent_pkg), str(target_pkg)]
 
 hiddenimports = [
-    # agent.cli imports these lazily or via subpackages that PyInstaller's
+    # core.cli imports these lazily or via subpackages that PyInstaller's
     # static analysis can miss.
-    "agent.lifecycle.windows",
-    "agent.lifecycle.macos",
-    "agent.lifecycle.payload",
-    "agent.recording.maa_export",
-    "agent.recording.generate_pytest",
-    "agent.recording.python_script",
-    "agent.subagent.target_agent",
-    "agent.products.edrclient",
-    "agent.products.generic",
+    "core.lifecycle.windows",
+    "core.lifecycle.macos",
+    "core.lifecycle.payload",
+    "core.recording.maa_export",
+    "core.recording.generate_pytest",
+    "core.recording.python_script",
+    "core.subagent.target_agent",
+    "core.products.edrclient",
+    "core.products.generic",
     # target-side modules imported by agent code.
     "target.recording.models",
     "target.recording.region_assertion",

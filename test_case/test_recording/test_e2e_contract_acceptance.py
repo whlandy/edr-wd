@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.compiler import compile_recording
-from agent.locator import LocatorRequest
-from agent.recording.models import GoldenTrace, ReplaySelector, canonical_json
-from agent.recording.replay import golden_to_test_case
+from core.recording.compiler import compile_recording
+from core.locator import LocatorRequest
+from core.recording.models import GoldenTrace, ReplaySelector, canonical_json
+from core.recording.replay import golden_to_test_case
 from target.protocol_models import TestCase
 from target.recording.models import RawRecording, RecordingModelError
 
@@ -141,8 +141,8 @@ def test_stored_golden_trace_files_load_and_match_model_schema():
 # --------------------------------------------------------------------------- #
 def test_incomplete_golden_cannot_replay_raises_gate():
     """incomplete 的 golden 必须被回放门槛拦截，绝不半跑（无需真实数据，自包含）。"""
-    from agent.recording.models import RecordedStep
-    from agent.recording.replay import _run_golden_trace
+    from core.recording.models import RecordedStep
+    from core.recording.replay import _run_golden_trace
 
     selector = ReplaySelector(
         window={"processName": "EDRClient.exe", "titleRegex": "^EDRClient$"},
@@ -167,8 +167,8 @@ def test_incomplete_golden_cannot_replay_raises_gate():
 
 def test_ready_golden_catalog_mismatch_is_rejected_before_playback():
     """ready 的 golden 若 catalog 绑定与运行时不一致，必须拒绝，而非用错规则半跑。"""
-    from agent.recording.models import RecordedStep
-    from agent.recording.replay import _run_golden_trace
+    from core.recording.models import RecordedStep
+    from core.recording.replay import _run_golden_trace
 
     selector = ReplaySelector(
         window={"processName": "EDRClient.exe", "titleRegex": "^EDRClient$"},
@@ -190,8 +190,8 @@ def test_ready_golden_catalog_mismatch_is_rejected_before_playback():
 
 def test_ready_golden_profile_mismatch_is_rejected_before_playback():
     """ready 的 golden 若 profile 与执行上下文不一致，必须拒绝。"""
-    from agent.recording.models import RecordedStep
-    from agent.recording.replay import _run_golden_trace
+    from core.recording.models import RecordedStep
+    from core.recording.replay import _run_golden_trace
 
     selector = ReplaySelector(
         window={"processName": "EDRClient.exe", "titleRegex": "^EDRClient$"},
@@ -233,8 +233,8 @@ def _stub_runtime():
 def test_ready_golden_with_root_automation_id_selector_is_playable():
     """window selector 为 rootAutomationId（编译器首选形式）的 ready golden，
     golden_entry_scope 应能解析出回放作用域，否则这条 ready golden 无法实际回放。"""
-    from agent.recording.models import RecordedStep
-    from agent.recording.runtime import golden_entry_scope
+    from core.recording.models import RecordedStep
+    from core.recording.runtime import golden_entry_scope
 
     selector = ReplaySelector(
         # 编译器合成的首选窗口身份：root 控件 id，无 titleRegex
@@ -296,7 +296,7 @@ def _ancestry_request():
 def test_no_ancestry_observation_fails_not_found():
     """观测控件没有 ancestry 时，带 6 层 ancestry 的 selector 必然 not_found
     （固化缺陷：Windows 观测补 ancestry 前 candidate_count=0）。"""
-    from agent.locator import HybridLocator, LocatorError, LocatorPolicy
+    from core.locator import HybridLocator, LocatorError, LocatorPolicy
 
     controls = _ancestry_selector_controls()
     for c in controls:
@@ -311,7 +311,7 @@ def test_no_ancestry_observation_fails_not_found():
 
 def test_same_ancestry_same_name_rows_are_ambiguous_not_silent():
     """同一祖先链的多个同名控件：必须明确歧义(locator_ambiguous)，绝不静默错点。"""
-    from agent.locator import HybridLocator, LocatorError, LocatorPolicy
+    from core.locator import HybridLocator, LocatorError, LocatorPolicy
 
     bundle = {"observation_id": "OBS", "window_identity": {}, "active_window": {},
               "controls": _ancestry_selector_controls()}

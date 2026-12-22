@@ -48,9 +48,9 @@ SELECTOR    = {controlType: DataItem, name: Details, fingerprint: sha256:x,
 
 原 §5( b)「编译期 honest-incomplete」已实现并复验（含录制端兄弟计数证据）：
 
-- **录制端捕获歧义证据**：`target/recording/windows.py` 新增 `_same_name_sibling_count`；`WindowsUIACorrelator._observed` 对**弱身份**控件经 `_nativeElement` 如实统计同父下同 `(control_type, text)` 的兄弟数，写入 `ObservedTarget.same_name_siblings`；强身份不填充。
-- **`ObservedTarget` 建模 + 持久化**：`target/recording/models.py` 增 `same_name_siblings: int | None`（`from_dict`/`to_dict` + 校验）；`test_case/schema/desktop-recording.schema.json` observedTarget 增 `sameNameSiblings`（nullable positive int）。
-- **编译期诚实判定**：`agent/recording/compiler.py::_compile_event`——弱身份且 `same_name_siblings > 1` → 步骤 `incomplete` + `compile_weak_or_ambiguous_identity` + 可行动中文指引；唯一/未知/强 ID 仍 `ready`（不过度拦截）。
+- **录制端捕获歧义证据**：`scripts/target/recording/windows.py` 新增 `_same_name_sibling_count`；`WindowsUIACorrelator._observed` 对**弱身份**控件经 `_nativeElement` 如实统计同父下同 `(control_type, text)` 的兄弟数，写入 `ObservedTarget.same_name_siblings`；强身份不填充。
+- **`ObservedTarget` 建模 + 持久化**：`scripts/target/recording/models.py` 增 `same_name_siblings: int | None`（`from_dict`/`to_dict` + 校验）；`test_case/schema/desktop-recording.schema.json` observedTarget 增 `sameNameSiblings`（nullable positive int）。
+- **编译期诚实判定**：`scripts/core/recording/compiler.py::_compile_event`——弱身份且 `same_name_siblings > 1` → 步骤 `incomplete` + `compile_weak_or_ambiguous_identity` + 可行动中文指引；唯一/未知/强 ID 仍 `ready`（不过度拦截）。
 - **回归**：新增 `test_case/test_recording/test_weak_identity_honest_incomplete.py`（7 条）；
   - 6 同链同名 Details → `compile_weak_or_ambiguous_identity` + `incomplete`（不再虚假 ready）
   - 唯一弱身份 → `ready`；兄弟数未知(None) → `ready`；强 ID 多同名 → `ready`

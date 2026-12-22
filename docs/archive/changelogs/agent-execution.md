@@ -20,7 +20,7 @@ pytest -q test_case/                            -> 418 passed, 27 skipped
 ## Public surface
 
 ```
-agent/execution/
+scripts/core/execution/
     __init__.py
     models.py        — StepResult, CaseRunResult, ExecutorConfig,
                        StepStatus / CaseOutcome / OnErrorPolicy
@@ -66,7 +66,7 @@ Skip-capture paths (no `evidence.screenshot` declared) are legal:
   * `OBSERVING_AFTER → ASSERTING`       (skip CAPTURING_AFTER)
 
 The state machine rejects any move not in `TRANSITIONS`
-(`agent/execution/state_machine.py` is the single source of truth).
+(`scripts/core/execution/state_machine.py` is the single source of truth).
 
 ## OnError policies
 

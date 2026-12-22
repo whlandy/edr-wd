@@ -22,8 +22,8 @@ from __future__ import annotations
 
 def test_windows_target_integrity_all_present(monkeypatch):
     """All required Windows payload files exist on the target."""
-    from agent.lifecycle.windows import WindowsLifecycle
-    from agent.lifecycle.payload import WINDOWS_REQUIRED_FILES
+    from core.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.payload import WINDOWS_REQUIRED_FILES
 
     commands: list[str] = []
 
@@ -31,7 +31,7 @@ def test_windows_target_integrity_all_present(monkeypatch):
         commands.append(command)
         return (0, "found")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -61,7 +61,7 @@ def test_windows_target_integrity_all_present(monkeypatch):
 
 def test_windows_target_integrity_partial_missing(monkeypatch):
     """Two files missing → returns target_payload_incomplete with both names."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, command, **_kwargs):
         # Simulate server.py present but start_server.ps1 and stop_server.ps1 missing.
@@ -69,7 +69,7 @@ def test_windows_target_integrity_partial_missing(monkeypatch):
             return (0, "missing")
         return (0, "found")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -92,13 +92,13 @@ def test_windows_target_integrity_partial_missing(monkeypatch):
 
 def test_windows_target_integrity_strips_whitespace_and_lowercases(monkeypatch):
     """Verifies robust parsing of SSH output (e.g. trailing whitespace)."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         # PowerShell may emit trailing whitespace or CRLF
         return (0, "FOUND\r\n")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -115,12 +115,12 @@ def test_windows_target_integrity_strips_whitespace_and_lowercases(monkeypatch):
 
 def test_windows_task_integrity_task_missing(monkeypatch):
     """Task not registered → scheduled_task_invalid with next_action."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, "task_missing")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -141,7 +141,7 @@ def test_windows_task_integrity_task_missing(monkeypatch):
 
 def test_windows_task_integrity_action_command_mismatch(monkeypatch):
     """Task registered but Action.Command doesn't reference target_root."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (
@@ -149,7 +149,7 @@ def test_windows_task_integrity_action_command_mismatch(monkeypatch):
             "cmd=C:\\Users\\admin\\wrong-path\\start_server.ps1\nlogonType=3",
         )
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -170,7 +170,7 @@ def test_windows_task_integrity_action_command_mismatch(monkeypatch):
 
 def test_windows_task_integrity_logon_type_none(monkeypatch):
     """Task registered, command correct, but LogonType='None' rejected."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (
@@ -178,7 +178,7 @@ def test_windows_task_integrity_logon_type_none(monkeypatch):
             "cmd=C:\\edr-ga\\target\\scripts\\start_server.ps1\nlogonType=None",
         )
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -202,7 +202,7 @@ def test_windows_task_integrity_valid(monkeypatch):
     install_task.ps1 sets `-LogonType Interactive`; verify our allow-list
     accepts the actual value the install script writes.
     """
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (
@@ -210,7 +210,7 @@ def test_windows_task_integrity_valid(monkeypatch):
             "cmd=C:\\edr-ga\\target\\scripts\\start_server.ps1\nlogonType=Interactive",
         )
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -232,10 +232,10 @@ def test_windows_task_integrity_valid(monkeypatch):
 def test_windows_task_integrity_accepts_script_in_powershell_arguments(monkeypatch):
     """Export-ScheduledTask commonly puts powershell.exe in Command and the
     tracked script path in Arguments; validate the combined action."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     monkeypatch.setattr(
-        "agent.lifecycle.windows.run_ssh",
+        "core.lifecycle.windows.run_ssh",
         lambda *_args, **_kwargs: (
             0,
             "cmd=powershell.exe\n"
@@ -262,8 +262,8 @@ def test_windows_task_integrity_accepts_script_in_powershell_arguments(monkeypat
 
 def test_macos_target_integrity_all_present(monkeypatch):
     """All required macOS payload files exist on the target."""
-    from agent.lifecycle.macos import MacOSLifecycle
-    from agent.lifecycle.payload import MACOS_REQUIRED_FILES
+    from core.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.payload import MACOS_REQUIRED_FILES
 
     commands: list[str] = []
 
@@ -271,7 +271,7 @@ def test_macos_target_integrity_all_present(monkeypatch):
         commands.append(command)
         return (0, "found")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -289,14 +289,14 @@ def test_macos_target_integrity_all_present(monkeypatch):
 
 def test_macos_target_integrity_partial_missing(monkeypatch):
     """Single file (install_launch_agent.sh) missing."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     def fake_run_ssh(_ssh_cfg, command, **_kwargs):
         if "install_launch_agent.sh" in command:
             return (0, "missing")
         return (0, "found")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -316,13 +316,13 @@ def test_macos_target_integrity_partial_missing(monkeypatch):
 
 def test_macos_launchagent_integrity_plist_missing(monkeypatch):
     """plist file not present at ~/Library/LaunchAgents/<name>.plist."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         # test -f fails and short-circuits the && chain → nonzero rc, empty stdout
         return (1, "")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -342,7 +342,7 @@ def test_macos_launchagent_integrity_plist_missing(monkeypatch):
 
 def test_macos_launchagent_integrity_label_mismatch(monkeypatch):
     """plist present but Label does not match expected launch_name."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     plist_xml = """<?xml version=\"1.0\"?>
 <plist>
@@ -359,7 +359,7 @@ def test_macos_launchagent_integrity_label_mismatch(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, plist_xml)
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -378,7 +378,7 @@ def test_macos_launchagent_integrity_label_mismatch(monkeypatch):
 
 def test_macos_launchagent_label_must_match_label_field(monkeypatch):
     """The expected label appearing in another plist field is insufficient."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     plist = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
@@ -396,7 +396,7 @@ def test_macos_launchagent_label_must_match_label_field(monkeypatch):
 </plist>"""
 
     monkeypatch.setattr(
-        "agent.lifecycle.macos.run_ssh",
+        "core.lifecycle.macos.run_ssh",
         lambda *_a, **_k: (0, plist),
     )
 
@@ -415,7 +415,7 @@ def test_macos_launchagent_label_must_match_label_field(monkeypatch):
 
 def test_macos_launchagent_integrity_program_mismatch(monkeypatch):
     """plist has correct Label but ProgramArguments references wrong script."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     plist_xml = """<?xml version=\"1.0\"?>
 <plist>
@@ -432,7 +432,7 @@ def test_macos_launchagent_integrity_program_mismatch(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, plist_xml)
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -452,7 +452,7 @@ def test_macos_launchagent_integrity_program_mismatch(monkeypatch):
 
 def test_macos_launchagent_integrity_valid(monkeypatch):
     """plist has both correct Label and ProgramArguments → ok."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     plist_xml = """<?xml version=\"1.0\"?>
 <plist>
@@ -470,7 +470,7 @@ def test_macos_launchagent_integrity_valid(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, plist_xml)
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -500,13 +500,13 @@ def test_macos_launchagent_integrity_valid(monkeypatch):
 
 def test_windows_target_integrity_ssh_exception(monkeypatch):
     """run_ssh raises → target_integrity_check_failed (NOT target_payload_incomplete)."""
-    from agent.lifecycle.windows import WindowsLifecycle
-    from agent.lifecycle.payload import WINDOWS_REQUIRED_FILES
+    from core.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.payload import WINDOWS_REQUIRED_FILES
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         raise RuntimeError("connection refused: 127.0.0.1:22")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -528,12 +528,12 @@ def test_windows_target_integrity_ssh_exception(monkeypatch):
 
 def test_windows_target_integrity_ssh_nonzero_rc(monkeypatch):
     """run_ssh returns rc != 0 → target_integrity_check_failed."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (255, "permission denied (publickey)")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -551,12 +551,12 @@ def test_windows_target_integrity_ssh_nonzero_rc(monkeypatch):
 
 def test_windows_task_integrity_ssh_exception(monkeypatch):
     """Task integrity check SSH error → target_task_check_failed."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         raise TimeoutError("ssh timed out after 15s")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -576,13 +576,13 @@ def test_windows_task_integrity_ssh_exception(monkeypatch):
 
 def test_macos_target_integrity_ssh_exception(monkeypatch):
     """macOS file integrity check SSH error → target_integrity_check_failed."""
-    from agent.lifecycle.macos import MacOSLifecycle
-    from agent.lifecycle.payload import MACOS_REQUIRED_FILES
+    from core.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.payload import MACOS_REQUIRED_FILES
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         raise ConnectionError("host key verification failed")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -599,12 +599,12 @@ def test_macos_target_integrity_ssh_exception(monkeypatch):
 
 def test_macos_launchagent_integrity_ssh_exception(monkeypatch):
     """macOS plist check SSH error → target_launchagent_check_failed."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         raise RuntimeError("auth failed")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -624,12 +624,12 @@ def test_macos_launchagent_integrity_ssh_exception(monkeypatch):
 
 def test_macos_launchagent_integrity_invalid_xml(monkeypatch):
     """plist returned by plutil is not valid XML → launchagent_invalid."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, "this is not xml at all <<<>>")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -654,7 +654,7 @@ def test_macos_launchagent_integrity_tolerates_bash_c_form(monkeypatch):
     single -c argument.  Note: ';' is used (not '&&') because raw '&'
     is not a valid character in plist XML and must be escaped.
     """
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     # Future shape: one -c argument bundling cd + start script
     plist_xml = """<?xml version=\"1.0\"?>
@@ -674,7 +674,7 @@ def test_macos_launchagent_integrity_tolerates_bash_c_form(monkeypatch):
     def fake_run_ssh(_ssh_cfg, _command, **_kwargs):
         return (0, plist_xml)
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -700,7 +700,7 @@ def test_windows_target_integrity_path_with_single_quote(monkeypatch):
     break the PowerShell single-quoted string and return
     target_payload_incomplete (false negative) or even inject commands.
     """
-    from agent.lifecycle.windows import WindowsLifecycle, _ps_quote
+    from core.lifecycle.windows import WindowsLifecycle, _ps_quote
 
     # Verify the helper does the right thing
     assert _ps_quote(r"C:\Users\O'Brien\target") == "C:\\Users\\O''Brien\\target"
@@ -710,7 +710,7 @@ def test_windows_target_integrity_path_with_single_quote(monkeypatch):
         # inside the single-quoted string.
         return (0, "found")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
 
     lifecycle = WindowsLifecycle()
     cfg = {

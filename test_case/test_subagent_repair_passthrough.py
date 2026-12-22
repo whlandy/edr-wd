@@ -14,7 +14,7 @@ def _make_agent(monkeypatch, target_manager):
     The subagent must work without a real TargetConfig, so we replace the
     `config` attribute directly with a stub that exposes build_mcp_url.
     """
-    from agent.subagent.target_agent import TargetSubAgent
+    from core.subagent.target_agent import TargetSubAgent
 
     class StubConfig:
         def build_mcp_url(self, name):
@@ -43,7 +43,7 @@ def _make_agent(monkeypatch, target_manager):
 def test_ensure_running_default_repair_false_passes_through(monkeypatch):
     """ensure_running() called without repair kwarg forwards repair=False
     to target_manager.ensure_server_running."""
-    from agent.subagent import target_agent
+    from core.subagent import target_agent
 
     captured = []
 
@@ -62,7 +62,7 @@ def test_ensure_running_default_repair_false_passes_through(monkeypatch):
 
 def test_ensure_running_repair_true_forwarded(monkeypatch):
     """ensure_running(repair=True) forwards repair=True."""
-    from agent.subagent import target_agent
+    from core.subagent import target_agent
 
     captured = []
 
@@ -85,7 +85,7 @@ def test_ensure_ready_default_repair_false_passes_through(monkeypatch):
     before initialize_mcp, avoiding a pre-existing refresh_status /
     initialize_mcp recursion in target_agent (not our concern here).
     """
-    from agent.subagent import target_agent
+    from core.subagent import target_agent
 
     captured = []
 
@@ -104,7 +104,7 @@ def test_ensure_ready_default_repair_false_passes_through(monkeypatch):
 
 def test_ensure_ready_repair_true_forwarded(monkeypatch):
     """ensure_ready(repair=True) forwards repair=True to ensure_running."""
-    from agent.subagent import target_agent
+    from core.subagent import target_agent
 
     captured = []
 
@@ -125,7 +125,7 @@ def test_ensure_running_does_not_branch_on_repair_locally(monkeypatch):
     """The subagent must not introduce its own repair cascade logic.
     If ensure_server_running returns ok=False with repair=False, the
     subagent surfaces that error unchanged — no local deploy/install."""
-    from agent.subagent import target_agent
+    from core.subagent import target_agent
 
     deploy_calls = []
     install_calls = []

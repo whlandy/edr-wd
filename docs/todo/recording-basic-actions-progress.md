@@ -2,7 +2,7 @@
 
 ## 2026-11-10 用户授权 Codex 直接修复：原生点击与 A/B
 
-本轮例外授权仅覆盖本片本地修复、11.26两文件同步、MCP server重启和settingBtn开/关验证，非全面解除冻结/部署权限。报告 `result-report/trace-self-correction/20261109-2354-pointer-submission/report.md`。新增 `target/automation/native_pointer.py`（真实SendInput/固定ABI/返回计数/partial unknown），client click/click_at复用，原安全门保留；远端已备份并校验两文件，新server PID8580/Session2。已实测server坐标点击、控件点击与PowerShell对照均从菜单关闭初态打开菜单；最终菜单关闭、锁释放、无录制，EDR进程未重启。原菜单开着再次点会换HWND但仍可见，不能据toggle假设判无效果。完整语言录制/回放与设计12验收不由此宣称完成，详见报告和原件；其他WIP保留。
+本轮例外授权仅覆盖本片本地修复、11.26两文件同步、MCP server重启和settingBtn开/关验证，非全面解除冻结/部署权限。报告 `result-report/trace-self-correction/20261109-2354-pointer-submission/report.md`。新增 `scripts/target/automation/native_pointer.py`（真实SendInput/固定ABI/返回计数/partial unknown），client click/click_at复用，原安全门保留；远端已备份并校验两文件，新server PID8580/Session2。已实测server坐标点击、控件点击与PowerShell对照均从菜单关闭初态打开菜单；最终菜单关闭、锁释放、无录制，EDR进程未重启。原菜单开着再次点会换HWND但仍可见，不能据toggle假设判无效果。完整语言录制/回放与设计12验收不由此宣称完成，详见报告和原件；其他WIP保留。
 
 权威：[统一设计11 R1](../architecture/11-recording-basic-actions-usability-and-integrity-design.md)。本文件仅为执行/覆盖账本，不另立需求。
 
@@ -53,7 +53,7 @@
 ## D0 快照（2026-11-06 03:44 上海时间）
 
 - HEAD：`2292fef5aab18bffd24fa5249bf58591bb6a4ee9`；working tree 20 项 dirty（11 M + 9 未跟踪），未 stash/reset/checkout。
-- WIP 关键文件 SHA256（前12位）：agent/recording/models.py `582afe8e9d30`、agent/recording/compiler.py `5d8bd9a4e05a`、target/recording/models.py `2390ef66d3c6`、target/recording/source.py `4914fb154317`、target/recording/windows.py `2c50e94423c5`；未跟踪新增 agent/locator/menu_layout.py（B1 产物）。
+- WIP 关键文件 SHA256（前12位）：scripts/core/recording/models.py `582afe8e9d30`、scripts/core/recording/compiler.py `5d8bd9a4e05a`、scripts/target/recording/models.py `2390ef66d3c6`、scripts/target/recording/source.py `4914fb154317`、scripts/target/recording/windows.py `2c50e94423c5`；未跟踪新增 scripts/core/locator/menu_layout.py（B1 产物）。
 - F1/F2 原件固定：0046/live-REC-ec395765861244bdb27a3d976aa6e136/recording.json `eb204856ef8fe15a`；live-REC-647312e42cee49a1b01649e33d04d143/recording.json `6d8b183432878064`。0046 与 0315 材料目录完整在树。
 - stash 栈 3 条均为历史会话遗留（hermes/main），本片不动。
 - 设计/skill/coverage-gap-audit 已完整读取；0046 范围锁定不重做。

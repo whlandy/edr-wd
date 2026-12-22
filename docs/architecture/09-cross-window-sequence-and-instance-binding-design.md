@@ -18,15 +18,15 @@
 
 | 事实 | 位置/影响 |
 | --- | --- |
-| 每步 selector 已有自己的 process/root 或 titleRegex | `agent/recording/selectors.py::window_for_event`，已有跨窗口能力 |
+| 每步 selector 已有自己的 process/root 或 titleRegex | `scripts/core/recording/selectors.py::window_for_event`，已有跨窗口能力 |
 | 有 root 时 selector 通常省略 titleRegex | root-only 身份必须贯穿解析、工具参数与运行匹配 |
-| 回放通过 `focus_window_selector` 聚焦 root 窗口 | `agent/recording/mcp_runtime.py::focus_window`，不能把所有窗口类型概括为这个路径；title-only 使用另一条 session 路径 |
-| 聚焦缓存按 process/title/root 三元组命中 | `agent/recording/replay.py::_focus_for`，相同 selector 不等于同一实例，新增实例绑定后不能继续只用此缓存 |
-| manifest 以 handle 为键并原地改 closed/reopenedBy | `target/recording/windows.py::_register_window/_close_window`，末态摘要不能重建所有生命周期段 |
+| 回放通过 `focus_window_selector` 聚焦 root 窗口 | `scripts/core/recording/mcp_runtime.py::focus_window`，不能把所有窗口类型概括为这个路径；title-only 使用另一条 session 路径 |
+| 聚焦缓存按 process/title/root 三元组命中 | `scripts/core/recording/replay.py::_focus_for`，相同 selector 不等于同一实例，新增实例绑定后不能继续只用此缓存 |
+| manifest 以 handle 为键并原地改 closed/reopenedBy | `scripts/target/recording/windows.py::_register_window/_close_window`，末态摘要不能重建所有生命周期段 |
 | SHOW/HIDE/DESTROY 被投影为 opened/closed | 同文件窗口事件 hook；现有 closed 不能直接等同物理销毁，reopenedBy 也不能证明新实例 |
 | openedBy 正向来自最近动作；回溯归因源码称为 guess | `_window_transition/_claim_windows_awaiting_cause`；“存在 causalId 引用”仅证明关联，不证明直接因果 |
 | manifest 写 openedBy 在 transition 的时间归因拒绝之前 | 即使 transition 最终无绑定，manifest 也可能保留最近动作引用，不能任选一份当高可信证据 |
-| 目标已有会话内 binding/generation/tombstone | `target/windowing/models.py/registry.py/runtime.py`；可复用，但轮询遗漏的同 HWND 同属性替换仍须能力说明 |
+| 目标已有会话内 binding/generation/tombstone | `scripts/target/windowing/models.py/registry.py/runtime.py`；可复用，但轮询遗漏的同 HWND 同属性替换仍须能力说明 |
 | raw 与 golden 模型使用严格字段白名单 | 新可选字段也会被旧读取方拒绝，不能称“加字段不破坏 v1 schema” |
 
 ### 2.1 supervised_1102b 的精确结论

@@ -15,8 +15,8 @@ import base64
 
 import pytest
 
-from agent.execution import BackendUnavailable
-from agent.recording.mcp_runtime import MCPObservationProvider
+from core.execution import BackendUnavailable
+from core.recording.mcp_runtime import MCPObservationProvider
 
 pytestmark = pytest.mark.unit
 

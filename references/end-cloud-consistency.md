@@ -5,7 +5,7 @@ the Browser Use-like Skill's page reader **and** API reader on every poll.
 `EDRWDClientReader` calls `MCPObservationProvider.refresh_bundle()` on the
 locked edr-gui-automation window and passes that observation to a product-specific
 state/log extractor. Neither provider is inferred from the other; each raw
-read is normalized into `agent.consistency.Snapshot` with:
+read is normalized into `core.consistency.Snapshot` with:
 
 - `source`: `cloud` or `client`;
 - exact `device_id` and `policy_id`;

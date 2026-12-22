@@ -12,15 +12,15 @@ from datetime import datetime
 
 import pytest
 
-from agent.execution.expectations import (
+from core.execution.expectations import (
     _ReplayClock,
     evaluate_control_text_contains_time,
     render_time_pattern,
 )
-from agent.execution.models import StepStatus
-from agent.recording.compiler import compile_recording
-from agent.recording.models import RecordedStep, ReplaySelector
-from agent.recording.replay import _verifier_expectation
+from core.execution.models import StepStatus
+from core.recording.compiler import compile_recording
+from core.recording.models import RecordedStep, ReplaySelector
+from core.recording.replay import _verifier_expectation
 from target.recording.models import RawRecording, RecordingModelError
 from target.recording.session import RecordingSession
 from target.recording.models import CaptureScope
@@ -169,7 +169,7 @@ def test_a_recorded_time_assertion_survives_compilation_unchanged():
 # ── window-scoped assertions need no control identity ────────────────────────
 
 
-from agent.execution.expectations import evaluate_window_text_contains_time
+from core.execution.expectations import evaluate_window_text_contains_time
 
 
 def _window_observation(text, control_text=""):

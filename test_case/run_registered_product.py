@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from agent.products import backend_for_product, get_product_adapter, get_product_profile
+from core.products import backend_for_product, get_product_adapter, get_product_profile
 
 
 def run_registered_product_tests(client, *, profile: str,

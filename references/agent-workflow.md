@@ -8,7 +8,7 @@ deployment behavior.
 Use `TargetSubAgent` for new orchestration:
 
 ```python
-from agent.subagent import TargetSubAgent
+from core.subagent import TargetSubAgent
 
 agent = TargetSubAgent.from_name("2.26-edr-win26-win11")
 agent.ensure_running()
@@ -28,14 +28,14 @@ Avoid adding new global MCP session state outside the subagent layer.
 
 ## Manager Responsibilities
 
-- `agent/target_config.py`: config discovery, validation, URL building, auth
+- `scripts/core/target_config.py`: config discovery, validation, URL building, auth
   resolution.
-- `agent/ssh_runner.py`: Paramiko SSH command execution and SFTP for all
+- `scripts/core/ssh_runner.py`: Paramiko SSH command execution and SFTP for all
   password/key auth paths.
-- `agent/target_manager.py`: deploy, ensure, stop, restart, and health checks.
-- `agent/mcp_manager.py`: FastMCP Streamable HTTP initialize and JSON-RPC calls.
-- `agent/lifecycle/windows.py`: Windows SSH, task scheduler, and remote scripts.
-- `agent/lifecycle/macos.py`: macOS SSH, launchd, and remote scripts.
+- `scripts/core/target_manager.py`: deploy, ensure, stop, restart, and health checks.
+- `scripts/core/mcp_manager.py`: FastMCP Streamable HTTP initialize and JSON-RPC calls.
+- `scripts/core/lifecycle/windows.py`: Windows SSH, task scheduler, and remote scripts.
+- `scripts/core/lifecycle/macos.py`: macOS SSH, launchd, and remote scripts.
 
 Keep these lower-level modules backward compatible where practical.
 
@@ -57,7 +57,7 @@ After that tree is present, MCP should start through existing tracked lifecycle
 scripts and be controlled through MCP tools. Do not write temporary scripts,
 throwaway config files, copied test snippets, or helper programs onto the target
 to make a new target work. If a helper is genuinely required, add it to the repo
-under `target/scripts/`, `target/scripts/macos/`, or `target/automation/`, then
+under `scripts/target/scripts/`, `scripts/target/scripts/macos/`, or `scripts/target/automation/`, then
 deploy it with the normal `target/` sync.
 
 Allowed target-side writes:
@@ -87,7 +87,7 @@ Required order:
 
    ```bash
    python scripts/check_dependencies.py --scope agent --include-test
-   python -m agent.target_config --validate
+   python -m core.target_config --validate
    python -c "import fastmcp, paramiko, psutil, PIL, pyautogui; print('agent deps ok')"
    ```
 
@@ -97,7 +97,7 @@ Required order:
 2. Verify Paramiko SSH login and basic target identity.
 
    ```python
-   from agent import target_manager
+   from core import target_manager
    print(target_manager.probe_target("2.26-edr-win26-win11"))
    ```
 
@@ -168,7 +168,7 @@ Required order:
      host firewall must allow inbound TCP `8765`.
    - `connect_mode=tunnel`: the agent connects to `127.0.0.1:tunnel.local_port`;
      target firewall does not need to expose 8765 externally.
-   - `connect_mode=local`: MCP is local to the agent/target machine; still
+   - `connect_mode=local`: MCP is local to the scripts/core/target machine; still
      check local port ownership before starting.
 
    Windows firewall preparation for direct mode:
@@ -199,7 +199,7 @@ Required order:
 5. If port `8765` is already open, test FastMCP before restarting.
 
    ```python
-   from agent import mcp_manager, target_manager
+   from core import mcp_manager, target_manager
    print(target_manager.check_server_health("2.26-edr-win26-win11"))
    print(mcp_manager.initialize("2.26-edr-win26-win11"))
    ```
@@ -244,42 +244,42 @@ post-repair stop retry failure must return `recoverable=False`; only a completed
 repair and successful retry may be marked recoverable.
 
 `TargetSubAgent.ensure_running(repair=...)` and `ensure_ready(repair=...)` only
-forward the flag. Keep repair branching in `agent/target_manager.py`, not in the
+forward the flag. Keep repair branching in `scripts/core/target_manager.py`, not in the
 subagent or platform lifecycle backend.
 
 ## Convenience Wrappers
 
 ```bash
-bash agent/edr-ga.sh up
-bash agent/edr-ga.sh status
-bash agent/edr-ga.sh smoke --gui
-bash agent/edr-ga.sh down
-bash agent/edr-ga.sh repair
+bash scripts/core/edr-ga.sh up
+bash scripts/core/edr-ga.sh status
+bash scripts/core/edr-ga.sh smoke --gui
+bash scripts/core/edr-ga.sh down
+bash scripts/core/edr-ga.sh repair
 ```
 
-Treat `bash agent/edr-ga.sh push ...` and `agent/deploy.ps1 -Action push` as
+Treat `bash scripts/core/edr-ga.sh push ...` and `scripts/core/deploy.ps1 -Action push` as
 debug-only commands. Production synchronization must use tracked deployment or
 repair.
 
-On Windows agents, use `agent/deploy.ps1` for the same control plane.
+On Windows agents, use `scripts/core/deploy.ps1` for the same control plane.
 
 ## Target Runtime Scripts
 
 Windows lifecycle files:
 
-- `target/deploy.ps1`
-- `target/scripts/start_server.ps1`
-- `target/scripts/stop_server.ps1`
-- `target/scripts/install_task.ps1`
+- `scripts/target/deploy.ps1`
+- `scripts/target/scripts/start_server.ps1`
+- `scripts/target/scripts/stop_server.ps1`
+- `scripts/target/scripts/install_task.ps1`
 
 macOS lifecycle files:
 
-- `target/scripts/macos/start_server.sh`
-- `target/scripts/macos/stop_server.sh`
-- `target/scripts/macos/install_launch_agent.sh`
-- `target/scripts/macos/com.edr-ga.target.plist.template`
+- `scripts/target/scripts/macos/start_server.sh`
+- `scripts/target/scripts/macos/stop_server.sh`
+- `scripts/target/scripts/macos/install_launch_agent.sh`
+- `scripts/target/scripts/macos/com.edr-ga.target.plist.template`
 
-Target runtime scripts belong under `target/scripts/`, not root `scripts/`.
+Target runtime scripts belong under `scripts/target/scripts/`, not root `scripts/`.
 Root `scripts/` is for developer utilities only.
 
 ## Local Agent/Target Mode
@@ -293,7 +293,7 @@ Treat it as another target mode, not as a test shortcut.
 
 ## Tunnel Mode
 
-`agent/tunnel.py` manages local port forwarding through Paramiko. `agent/tunnel.sh`
+`scripts/core/tunnel.py` manages local port forwarding through Paramiko. `scripts/core/tunnel.sh`
 is only a compatibility wrapper around that Python entry point. Do not add
 OpenSSH or `sshpass` paths for tunnel mode.
 

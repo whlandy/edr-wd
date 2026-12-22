@@ -5,7 +5,7 @@
 - **Round**: 1 — APPROVED WITH MINOR NOTES (notes addressed).
 - **Verdict**: gate closed.
 - **Implementation**: ✅ COMPLETE and reviewed.
-- **Code**: `agent/planner/` plus the executor confirmation boundary.
+- **Code**: `scripts/core/planner/` plus the executor confirmation boundary.
 - **Tests**: `test_case/test_planner/` and confirmation integration tests.
 - **Merged branch**: `hermes-remote`
 
@@ -66,7 +66,7 @@ P3.1 design gate closes when all 5 criteria hold AND reviewer signs off.
 
 ## Out of Scope
 
-- Any new code under `agent/`, `target/`, or test directories.
+- Any new code under `scripts/core/`, `target/`, or test directories.
 - LLM-provider SDK choice.
 - Catalog bumps or signature changes.
 - Live E2E harness work.

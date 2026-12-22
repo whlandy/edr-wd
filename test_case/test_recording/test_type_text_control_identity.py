@@ -16,8 +16,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.execution.executor import AtomicExecutor, BackendUnavailable
-from agent.recording.replay import GoldenStepMaterializer
+from core.execution.executor import AtomicExecutor, BackendUnavailable
+from core.recording.replay import GoldenStepMaterializer
 
 pytestmark = pytest.mark.unit
 
@@ -48,7 +48,7 @@ def _observation():
 
 
 def test_type_text_materializes_automation_identity():
-    from agent.recording.replay import _recorded_to_atomic
+    from core.recording.replay import _recorded_to_atomic
     golden = _typing_trace({"controlType": "Edit", "automationId": "FixtureInput"},
                            "baselineaindependent-0426unique0427")
     materializer = GoldenStepMaterializer(golden)
@@ -65,7 +65,7 @@ def test_type_text_materializes_automation_identity():
 
 
 def _typing_trace(control, value):
-    from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+    from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
     return GoldenTrace(
         name="legacy identity",
         source_recording={"schema": "edr.desktop-recording/v1",
@@ -93,7 +93,7 @@ def test_type_text_falls_back_to_legacy_identity_without_automation_id():
     observation["controls"][0]["automation_id"] = None
     observation["controls"][0]["control_type"] = "Edit"
     del observation["controls"][0]["text"]  # 无 automationId 的旧控件按 name 定位
-    from agent.recording.replay import _recorded_to_atomic
+    from core.recording.replay import _recorded_to_atomic
     recorded = next(s for s in golden.steps if s.step_id == "step-0002")
     materialized = materializer(_recorded_to_atomic(recorded, 2), observation)
     assert materialized.args.get("class_name") == "WindowsForms10.EDIT.app.0.2b53634e1"

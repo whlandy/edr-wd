@@ -5,13 +5,13 @@ import runpy
 import pytest
 
 from action_dispatcher import ActionReceipt
-from agent.execution import AtomicExecutor
-from agent.recording.artifacts import write_compilation_artifacts
-from agent.recording.generate_pytest import render_conftest
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.replay import load_golden_trace
-from agent.recording.compiler import compile_recording
-from agent.recording.replay import ReplayRuntime
+from core.execution import AtomicExecutor
+from core.recording.artifacts import write_compilation_artifacts
+from core.recording.generate_pytest import render_conftest
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.replay import load_golden_trace
+from core.recording.compiler import compile_recording
+from core.recording.replay import ReplayRuntime
 from target.action_catalog import CATALOG_VERSION, catalog_digest
 from target.recording.models import RawRecording
 
@@ -134,9 +134,9 @@ def test_generated_pytest_executes_twice_in_distinct_fresh_sessions(tmp_path):
 def test_generated_fixture_selects_a_replay_mode_that_can_run_its_trace(
     tmp_path, monkeypatch, image_only, expected_mode,
 ):
-    import agent.recording.runtime as replay_runtime
-    import agent.subagent.target_agent as target_agent_module
-    import agent.target_config as target_config_module
+    import core.recording.runtime as replay_runtime
+    import core.subagent.target_agent as target_agent_module
+    import core.target_config as target_config_module
 
     class FakeConfig:
         def __init__(self, _path):

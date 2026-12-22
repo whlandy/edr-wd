@@ -28,7 +28,7 @@ actions.
 
 ### In Scope
 
-- `agent/execution/transitions.py`:
+- `scripts/core/execution/transitions.py`:
   - `classify_transition(before, after) -> TransitionResult` returning
     one of `none | control_state_change | page_navigation | modal_open
     | modal_close | window_open | window_close | window_owner_change
@@ -37,7 +37,7 @@ actions.
     ID, active window, modal role, navigation title, tree root,
     stable target survival, normalized tree digest. **Coordinates
     alone never establish a transition.**
-- `agent/execution/checkpoints.py`:
+- `scripts/core/execution/checkpoints.py`:
   - `decide_checkpoint(step, snapshot, catalog, sop_index) ->
     CheckpointDecision` returning one of `none | logical | session |
     application_state | environment_snapshot` plus the
@@ -90,7 +90,7 @@ actions.
 ### Interface And Data Requirements
 
 ```python
-# agent/execution/transitions.py
+# scripts/core/execution/transitions.py
 class TransitionKind(str, Enum):
     NONE = "none"
     CONTROL_STATE_CHANGE = "control_state_change"
@@ -112,7 +112,7 @@ class TransitionResult:
     signals: dict[str, object]  # debug aid
     confidence: str             # "high" | "medium" | "low"
 
-# agent/execution/checkpoints.py
+# scripts/core/execution/checkpoints.py
 class CheckpointKind(str, Enum):
     NONE = "none"
     LOGICAL = "logical"
@@ -167,8 +167,8 @@ def decide_checkpoint(step: AtomicTestStep,
 
 ### Deliverables
 
-- `agent/execution/transitions.py`, `agent/execution/checkpoints.py`.
-- Event-type integration in `agent/trace/events.py` (re-export
+- `scripts/core/execution/transitions.py`, `scripts/core/execution/checkpoints.py`.
+- Event-type integration in `scripts/core/trace/events.py` (re-export
   schemas).
 - Transition fixture bank under `test_case/fixtures/transitions/`.
 - Unit tests under `test_case/test_transitions/` and
@@ -197,7 +197,7 @@ and `trace.md` to reflect branches.
 
 ### In Scope
 
-- `agent/execution/recovery.py`:
+- `scripts/core/execution/recovery.py`:
   - `resume_from_checkpoint(checkpoint_id, remaining_plan) -> Branch`.
   - Branch lifecycle: `recovery_requested` → `branch_created` →
     `restore_actions_executed` → `observation_after_restore` →
@@ -258,7 +258,7 @@ and `trace.md` to reflect branches.
 ### Interface And Data Requirements
 
 ```python
-# agent/execution/recovery.py
+# scripts/core/execution/recovery.py
 class RestoreStrategy(str, Enum):
     NONE = "none"
     LOGICAL_REOBSERVE = "logical_reobserve"
@@ -320,10 +320,10 @@ class RestoreResult:
 
 ### Deliverables
 
-- `agent/execution/recovery.py`, branch metadata in
-  `agent/trace/events.py`, projection update in
-  `agent/trace/projections.py`, renderer update in
-  `agent/trace/markdown.py`.
+- `scripts/core/execution/recovery.py`, branch metadata in
+  `scripts/core/trace/events.py`, projection update in
+  `scripts/core/trace/projections.py`, renderer update in
+  `scripts/core/trace/markdown.py`.
 - SOP inverse-action registry (small) under `sops/inverse/` for
   tested strategies; existing SOPs opt-in by adding a tested inverse
   block.
@@ -352,12 +352,12 @@ results. Make reruns additive.
 
 ### In Scope
 
-- `agent/trace/runs.py`:
+- `scripts/core/trace/runs.py`:
   - `RunContext` managing `artifacts/test-runs/<run_id>/` with one
     `manifest.json` plus `cases/<safe_case_id>/attempt-<n>-<trace_id>/`.
   - Sanitize case IDs and step IDs for filenames; reject `..`,
     separators, control characters, absolute paths.
-- `agent/trace/render_report.py`:
+- `scripts/core/trace/render_report.py`:
   - `report.md` content per architecture §16.2:
     - run identity, command/source, target set, environment,
       start/end/duration
@@ -415,7 +415,7 @@ results. Make reruns additive.
 ### Interface And Data Requirements
 
 ```python
-# agent/trace/runs.py
+# scripts/core/trace/runs.py
 class RunContext:
     def __init__(self, root: Path, run_id: str): ...
     def add_case_attempt(self, case: TestCase,
@@ -423,7 +423,7 @@ class RunContext:
                          trace_id: str) -> CaseAttemptRef: ...
     def finalize(self) -> Manifest: ...
 
-# agent/trace/render_report.py
+# scripts/core/trace/render_report.py
 def render_report(run: RunContext, *,
                   attempts: list[CaseAttemptRef],
                   frozen_generated_at: str | None = None) -> str: ...
@@ -463,8 +463,8 @@ def reconcile_totals(attempts: list[CaseAttemptRef],
 
 ### Deliverables
 
-- `agent/trace/runs.py`, `agent/trace/render_report.py`,
-  `agent/trace/render_metrics.py`.
+- `scripts/core/trace/runs.py`, `scripts/core/trace/render_report.py`,
+  `scripts/core/trace/render_metrics.py`.
 - CLI entry point `scripts/run_suite.py` (or extension of
   `test_case/run_tests.py`) that produces a run directory.
 - Golden report fixture under `test_case/fixtures/run_report/`.
@@ -557,7 +557,7 @@ values. Run Windows + macOS live E2E flows.
 ### Interface And Data Requirements
 
 ```python
-# agent/limits.py
+# scripts/core/limits.py
 @dataclass(frozen=True)
 class Limits:
     max_image_bytes: int = 8 * 1024 * 1024
@@ -566,14 +566,14 @@ class Limits:
     max_trace_duration_seconds: int = 24 * 3600
     max_screenshots_per_case: int = 100
 
-# agent/redaction.py
+# scripts/core/redaction.py
 class RedactionRegistry:
     def __init__(self, rules_path: Path): ...
     def apply_text(self, text: str) -> tuple[str, list[str]]: ...
     def apply_image(self, png: bytes) -> tuple[bytes, list[str]]: ...
     def audit_artifacts(self, run_root: Path) -> AuditReport: ...
 
-# target/restart.py (or agent-side handler)
+# scripts/target/restart.py (or agent-side handler)
 def on_target_restart(trace: TraceContext) -> None: ...
 ```
 
@@ -613,7 +613,7 @@ def on_target_restart(trace: TraceContext) -> None: ...
 
 ### Deliverables
 
-- `agent/limits.py`, `agent/redaction.py`, restart handler.
+- `scripts/core/limits.py`, `scripts/core/redaction.py`, restart handler.
 - Configuration schema for limits and redaction rules.
 - Live E2E sample runs (artifacts only; not committed to source
   control).
@@ -639,7 +639,7 @@ test cases. After approval, P3 may begin.
 |------|----------------|-----------------|
 | SOPs | `sops/*.md` | Yes — read-only metadata source for checkpoint/inverse policies. P2.2 must add tested inverse blocks where applicable. |
 | Profile tests | `test_case/run_*.py`, `test_case/test_e2e/*` | Yes — E2E samples for P2.4 reuse the existing live-target harness, but P2 does not modify their test scripts. |
-| Backend ownership | `target/automation/{windows_pywinauto,macos_accessibility}.py` | Yes — ownership checks already enforce `expected_process_name` for HiSec mutations; P2.4 layers restart policy on top. |
+| Backend ownership | `scripts/target/automation/{windows_pywinauto,macos_accessibility}.py` | Yes — ownership checks already enforce `expected_process_name` for HiSec mutations; P2.4 layers restart policy on top. |
 
 No P2 piece is implemented. P2 is entirely new code that consumes the
 P0/P1 artifacts and the existing backend/SOP/test infrastructure.
@@ -647,7 +647,7 @@ P0/P1 artifacts and the existing backend/SOP/test infrastructure.
 ## Open Decisions Deferred From P0 / P1
 
 1. UUIDv7 vs ULID (still open; resolved once for all IDs).
-2. Where `target/screenshot_bytes()` lives (resolved by P1.4
+2. Where `scripts/target/screenshot_bytes()` lives (resolved by P1.4
    interface; P2 just consumes it).
 3. Image transport (base64 vs temp file) for over-threshold images —
    P2.4 must make this decision because the limit policy depends on

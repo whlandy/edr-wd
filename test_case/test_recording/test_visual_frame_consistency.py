@@ -25,9 +25,9 @@ from __future__ import annotations
 
 import pytest
 
-from agent.execution import StepMaterializationError
-from agent.recording.models import ReplaySelector
-from agent.recording.visual import SafeVisualResolver, VisualCandidate
+from core.execution import StepMaterializationError
+from core.recording.models import ReplaySelector
+from core.recording.visual import SafeVisualResolver, VisualCandidate
 
 pytestmark = pytest.mark.unit
 

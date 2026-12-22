@@ -25,8 +25,8 @@ import json
 
 import pytest
 
-from agent.recording.compiler import compile_recording
-from agent.recording.models import (GOLDEN_TRACE_SCHEMA, GOLDEN_TRACE_SCHEMA_V2,
+from core.recording.compiler import compile_recording
+from core.recording.models import (GOLDEN_TRACE_SCHEMA, GOLDEN_TRACE_SCHEMA_V2,
                                     GoldenTrace, RecordedStep, WindowSequence)
 from target.recording.models import RawRecording
 
@@ -352,7 +352,7 @@ def test_v3_execution_paths_refuse_before_any_gui_side_effect():
         def call_tool(self, name, args=None, timeout=None):
             raise AssertionError("v3 在 S3/S4 前不得有任何目标调用")
 
-    from agent.recording.runtime import build_replay_runtime
+    from core.recording.runtime import build_replay_runtime
     from target.recording.models import RecordingModelError
     with pytest.raises(RecordingModelError) as excinfo:
         build_replay_runtime(_CapableAgent(), golden,
@@ -362,7 +362,7 @@ def test_v3_execution_paths_refuse_before_any_gui_side_effect():
 
 def test_v3_compile_report_advertises_explicit_pytest_export():
     """v3 编译报告列出按需导出入口，默认只写核心产物。"""
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     import tempfile
     from pathlib import Path
     recording = _with_timeline(
@@ -509,7 +509,7 @@ def test_0747_direct_replay_and_test_case_refuse_v3():
         {"process_name": "EDRClient.exe", "window_title": "EDRClient",
          "automation_id": "btnApply", "control_type": "Button",
          "text": "应用", "fingerprint": "sha256:current"}])
-    from agent.recording.replay import replay_golden_trace, golden_to_test_case
+    from core.recording.replay import replay_golden_trace, golden_to_test_case
     from target.recording.models import RecordingModelError
     with pytest.raises(RecordingModelError) as excinfo:
         replay_golden_trace(runtime, golden)
@@ -523,7 +523,7 @@ def test_0747_artifacts_write_report_without_pytest_export():
     """v3 编译不导出 pytest 时仍保留核心报告和来源事件。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -1690,8 +1690,8 @@ def test_v3_compilation_lands_trajectory_folder_trace_and_source_map():
     独立步骤,接线不冒充发布)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.models import GoldenTrace
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.models import GoldenTrace
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -1730,7 +1730,7 @@ def test_v3_compilation_trajectory_lands_are_write_once_on_recompile():
     第一次的修订内容逐字节不动。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -1754,7 +1754,7 @@ def test_v1_compilation_keeps_flat_layout_without_trajectory_folder():
     不产 source-map——v3 门只对 v3 schema 生效。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _recording(
         [_click(1, 100, "CAUSE-1", 100)])
     result = compile_recording(recording)
@@ -1814,8 +1814,8 @@ def test_collect_recording_artifacts_lands_v3_trajectory_via_real_chain():
     import io
     import tempfile
     from pathlib import Path
-    from agent.recording.collection import collect_recording_artifacts
-    from agent.recording.models import GoldenTrace
+    from core.recording.collection import collect_recording_artifacts
+    from core.recording.models import GoldenTrace
     from types import SimpleNamespace
 
     from PIL import Image
@@ -1884,7 +1884,7 @@ def test_v3_collect_artifacts_golden_trace_field_points_to_skipped_flat_path():
     未来若有人接手该字段将在此处撞出语义差异。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -1911,7 +1911,7 @@ def _visual_assets_fixture():
     import hashlib
     import io
     from PIL import Image
-    from agent.recording.models import ReplaySelector
+    from core.recording.models import ReplaySelector
 
     png_buf = io.BytesIO()
     Image.new("RGB", (60, 40), (128, 128, 128)).save(png_buf, format="PNG")
@@ -1960,9 +1960,9 @@ def test_v3_compilation_lands_declared_visual_templates_in_trajectory_assets():
     (v1/取证消费面不回退)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.generate_pytest import safe_test_name
-    from agent.recording.models import GoldenTrace
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.generate_pytest import safe_test_name
+    from core.recording.models import GoldenTrace
 
     recording, result, cleanup_bytes, captures = _visual_assets_fixture()
     with tempfile.TemporaryDirectory() as tmp:
@@ -2014,7 +2014,7 @@ def test_v3_compilation_visual_assets_skipped_when_flat_source_missing():
     在位的 step 模板正常落单夹,证明是逐份 digest 门而非整表跳过。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
 
     recording, result, cleanup_bytes, captures = _visual_assets_fixture()
     with tempfile.TemporaryDirectory() as tmp:
@@ -2049,8 +2049,8 @@ def test_v3_compilation_visual_assets_refused_when_flat_source_tampered():
     (fail-closed 在写侧,不留给读侧补救)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.generate_pytest import safe_test_name
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.generate_pytest import safe_test_name
 
     recording, result, cleanup_bytes, captures = _visual_assets_fixture()
     with tempfile.TemporaryDirectory() as tmp:
@@ -2092,7 +2092,7 @@ def test_v3_compilation_lands_raw_sources_in_trajectory_folder():
     import io
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     from PIL import Image
 
     png_buf = io.BytesIO()
@@ -2142,7 +2142,7 @@ def test_v3_compilation_does_not_overwrite_existing_source_originals():
     materialize 场景),故直调 _persist_raw_sources 钉守卫本体。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2173,7 +2173,7 @@ def test_v1_compilation_keeps_flat_sources_without_trajectory_sources():
     v1/v2 平铺产物与 trajectories/ 面零新增——不单边改 v1 约定。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _recording(
         [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
         windows=[_MAIN])
@@ -2193,7 +2193,7 @@ def test_v3_compilation_refuses_path_escape_in_session_sources_name():
     其余落盘面照常(不因守卫崩溃)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     from target.recording.models import RawRecording
     recording = _with_timeline(
         _recording(
@@ -2225,7 +2225,7 @@ def test_v3_collection_lands_stop_receipt_in_trajectory_sources():
     import io
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     from PIL import Image
 
     png_buf = io.BytesIO()
@@ -2278,7 +2278,7 @@ def test_v3_collection_does_not_overwrite_existing_stop_receipt():
     stop-receipt.json 不覆盖(write-once,§7 审计回执不覆盖)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2302,7 +2302,7 @@ def test_v3_collection_stop_receipt_refuses_path_escape_in_session_name():
     落盘面照常(守卫只拒命名,不拒轨迹)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     from target.recording.models import RawRecording
     recording = _with_timeline(
         _recording(
@@ -2324,7 +2324,7 @@ def test_v1_compilation_keeps_flat_without_stop_receipt():
     v1/v2 平铺产物与 trajectories/ 面零新增——不单边改 v1 约定。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _recording(
         [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
         windows=[_MAIN])
@@ -2349,8 +2349,8 @@ def test_v3_stop_receipt_carries_persistence_fact_from_result_store():
     "停止/持久化/收集回执" 的第三块,落盘不冒充不加工。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.collection import collect_recording_artifacts
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.collection import collect_recording_artifacts
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2385,7 +2385,7 @@ def test_v3_stop_receipt_persistence_reflects_store_failure_not_silence():
     回执 persistence 如实带失败形状——回执不能把存储失败洗成沉默。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2409,8 +2409,8 @@ def test_v3_stop_receipt_without_result_store_fact_has_no_persistence_key():
     回执**无 persistence 键**——缺键=事实不在链上,不写 null 占位冒充。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.collection import collect_recording_artifacts
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.collection import collect_recording_artifacts
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2445,7 +2445,7 @@ def test_v3_compilation_lands_revision_views_and_readme_in_trajectory_folder():
     整夹复制后仍可读)。views 落盘后回执/原件/模板面照常(零扰动)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
 
     recording, result, _cleanup_bytes, captures = _visual_assets_fixture()
     with tempfile.TemporaryDirectory() as tmp:
@@ -2483,7 +2483,7 @@ def test_v1_compilation_keeps_flat_layout_without_views_or_readme():
     由轮次 20 用例钉住,本用例钉 views/README 措辞面)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _recording(
         [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
         windows=[_MAIN])
@@ -2512,8 +2512,8 @@ def test_v3_compilation_lands_maa_projection_in_revision_exports():
     compile-report 的 maaExport 投影照旧不回退。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.maa_export import recorder_home
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.maa_export import recorder_home
     if recorder_home() is None:
         pytest.skip("edr-cloud-recorder 不在本机:导出是环境附加产物")
 
@@ -2550,7 +2550,7 @@ def initial_projection(monkeypatch):
     With the converter installed both passes exercise real artifact production.
     Otherwise only the prerequisite first export uses a fixed click node.
     """
-    from agent.recording import maa_export
+    from core.recording import maa_export
     if maa_export.recorder_home() is None:
         def project(golden):
             step = golden["steps"]["step-0001"]
@@ -2569,8 +2569,8 @@ def test_v3_compilation_leaves_exports_empty_when_converter_absent(initial_proje
     views/README)零扰动(附加产物做不成不影响编译——maa_export 契约)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording import maa_export as maa_export_mod
+    from core.recording import artifacts as artifacts_mod
+    from core.recording import maa_export as maa_export_mod
 
     recording = _with_timeline(
         _recording(
@@ -2615,8 +2615,8 @@ def test_v1_compilation_writes_flat_maa_nodes_without_exports_face():
     v2 是否收进转换器门是头部"需用户决策",不在本片范围。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.maa_export import recorder_home
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.maa_export import recorder_home
     if recorder_home() is None:
         pytest.skip("edr-cloud-recorder 不在本机:导出是环境附加产物")
 
@@ -2650,8 +2650,8 @@ def test_v3_compilation_lands_maa_capabilities_in_revision_exports():
     import hashlib
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.maa_export import recorder_home
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.maa_export import recorder_home
     if recorder_home() is None:
         pytest.skip("edr-cloud-recorder 不在本机:导出是环境附加产物")
 
@@ -2694,7 +2694,7 @@ def test_v3_maa_capabilities_declare_bridged_nodes_and_decline_without_facts():
     (修订不可变,轮次 25/26 模式)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
 
     bridged_pipeline = {
         "$meta": {"attach": {"provenance": {"sourceSchema": "x"}}},
@@ -2780,8 +2780,8 @@ def test_v3_compilation_leaves_capabilities_absent_when_projection_absent(initia
     零扰动。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording import maa_export as maa_export_mod
+    from core.recording import artifacts as artifacts_mod
+    from core.recording import maa_export as maa_export_mod
 
     recording = _with_timeline(
         _recording(
@@ -2836,10 +2836,10 @@ def test_v3_trajectory_folder_survives_full_folder_move_and_stays_consumable():
     import shutil
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
-    from agent.recording.maa_export import recorder_home
-    from agent.recording.models import GoldenTrace
-    from agent.recording.trajectory_layout import from_manifest
+    from core.recording import artifacts as artifacts_mod
+    from core.recording.maa_export import recorder_home
+    from core.recording.models import GoldenTrace
+    from core.recording.trajectory_layout import from_manifest
 
     recording = _with_timeline(
         _recording(
@@ -2929,7 +2929,7 @@ def test_v3_compilation_skips_default_pytest_scaffold_repeat():
     """v3 按需导出 pytest，编译默认不写测试脚手架。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _with_timeline(
         _recording(
             [_click(1, 100, "CAUSE-1", 100, instance_id="RI-0001")],
@@ -2959,7 +2959,7 @@ def test_v1_compilation_keeps_pytest_scaffold_flat_files():
     (phase0 既有断言的同面钉子,减容门只作用于 v3)。"""
     import tempfile
     from pathlib import Path
-    from agent.recording import artifacts as artifacts_mod
+    from core.recording import artifacts as artifacts_mod
     recording = _recording([_click(1, 100, "CAUSE-1", 100)])
     result = compile_recording(recording)
     assert result.golden.schema != "edr.desktop-golden-trace/v3"

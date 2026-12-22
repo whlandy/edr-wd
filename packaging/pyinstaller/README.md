@@ -1,7 +1,7 @@
 # PyInstaller Packaging
 
 Builds the agent-side executable facade (`mcp.exe` on Windows, `mcp` on
-POSIX) over the repository's root `agent/` + `target/` source of truth —
+POSIX) over the repository's root `scripts/core/` + `target/` source of truth —
 no duplicated package tree (see `../DESIGN.md`).
 
 Delivered files:
@@ -9,7 +9,7 @@ Delivered files:
 ```text
 packaging/pyinstaller/
   README.md     ← this file
-  mcp.spec      ← one-file... onedir spec: entry agent/cli.py, output mcp
+  mcp.spec      ← one-file... onedir spec: entry scripts/core/cli.py, output mcp
   build.sh      ← POSIX build (output build-packaging/dist/mcp/mcp)
   build.ps1     ← Windows build (output build-packaging\dist\mcp\mcp.exe)
   smoke.sh      ← POSIX smoke checks
@@ -18,7 +18,7 @@ packaging/pyinstaller/
 
 ## Spec contract (mcp.spec)
 
-- entry point: `agent/cli.py` — the same `edr-ga` console-script `main`.
+- entry point: `scripts/core/cli.py` — the same `edr-ga` console-script `main`.
 - output name: `mcp` (Windows bootloader appends `.exe`), onedir COLLECT
   layout so bundle contents stay auditable before a release.
 - paths derive from `SPECPATH` — no drive-letter literals.
@@ -31,8 +31,8 @@ packaging/pyinstaller/
     `test_case/test_recording/test_packaging_contract.py`).
   - `config/targets.example.json` — documentation-only example.
 - `hiddenimports` covers the importlib-based factories
-  (`agent.lifecycle.{windows,macos}` via `get_lifecycle`) and lazy imports
-  (`agent.recording.maa_export`, `agent.recording.generate_pytest`).
+  (`core.lifecycle.{windows,macos}` via `get_lifecycle`) and lazy imports
+  (`core.recording.maa_export`, `core.recording.generate_pytest`).
 - `excludes` drops target-side-only GUI deps (`pywinauto`, `PyAutoGUI`,
   `tkinter`, `pyobjc`) that agent code references only inside generated
   remote verification commands — never as module imports. Pillow stays
@@ -62,7 +62,7 @@ Build outputs go to `build-packaging/` (gitignored) — never the repo root.
    without any deploy/install attempt.
 4. `products` lists built-in product profiles offline.
 5. bundle exclusions: no `targets.local.json`, logs, pid files, `.git`,
-   `__pycache__`, or `target/tests` in the output.
+   `__pycache__`, or `scripts/target/tests` in the output.
 
 ## CI
 
@@ -86,8 +86,8 @@ project standardizes on `uv` for release builds.
 ## What this does NOT do
 
 - No auto-deploy or auto-install from normal CLI/tool paths. `deploy` and
-  `install` remain explicit write commands of `agent/cli.py`.
+  `install` remain explicit write commands of `scripts/core/cli.py`.
 - No local credentials in the bundle; `config/targets.local.json` is
   filtered by construction.
-- No duplicate `agent/`/`target/` source trees; the spec imports the repo
+- No duplicate `scripts/core/`/`target/` source trees; the spec imports the repo
   source of truth at build time.

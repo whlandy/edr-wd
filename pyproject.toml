@@ -24,10 +24,10 @@ dependencies = [
 test = ["pytest>=8.0", "pytest-asyncio>=0.21", "jsonschema>=4.0", "httpx>=0.27"]
 
 [tool.pytest.ini_options]
-# Add `target/` and `agent/` to sys.path so test files can use
+# Add `scripts/target/` and `scripts/core/` to sys.path so test files can use
 # `import action_dispatcher`, `from execution import ...`, etc.
 # (P2.1 review issue #6 — tests should not mutate sys.path).
-pythonpath = ["target", "agent", "."]
+pythonpath = ["scripts/target", "scripts/core", "scripts", "."]
 testpaths = ["test_case"]
 asyncio_mode = "auto"
 addopts = "-m 'unit and not regression'"
@@ -39,9 +39,9 @@ markers = [
 ]
 
 [project.scripts]
-edr-ga = "agent.cli:main"
-edr-gui-automation = "agent.cli:main"
-edr-ga-config = "agent.target_config:main"
+edr-ga = "core.cli:main"
+edr-gui-automation = "core.cli:main"
+edr-ga-config = "core.target_config:main"
 edr-ga-target = "target.server:main"
 
 [build-system]
@@ -49,4 +49,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["agent", "target", "test_case"]
+packages = ["scripts/core", "scripts/target", "test_case"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"scripts/legacy_workflow.py" = "agent/recording/python_script.py"
+"config/targets.example.json" = "core/assets/targets.example.json"
+"config/targets.schema.json" = "core/assets/targets.schema.json"

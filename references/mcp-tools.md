@@ -5,10 +5,10 @@ capabilities.
 
 ## Server And Transport
 
-`target/server.py` registers the FastMCP server. Agent-side MCP calls go
-through `agent/mcp_manager.py` and `TargetSubAgent.call_tool()`. Agent-target
+`scripts/target/server.py` registers the FastMCP server. Agent-side MCP calls go
+through `scripts/core/mcp_manager.py` and `TargetSubAgent.call_tool()`. Agent-target
 SSH command execution and file transfer go through Paramiko in
-`agent/ssh_runner.py`.
+`scripts/core/ssh_runner.py`.
 
 Before deploying or restarting MCP, preflight the full Python runtime:
 

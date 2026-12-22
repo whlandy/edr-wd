@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from agent import cli
+from core import cli
 
 
 class _FakeAgent:

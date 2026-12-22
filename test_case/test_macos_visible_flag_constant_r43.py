@@ -34,7 +34,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round43"
-SOURCE = REPO / "target" / "automation" / "macos_accessibility.py"
+SOURCE = REPO / "scripts/target" / "automation" / "macos_accessibility.py"
 
 
 def _listed_windows():

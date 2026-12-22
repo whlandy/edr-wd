@@ -44,16 +44,16 @@ def _forbid_ssh(monkeypatch):
             "local-mode ensure must not call run_ssh; got: %r" % (command,)
         )
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fail_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fail_ssh)
     return calls
 
 
 def test_local_mode_ensure_does_not_use_ssh_when_port_closed(monkeypatch):
     """Port down on a local target: no SSH, structured local result."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     monkeypatch.setattr(
-        "agent.lifecycle.macos._is_port_listening", lambda *a, **k: False
+        "core.lifecycle.macos._is_port_listening", lambda *a, **k: False
     )
     calls = _forbid_ssh(monkeypatch)
 
@@ -70,10 +70,10 @@ def test_local_mode_ensure_does_not_use_ssh_when_port_closed(monkeypatch):
 
 def test_local_mode_ensure_accepts_missing_ssh_block(monkeypatch):
     """A local target with no 'ssh' key must not raise KeyError('ssh')."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     monkeypatch.setattr(
-        "agent.lifecycle.macos._is_port_listening", lambda *a, **k: False
+        "core.lifecycle.macos._is_port_listening", lambda *a, **k: False
     )
     _forbid_ssh(monkeypatch)
 

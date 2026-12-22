@@ -3,7 +3,7 @@
 import json
 from types import SimpleNamespace
 
-from agent import cli
+from core import cli
 
 
 class _FakeAgent:

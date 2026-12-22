@@ -27,8 +27,8 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.compiler import compile_recording
-from agent.recording.models import GoldenTrace
+from core.recording.compiler import compile_recording
+from core.recording.models import GoldenTrace
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,
@@ -164,7 +164,7 @@ def _fake_os_with_language(monkeypatch, language_text):
 def test_language_changed_after_menu_click_passes(monkeypatch, tmp_path):
     """正例:菜单点击恰一次注入当前语言项(Idioma),语言结果控件实况
     French == 期望 → 严格 pass 推进(latched=False)。"""
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     import target.server as server
 
@@ -189,7 +189,7 @@ def test_receipt_ok_language_unchanged_fails_and_latches(monkeypatch, tmp_path):
     """反例(本片反例):receipt ok 但语言未变 → control_text_equals
     failed(expected=French, actual=English)→ fail 锁存、durable 断言
     引用记录真实差值;窗口存在不代替结果。"""
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     import target.server as server
 
@@ -230,7 +230,7 @@ def test_expected_value_is_recorded_declaration_not_learned(monkeypatch,
     (French)时 pass;实测非期望值(English)时 fail——同一份 golden、
     期望恒为录制期 French,不随实测输出改变(§9 C11 行:"不根据实测
     输出学习期望")。"""
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     import target.server as server
 

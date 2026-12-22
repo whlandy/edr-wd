@@ -19,7 +19,7 @@ The detailed unit tests for cascade semantics live in
 `test_cleanup_cascade.py`. The detailed unit tests for escape
 live in `test_markdown_escape.py`. This file is the acceptance
 suite — it verifies FR-level end-to-end behavior across the
-agent/trace pipeline.
+scripts/core/trace pipeline.
 
 Run:
     cd /Users/edr-test/edr-ga
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.trace import (
+from core.trace import (
     ManifestCorruptError,
     ManifestMissingError,
     ReconciliationError,
@@ -44,7 +44,7 @@ from agent.trace import (
     sanitize_identifier,
     write_run_report,
 )
-from agent.trace.runs import (
+from core.trace.runs import (
     CaseAttemptRef,
     InvalidStateTransitionError,
     MetricKeyForbiddenError,
@@ -146,7 +146,7 @@ class TestFR02Reconciliation:
     do not sum to the headline totals."""
 
     def test_e2e_totals_match_no_raise(self, tmp_path: Path):
-        from agent.trace import reconcile_totals, Totals
+        from core.trace import reconcile_totals, Totals
         t = Totals(passed=2, failed=1, blocked=0, skipped=0)
         per_case = [
             {"terminal_status": "passed"},
@@ -156,7 +156,7 @@ class TestFR02Reconciliation:
         reconcile_totals(per_case, t)  # No raise
 
     def test_e2e_totals_mismatch_raises(self, tmp_path: Path):
-        from agent.trace import reconcile_totals, Totals
+        from core.trace import reconcile_totals, Totals
         t = Totals(passed=2, failed=1, blocked=0, skipped=0)
         per_case = [
             {"terminal_status": "passed"},
@@ -319,7 +319,7 @@ class TestFR07CleanupCascadeImplemented:
 
     Detailed unit tests for the cascade rule live in
     `test_cleanup_cascade.py`. This file verifies the FR-level
-    end-to-end behavior across the agent/trace pipeline.
+    end-to-end behavior across the scripts/core/trace pipeline.
     """
 
     def test_fr07_cleanup_cascade_implemented_remove_deferred_marker(
@@ -331,9 +331,9 @@ class TestFR07CleanupCascadeImplemented:
         If you can read this and the P2.3.D deferred class no longer
         exists, FR-P2.3-07 is implemented (D11 + D12 + D13 satisfied).
         """
-        import agent.trace.runs  # noqa: F401  (import check)
+        import core.trace.runs  # noqa: F401  (import check)
         # Real verification: cascade rule applied end-to-end.
-        from agent.trace.cleanup_cascade import compute_display_status
+        from core.trace.cleanup_cascade import compute_display_status
         m = {
             "terminal_status": "passed",
             "cleanup_status": "failed",
@@ -352,13 +352,13 @@ class TestFR07CleanupCascadeImplemented:
         """P2.3-era manifest without cleanup_* fields → no cascade (D13)."""
         # This is the same scenario as P2.4.C test, but at FR level.
         m = {"terminal_status": "passed"}
-        from agent.trace.cleanup_cascade import compute_display_status
+        from core.trace.cleanup_cascade import compute_display_status
         assert compute_display_status(m) == "passed"
 
     def test_cleanup_status_persisted_in_manifest_on_disk(self) -> None:
         """cleanup_status round-trips through ManifestRecord (P2.4.B
         → P2.4.A wiring)."""
-        from agent.trace.manifest import IntegrityReport, ManifestRecord
+        from core.trace.manifest import IntegrityReport, ManifestRecord
         m = ManifestRecord(
             trace_id="trace_test",
             branch_heads=(),
@@ -373,7 +373,7 @@ class TestFR07CleanupCascadeImplemented:
         assert d["cleanup_status"] == "failed"
         assert d["cleanup_outcome_critical"] is True
         # Module-level from_dict (not classmethod).
-        from agent.trace.manifest import from_dict as manifest_from_dict
+        from core.trace.manifest import from_dict as manifest_from_dict
         m2 = manifest_from_dict(d)
         assert m2.cleanup_status == "failed"
         assert m2.cleanup_outcome_critical is True
@@ -678,13 +678,13 @@ class TestFR10MarkdownEscape:
     break markdown table structure.
 
     Implementation: `escape_markdown()` helper in
-    `agent.trace.markdown_escape`, wired into `render_report` at all
+    `core.trace.markdown_escape`, wired into `render_report` at all
     user-controlled value points (per-case table, failures section,
     cleanup warnings).
 
     Detailed unit tests for `escape_markdown` live in
     `test_markdown_escape.py`. This file verifies the FR-level
-    end-to-end behavior across the agent/trace pipeline.
+    end-to-end behavior across the scripts/core/trace pipeline.
     """
 
     def test_pipe_in_trace_id_does_not_break_table(
@@ -692,8 +692,8 @@ class TestFR10MarkdownEscape:
     ) -> None:
         """A pipe in trace_id is escaped in markdown table cells."""
         import json
-        from agent.trace.runs import CaseAttemptRef, RunContext
-        from agent.trace.render_report import render_report
+        from core.trace.runs import CaseAttemptRef, RunContext
+        from core.trace.render_report import render_report
 
         run_dir = tmp_path / "run_test"
         run_dir.mkdir()
@@ -740,8 +740,8 @@ class TestFR10MarkdownEscape:
     ) -> None:
         """A backtick in safe_case_id is escaped."""
         import json
-        from agent.trace.runs import CaseAttemptRef, RunContext
-        from agent.trace.render_report import render_report
+        from core.trace.runs import CaseAttemptRef, RunContext
+        from core.trace.render_report import render_report
 
         run_dir = tmp_path / "run_test"
         run_dir.mkdir()
@@ -783,7 +783,7 @@ class TestFR10MarkdownEscape:
 
     def test_renderer_generated_text_not_escaped(self) -> None:
         """Headings, table syntax, status enums are NOT escaped."""
-        from agent.trace.markdown_escape import escape_markdown
+        from core.trace.markdown_escape import escape_markdown
         # Sanity: renderer-generated strings should NOT flow through
         # escape_markdown — verify the helper is selective by
         # checking that simple ASCII text passes through unchanged.
@@ -799,9 +799,9 @@ class TestFR10MarkdownEscape:
         escape behavior. Escape is a pure function of input.
         """
         import json
-        from agent.trace.runs import CaseAttemptRef, RunContext
-        from agent.trace.render_report import render_report
-        from agent.trace.markdown_escape import escape_markdown
+        from core.trace.runs import CaseAttemptRef, RunContext
+        from core.trace.render_report import render_report
+        from core.trace.markdown_escape import escape_markdown
 
         run_dir = tmp_path / "run_test"
         run_dir.mkdir()

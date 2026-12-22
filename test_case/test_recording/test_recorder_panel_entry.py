@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.ui_bridge import UIBridgeError, run_recording_ui_bridge
+from core.recording.ui_bridge import UIBridgeError, run_recording_ui_bridge
 from target.recording.models import RecordingModelError
 from target.recording.service import RecordingService
 from target.recording.ui_controller import RecorderUIController, RecorderPanelHost

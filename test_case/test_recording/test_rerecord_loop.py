@@ -24,9 +24,9 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.compiler import compile_recording
-from agent.recording.step_plan import extract_step_plan
-from agent.recording.rerecord_loop import (
+from core.recording.compiler import compile_recording
+from core.recording.step_plan import extract_step_plan
+from core.recording.rerecord_loop import (
     RECEIPT_UNKNOWN,
     RerecordStageError,
     RerecordJob,
@@ -657,7 +657,7 @@ def test_r06_stop_persistence_failure_blocks_compile_and_replay(
     service = _make_service(resolver, store, tmp_path)
     dispatcher = _RecordingDispatcher()
     compile_calls: list = []
-    import agent.recording.rerecord_loop as loop_module
+    import core.recording.rerecord_loop as loop_module
 
     real_compile = loop_module.compile_recording
 
@@ -797,7 +797,7 @@ def test_unready_compile_stops_before_replay(tmp_path, monkeypatch):
     """不可造证反例: 新 compile 不 ready(弱身份无法就绪的等价变异)→
     阶段停在 fresh_compile,不进入回放,结论 unrecovered(如实)。"""
     from target.windowing.attempt_ledger import AttemptLedger
-    import agent.recording.rerecord_loop as loop_module
+    import core.recording.rerecord_loop as loop_module
     import copy as _copy
 
     plan = _original_failed_plan(tmp_path)
@@ -865,7 +865,7 @@ def test_r08_validation_replay_language_unchanged_fails(tmp_path,
     from test_trace_repair_pipeline import _lang_recording
     from target.windowing.attempt_ledger import AttemptLedger
     from target.recording.models import RawRecording
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     plan = _original_failed_plan(tmp_path)
     resolver = _Resolver(language_value="English")
     store = RecordingResultStore(tmp_path / "result-store")

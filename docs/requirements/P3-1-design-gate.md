@@ -54,7 +54,7 @@ same 5-part contract form.
 
 **Does NOT lock:**
 
-- Module names (`agent/planner/catalog_view.py` etc.) — the
+- Module names (`scripts/core/planner/catalog_view.py` etc.) — the
   spec names these but P3.1 may reorganise.
 - LLM provider SDK choice (P3.1 must work with any provider
   that supports structured output; the provider itself is

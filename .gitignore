@@ -4,22 +4,22 @@
 *.log
 *.log.*
 logs/
-target/logs/
-target/server.log
-target/server.pid
+scripts/target/logs/
+scripts/target/server.log
+scripts/target/server.pid
 /tmp/
-target/tmp/*
-!target/tmp/.gitkeep
-!target/tmp/screenshots/
-target/tmp/screenshots/*
-!target/tmp/screenshots/.gitkeep
+scripts/target/tmp/*
+!scripts/target/tmp/.gitkeep
+!scripts/target/tmp/screenshots/
+scripts/target/tmp/screenshots/*
+!scripts/target/tmp/screenshots/.gitkeep
 
 # Local config (contains real passwords / credentials)
 config/targets.local.json
 config/targets.json
 config/test_machines.json
-target/config.json
-target/config/test_machines.json
+scripts/target/config.json
+scripts/target/config/test_machines.json
 .env
 .env.*
 *.local.json
@@ -51,7 +51,7 @@ result-report/
 scripts/macos/
 
 # Local macOS helper build artifacts
-target/scripts/macos/click_security_center
+scripts/target/scripts/macos/click_security_center
 
 # Recording outputs: captures of a live target desktop, not source.
 recordings/

@@ -54,7 +54,7 @@ Desktop prototype paths reviewed:
 - `SKILL.md`
 - `references/widget-info.md`
 
-The current mainline remains the root-level `agent/` + `target/` implementation
+The current mainline remains the root-level `scripts/core/` + `target/` implementation
 with explicit deploy/install and no implicit target-side script writes during
 normal connect/test/E2E/SOP flows.
 
@@ -108,7 +108,7 @@ Required design:
 
 The desktop prototype contains both:
 
-- root-level `agent/` and `target/`
+- root-level `scripts/core/` and `target/`
 - package-level `src/mcp_edr_ga/agent/`, `src/mcp_edr_ga/target/`,
   `src/mcp_edr_ga/server/`
 
@@ -122,7 +122,7 @@ Risk:
 Required design:
 
 - choose one source of truth before package migration.
-- short-term: keep root `agent/` + `target/` as source of truth.
+- short-term: keep root `scripts/core/` + `target/` as source of truth.
 - package build should either import/adapt root modules or migrate in one
   controlled branch with parity tests.
 - do not keep long-lived duplicate implementations.
@@ -331,7 +331,7 @@ Target outcomes:
 Packaging should not initially:
 
 - auto-deploy target payloads from a relay proxy call.
-- replace root `agent/` + `target/` implementations with duplicate package
+- replace root `scripts/core/` + `target/` implementations with duplicate package
   copies.
 - package local credentials, screenshots, logs, or config.
 

@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # noqa: BLE001 - entry point must stay readable
         print(f"未能打开录制面板：{exc}")
         print("启动指引：确认目标服务在运行（或其隧道端口可达）后重试本脚本；")
-        print("也可在 Agent 侧使用 `python3 -m agent.cli --target <t> record ui`。")
+        print("也可在 Agent 侧使用 `python3 -m core.cli --target <t> record ui`。")
         return 1
 
 

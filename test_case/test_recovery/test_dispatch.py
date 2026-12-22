@@ -15,7 +15,7 @@ from typing import Mapping
 
 import pytest
 
-from agent.execution.recovery import (
+from core.execution.recovery import (
     FailureContext,
     RecoveryErrorCode,
     RecoveryPlan,
@@ -24,22 +24,22 @@ from agent.execution.recovery import (
     RestoreResult,
     RestoreStrategy,
 )
-from agent.execution.recovery_events import (
+from core.execution.recovery_events import (
     RecoveryRequestedPayload,
     RequestedEvent,
     make_recovery_requested_event,
     make_recovery_result_event,
 )
-from agent.execution.restore_dispatch import (
+from core.execution.restore_dispatch import (
     ProcessRestartHandler,
     ReconnectHandler,
     RedriveHandler,
     ReobserveReplanHandler,
     RestoreDispatch,
 )
-from agent.execution.trace_adapter import TraceStoreAdapter
-from agent.trace.events import EventType
-from agent.trace.store import TraceStore
+from core.execution.trace_adapter import TraceStoreAdapter
+from core.trace.events import EventType
+from core.trace.store import TraceStore
 
 
 # ---------------------------------------------------------------------------

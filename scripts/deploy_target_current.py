@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent.ssh_runner import _paramiko_connect, run_ssh
+from core.ssh_runner import _paramiko_connect, run_ssh
 
 cfg = json.loads(
     (ROOT / 'config/targets.local.json').read_text()
@@ -50,9 +50,9 @@ def main() -> int:
 
     # 2. file set: tracked + untracked target/**.py (and needed data files)
     tracked = subprocess.check_output(
-        ['git', 'ls-files', '--', 'target'], cwd=ROOT, text=True).splitlines()
+        ['git', 'ls-files', '--', 'scripts/target'], cwd=ROOT, text=True).splitlines()
     untracked = subprocess.check_output(
-        ['git', 'ls-files', '--others', '--exclude-standard', '--', 'target'],
+        ['git', 'ls-files', '--others', '--exclude-standard', '--', 'scripts/target'],
         cwd=ROOT, text=True).splitlines()
     files = sorted(set(tracked) | set(untracked))
     files = [f for f in files if f.endswith(
@@ -64,7 +64,7 @@ def main() -> int:
     try:
         for relative in files:
             source = ROOT / relative
-            destination = remote + '/' + relative.removeprefix('target/')
+            destination = remote + '/' + relative.removeprefix('scripts/target/')
             parent = destination.rsplit('/', 1)[0]
             parts = parent.split('/')
             for i in range(2, len(parts) + 1):
@@ -91,10 +91,10 @@ def main() -> int:
         'at': stamp, 'files': manifest,
     }, ensure_ascii=False, indent=1), encoding='utf-8')
     new_modules = [f for f in manifest
-                   if f in ('target/windowing/binding.py',
-                            'target/windowing/attempt_ledger.py',
-                            'target/windowing/effect_gate.py',
-                            'target/windowing/report_view.py')]
+                   if f in ('scripts/target/windowing/binding.py',
+                            'scripts/target/windowing/attempt_ledger.py',
+                            'scripts/target/windowing/effect_gate.py',
+                            'scripts/target/windowing/report_view.py')]
     print(json.dumps({
         'uploaded': len(manifest),
         'new_s3_s4_modules_deployed': new_modules,

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.artifacts import write_compilation_artifacts
-from agent.recording.case_memory import CaseMemory, _immutable
-from agent.recording.compiler import compile_recording
+from core.recording.artifacts import write_compilation_artifacts
+from core.recording.case_memory import CaseMemory, _immutable
+from core.recording.compiler import compile_recording
 from test_case.test_recording import test_golden_v3_window_sequence as fixtures
 
 pytestmark = pytest.mark.unit
@@ -185,7 +185,7 @@ def test_index_does_not_store_labels_arguments_credentials(tmp_path):
 
 
 def test_case_memory_cli_offline_no_target(tmp_path, capsys):
-    from agent.cli import main
+    from core.cli import main
     a = _make(tmp_path)
     assert main(["memory", "--record-root", str(tmp_path), "search", "ready"]) == 0
     result = json.loads(capsys.readouterr().out)
@@ -194,7 +194,7 @@ def test_case_memory_cli_offline_no_target(tmp_path, capsys):
 
 
 def test_cli_replay_hook_reads_saved_summary_without_dispatch(tmp_path):
-    from agent.cli import _remember_v3_run
+    from core.cli import _remember_v3_run
     art = _make(tmp_path)
     ledger = art.trajectory_root / "runs" / "RUN-one"
     ledger.mkdir(parents=True)

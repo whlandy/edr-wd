@@ -30,7 +30,7 @@ from typing import Any, Mapping
 
 import pytest
 
-from agent.planner.prompt import (
+from core.planner.prompt import (
     PLANNER_PROMPT_TEMPLATE_VERSION,
     PromptTransport,
     RenderedPrompt,
@@ -45,7 +45,7 @@ from agent.planner.prompt import (
 )
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -158,7 +158,7 @@ class TestEscapeForTransport:
     """
 
     def test_markdown_uses_escape_markdown(self) -> None:
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         # Pipe must be escaped.
         assert (
             _escape_for_transport("a|b", PromptTransport.MARKDOWN)
@@ -166,14 +166,14 @@ class TestEscapeForTransport:
         )
 
     def test_json_uses_json_dumps_inner(self) -> None:
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         # JSON transport: surrounding quotes are stripped, so
         # json.dumps("a\"b") = '"a\"b"' → "a\"b".
         out = _escape_for_transport('a"b', PromptTransport.JSON)
         assert out == 'a\\"b'
 
     def test_structured_returns_verbatim(self) -> None:
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         # Structured-output-schema transport: no escape.
         assert (
             _escape_for_transport("a|b\"c", PromptTransport.STRUCTURED)
@@ -181,14 +181,14 @@ class TestEscapeForTransport:
         )
 
     def test_plain_strips_control_chars(self) -> None:
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         assert (
             _escape_for_transport("a\nb", PromptTransport.PLAIN)
             == "a b"
         )
 
     def test_non_enum_transport_rejected(self) -> None:
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         with pytest.raises(TypeError, match="PromptTransport"):
             _escape_for_transport("x", "markdown")  # type: ignore[arg-type]
 
@@ -433,15 +433,15 @@ class TestAuditPrompt:
         assert audit_prompt("hello world", registry=None) == []
 
     def test_clean_prompt_no_matches(self) -> None:
-        from agent.redaction import default_registry
+        from core.redaction import default_registry
         registry = default_registry()
         result = audit_prompt("just plain text", registry=registry)
         assert result == []
 
     def test_secret_in_prompt_detected(self) -> None:
         # Build a registry that flags AWS access keys.
-        from agent.redaction import RedactionRegistry
-        from agent.trace.redaction import TextRule
+        from core.redaction import RedactionRegistry
+        from core.trace.redaction import TextRule
         registry = RedactionRegistry(
             rules=(
                 TextRule(
@@ -506,7 +506,7 @@ class TestSanitisationBoundaries:
         # Verify by passing the same input through each and
         # checking outputs are distinct (for inputs containing
         # escape-significant characters).
-        from agent.planner.prompt import _escape_for_transport
+        from core.planner.prompt import _escape_for_transport
         s = "a|b`c\"d\ne"
 
         md = _escape_for_transport(s, PromptTransport.MARKDOWN)
@@ -539,13 +539,13 @@ class TestLayerBoundary:
 
       * Pure policy (no I/O, no LLM dispatch, no mutation).
       * No executor / catalog-write / persistence imports.
-      * Reuses ``escape_markdown`` from ``agent.trace``
+      * Reuses ``escape_markdown`` from ``core.trace``
         (a low-level primitive) but does NOT call into the
         trace rendering pipeline.
     """
 
     def test_no_llm_dispatch(self) -> None:
-        import agent.planner.prompt as mod
+        import core.planner.prompt as mod
         src = open(mod.__file__).read()
         # No network or LLM SDK imports.
         for forbidden in (
@@ -557,7 +557,7 @@ class TestLayerBoundary:
             )
 
     def test_no_persistence_writes(self) -> None:
-        import agent.planner.prompt as mod
+        import core.planner.prompt as mod
         src = open(mod.__file__).read()
         # No filesystem writes, no persistence calls.
         for forbidden in ("pathlib", "open(", "write_text", ".write("):
@@ -566,14 +566,14 @@ class TestLayerBoundary:
             )
 
     def test_no_executor_import(self) -> None:
-        import agent.planner.prompt as mod
+        import core.planner.prompt as mod
         src = open(mod.__file__).read()
         # The planner prompt must NOT depend on the executor;
         # they are separate layers.
         for forbidden in (
-            "agent.execution.executor",
-            "agent.execution.atomic",
-            "agent.execution.confirmation",
+            "core.execution.executor",
+            "core.execution.atomic",
+            "core.execution.confirmation",
             "target.action_dispatcher",
         ):
             assert forbidden not in src, (

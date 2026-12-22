@@ -1,9 +1,11 @@
 # Target Config Reference
 
 Use this reference when adding a target, changing `connect_mode`, or editing
-`agent/target_config.py`.
+`scripts/core/target_config.py`.
 
 ## Config Discovery
+
+In the published Skill, the example and JSON schema live under `assets/`. In the source checkout they live under `config/`. Pass the private file explicitly with `--config` when using an installed CLI.
 
 `TargetConfig` loads runtime config in this order:
 
@@ -153,7 +155,7 @@ decide from the active target.
 ## Python Runtime Preconditions
 
 The configured `windows.python_path` or `macos.python_path` must point to the
-same Python runtime that will start `target/server.py`. Before deployment or
+same Python runtime that will start `scripts/target/server.py`. Before deployment or
 startup, verify that runtime can import the full target dependency set:
 
 ```bash
@@ -196,8 +198,8 @@ Set `app_profile` to any installed descriptor for that platform, for example
 and `edr-ga config --validate` to check the selection. `edr-ga --target TARGET
 open-app` uses the selected product, while `--profile ID` overrides it for one
 call. For a new product, add an entry to the single reviewed catalog
-`target/product_specs/apps.json` and deploy that tracked file to the target before
-running; see [`target/product_specs/README.md`](../target/product_specs/README.md).
+`scripts/target/product_specs/apps.json` and deploy that tracked file to the target before
+running; see [`scripts/target/product_specs/README.md`](../scripts/target/product_specs/README.md).
 
 Do not silently run Windows HiSec tests against a macOS target. If a live backend
 does not match the configured profile, fail clearly or route only through the

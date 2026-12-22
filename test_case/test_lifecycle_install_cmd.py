@@ -16,7 +16,7 @@ from __future__ import annotations
 
 
 def _capture_install(monkeypatch):
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     commands: list[str] = []
 
@@ -27,8 +27,8 @@ def _capture_install(monkeypatch):
     def fake_scp_to(_ssh_cfg, _local, _remote, **_kwargs):
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.scp_to", fake_scp_to)
     lifecycle = WindowsLifecycle()
     monkeypatch.setattr(lifecycle, "probe", lambda _cfg: {"ok": True})
     return lifecycle, commands
@@ -83,7 +83,7 @@ def test_install_file_path_is_pure_backslash_windows_path(monkeypatch):
 
 
 def test_install_missing_python_does_not_upload_or_register_task(monkeypatch):
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     lifecycle = WindowsLifecycle()
     monkeypatch.setattr(lifecycle, "probe", lambda _cfg: {
@@ -94,8 +94,8 @@ def test_install_missing_python_does_not_upload_or_register_task(monkeypatch):
     def forbidden(*_args, **_kwargs):
         raise AssertionError("install must not upload or register before preflight")
 
-    monkeypatch.setattr("agent.lifecycle.windows.scp_to", forbidden)
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", forbidden)
+    monkeypatch.setattr("core.lifecycle.windows.scp_to", forbidden)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", forbidden)
 
     result = lifecycle.install({
         "ssh": {"host": "127.0.0.1"},

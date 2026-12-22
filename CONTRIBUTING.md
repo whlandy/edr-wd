@@ -39,13 +39,13 @@ python scripts/redact_config.py config/targets.local.json --strict
 - `host / user / root / target_root / python_path / *_url` 用 stable SHA1 prefix (`h_xxxxxxxx`)
 - 其它结构保留，方便 review schema 正确性
 
-**严禁**使用 `cat / less / head / jq` 直接打开 `config/targets.local.json`、`config/targets.json`、`config/test_machines.json`、`target/config.json`。**严禁**在终端 / commit message / PR 描述里复述这些文件的内容。
+**严禁**使用 `cat / less / head / jq` 直接打开 `config/targets.local.json`、`config/targets.json`、`config/test_machines.json`、`scripts/target/config.json`。**严禁**在终端 / commit message / PR 描述里复述这些文件的内容。
 
 CI / pre-commit 应在每次提交前跑：
 
 ```bash
 git grep -IlE "170\\.170\\.11\\.26|[w]hl@123|C:\\\\Users\\\\admin|sshpass -p '[A-Za-z0-9]+'" -- .
-git ls-files config/targets.local.json config/test_machines.json target/config.json
+git ls-files config/targets.local.json config/test_machines.json scripts/target/config.json
 ```
 
 第一条命令只列出命中的文件名。任一命令有输出时，禁止 push。

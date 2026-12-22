@@ -15,33 +15,33 @@ from pathlib import Path
 
 import pytest
 
-from agent.execution.branch_ancestry import BranchRegistry
-from agent.execution.branch_events import make_branch_created_event
-from agent.execution.projection import (
+from core.execution.branch_ancestry import BranchRegistry
+from core.execution.branch_events import make_branch_created_event
+from core.execution.projection import (
     ProjectionRegistry,
     StepResultsPayload,
     StepResultsProjection,
     load_projection_payload,
     write_projection,
 )
-from agent.execution.branch_events import (
+from core.execution.branch_events import (
     make_branch_created_event,
     make_replan_created_event,
 )
-from agent.execution.recovery import Branch, RecoverySeverity
-from agent.execution.recovery_events import (
+from core.execution.recovery import Branch, RecoverySeverity
+from core.execution.recovery_events import (
     make_recovery_requested_event,
     make_recovery_result_event,
 )
-from agent.execution.recovery import (
+from core.execution.recovery import (
     ReplanState,
     RestoreStrategy,
     RecoveryStatus,
 )
-from agent.execution.trace_adapter import TraceStoreAdapter
-from agent.execution.trace_md import TraceMarkdownProjection
-from agent.trace.events import TraceEvent
-from agent.trace.store import TraceStore
+from core.execution.trace_adapter import TraceStoreAdapter
+from core.execution.trace_md import TraceMarkdownProjection
+from core.trace.events import TraceEvent
+from core.trace.store import TraceStore
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ def test_step_results_projection_with_no_events():
 
 
 def test_step_results_projection_with_step_completed_only():
-    from agent.trace.events import EventType
+    from core.trace.events import EventType
 
     store = TraceStore(Path(tempfile.mkdtemp()))
     store.open(trace_id="trace-x", create=True)
@@ -153,7 +153,7 @@ def test_step_results_projection_with_step_completed_only():
 
 def test_step_results_projection_with_recovery_success():
     """Recovery succeeded -> status = 'recovered', attempts > 1."""
-    from agent.trace.events import EventType
+    from core.trace.events import EventType
 
     store = TraceStore(Path(tempfile.mkdtemp()))
     store.open(trace_id="trace-recov", create=True)
@@ -189,7 +189,7 @@ def test_step_results_projection_with_recovery_success():
 
 
 def test_step_results_projection_with_recovery_failure():
-    from agent.trace.events import EventType
+    from core.trace.events import EventType
 
     store = TraceStore(Path(tempfile.mkdtemp()))
     store.open(trace_id="trace-fail", create=True)

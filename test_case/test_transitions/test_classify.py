@@ -31,7 +31,7 @@ import pytest
 # pythonpath (Issue 6 — no in-test sys.path mutation).
 
 
-from agent.execution.transitions import (  # noqa: E402
+from core.execution.transitions import (  # noqa: E402
     TransitionKind,
     TransitionResult,
     classify_transition,

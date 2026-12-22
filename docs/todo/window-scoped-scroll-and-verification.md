@@ -66,7 +66,7 @@ Acceptance:
   `no_effect`, and `not_dispatched`.
 
 Implementation summary (round-002): new pure module
-`target/scroll/pointer_result.py` centralises the stable codes
+`scripts/target/scroll/pointer_result.py` centralises the stable codes
 (`STABLE_POINTER_CODES`) and provides `normalize()` to wrap raw backend
 pointer payloads in the envelope (`ok` / `event_dispatched` / `code` /
 `scope` / `tool`, additive so existing fields survive), `code_for()` /

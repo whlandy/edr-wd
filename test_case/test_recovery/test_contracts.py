@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.execution.recovery import (
+from core.execution.recovery import (
     IllegalReplanTransition,
     RecoveryBudget,
     RecoveryResult,
@@ -32,7 +32,7 @@ from agent.execution.recovery import (
     severity_of,
     strategies_for_severity,
 )
-from agent.execution.recovery_inverse import (
+from core.execution.recovery_inverse import (
     DuplicateInverseError,
     InverseRegistry,
     SOPInverseAction,

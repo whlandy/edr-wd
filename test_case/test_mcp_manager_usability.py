@@ -2,7 +2,7 @@
 
 import io
 
-from agent import mcp_manager
+from core import mcp_manager
 
 
 def test_initialize_repairs_stale_tunnel_once(monkeypatch):
@@ -33,7 +33,7 @@ def test_initialize_repairs_stale_tunnel_once(monkeypatch):
     monkeypatch.setattr(mcp_manager, "TargetConfig", FakeTargetConfig)
     monkeypatch.setattr(mcp_manager, "_mcp_initialize", fake_initialize)
     monkeypatch.setattr(
-        "agent.tunnel.ensure_tunnel",
+        "core.tunnel.ensure_tunnel",
         lambda _target: {"ok": True, "status": "started"},
     )
 

@@ -24,7 +24,7 @@ aliases — not a second capability table.
 
 ### In Scope
 
-- `target/action_catalog.py`: immutable `ActionSpec` records, frozen
+- `scripts/target/action_catalog.py`: immutable `ActionSpec` records, frozen
   dataclasses preferred (Pydantic only if FastMCP already ships it; no
   target-only Pydantic dependency).
 - All V1 semantic action IDs and their optional `action_code` aliases from
@@ -83,7 +83,7 @@ aliases — not a second capability table.
 ### Interface And Data Requirements
 
 ```python
-# target/action_catalog.py
+# scripts/target/action_catalog.py
 @dataclass(frozen=True)
 class ActionSpec:
     action_id: str
@@ -145,8 +145,8 @@ def get_action_catalog_tool(backend: str | None = None,
 
 ### Deliverables
 
-- `target/action_catalog.py` (registry, dataclasses, helpers).
-- `target/server.py` edit: route `get_action_catalog` tool and replace
+- `scripts/target/action_catalog.py` (registry, dataclasses, helpers).
+- `scripts/target/server.py` edit: route `get_action_catalog` tool and replace
   the hard-coded `action_space` dicts in `status()` with a catalog call.
 - Unit tests under `test_case/test_action_catalog/` (new directory).
 - Windows + macOS fixtures (one snapshot of `status()` JSON each).
@@ -177,11 +177,11 @@ runs before any GUI mutation.
 
 ### In Scope
 
-- A dependency-light models module (prefer `target/protocol.py` to avoid
+- A dependency-light models module (prefer `scripts/target/protocol.py` to avoid
   forcing a new top-level `shared/` package). Mirror agent-only models
-  under `agent/execution/models.py`.
-- Canonical JSON serializer (`agent/canonical_json.py` or
-  `target/canonical_json.py`) producing deterministic UTF-8 bytes — sorted
+  under `scripts/core/execution/models.py`.
+- Canonical JSON serializer (`scripts/core/canonical_json.py` or
+  `scripts/target/canonical_json.py`) producing deterministic UTF-8 bytes — sorted
   keys, no insignificant whitespace, stable number/None handling.
 - ID generators for sortable IDs (UUIDv7 if `uuid` supports it, else ULID
   via stdlib `uuid.uuid4()` + timestamp sort key — not the visible id, only
@@ -242,7 +242,7 @@ runs before any GUI mutation.
 ### Interface And Data Requirements
 
 ```python
-# target/protocol.py  (or agent/execution/models.py if shared/ avoided)
+# scripts/target/protocol.py  (or scripts/core/execution/models.py if shared/ avoided)
 class ActionSequence: ...
 class ActionStep: ...
 class TargetRef: ...
@@ -251,11 +251,11 @@ class ActionReceipt: ...
 class TestCase: ...
 class AtomicTestStep: ...
 
-# target/canonical_json.py
+# scripts/target/canonical_json.py
 def canonical_bytes(obj: object) -> bytes: ...
 def canonical_sha256(obj: object) -> str: ...  # "sha256:<hex>"
 
-# agent/execution/validator.py (or target-side mirror)
+# scripts/core/execution/validator.py (or target-side mirror)
 def validate_plan(plan: ActionSequence, catalog) -> list[ValidationError]: ...
 def dry_run(plan: ActionSequence, catalog) -> DryRunResult: ...
 ```
@@ -288,10 +288,10 @@ def dry_run(plan: ActionSequence, catalog) -> DryRunResult: ...
 
 ### Deliverables
 
-- `target/protocol.py` (or `shared/action_models.py` if package policy
+- `scripts/target/protocol.py` (or `shared/action_models.py` if package policy
   allows — defer to whatever the deploy path picks).
-- `target/canonical_json.py` (or `shared/canonical_json.py`).
-- `agent/execution/validator.py` and `agent/execution/models.py`.
+- `scripts/target/canonical_json.py` (or `shared/canonical_json.py`).
+- `scripts/core/execution/validator.py` and `scripts/core/execution/models.py`.
 - Unit tests under `test_case/test_protocol_models/`.
 - One positive and one negative fixture per model in
   `test_case/fixtures/protocol/`.
@@ -317,7 +317,7 @@ pipeline. Preserve every legacy observation field.
 
 ### In Scope
 
-- `target/observations.py`:
+- `scripts/target/observations.py`:
   - `ObservationSnapshot` model (`schema_version`, `snapshot_id`,
     `captured_at`, `backend`, `host`, `active_window`, `targets`,
     `tree_digest`, `screenshot_evidence_id?`).
@@ -335,7 +335,7 @@ pipeline. Preserve every legacy observation field.
     max_depth=10)` tool returning an `ObservationSnapshot`.
   - Typed errors: `target_stale`, `target_not_found`, `target_ambiguous`,
     `ownership_mismatch`, `fallback_not_allowed`.
-- Resolution pipeline in `target/resolver.py` (or `observations.py`):
+- Resolution pipeline in `scripts/target/resolver.py` (or `observations.py`):
   1. verify process/window ownership;
   2. exact native identity if still valid;
   3. exact stable fingerprint;
@@ -375,7 +375,7 @@ pipeline. Preserve every legacy observation field.
 ### Interface And Data Requirements
 
 ```python
-# target/observations.py
+# scripts/target/observations.py
 @dataclass(frozen=True)
 class ObservationSnapshot:
     schema_version: str
@@ -442,9 +442,9 @@ def resolve_target(ref: TargetRef, snapshot: ObservationSnapshot,
 
 ### Deliverables
 
-- `target/observations.py` (snapshot + target + fingerprint).
-- `target/resolver.py` (typed error pipeline).
-- `target/server.py` edits: legacy tools add `snapshot_id`/target IDs;
+- `scripts/target/observations.py` (snapshot + target + fingerprint).
+- `scripts/target/resolver.py` (typed error pipeline).
+- `scripts/target/server.py` edits: legacy tools add `snapshot_id`/target IDs;
   new `observe` tool exposed.
 - Unit tests under `test_case/test_observations/`.
 - Windows UIA fixture and macOS AX fixture (small synthetic snapshots
@@ -467,7 +467,7 @@ These were raised while drafting the requirement and need a decision before
 the corresponding checkpoint begins. They are recorded here per the
 project rule that any real gap goes to Open Decisions.
 
-1. **Top-level `shared/` package or `target/protocol.py`?** Architecture
+1. **Top-level `shared/` package or `scripts/target/protocol.py`?** Architecture
    §6 allows both. P0.2 must pick one based on packaging friction;
    record the choice in `packaging/DESIGN.md`.
 2. **Pydantic vs frozen dataclasses for catalog and protocol models?**
@@ -482,9 +482,9 @@ project rule that any real gap goes to Open Decisions.
 
 | Area | Existing piece | Reusable in P0 |
 |------|----------------|----------------|
-| Backend methods | `target/automation/{base,windows_pywinauto,macos_accessibility}.py` | Yes — `target_id` computation, ownership checks, fingerprint fields reuse backend output. |
-| MCP tool dispatch | `target/server.py` tool registrations | Yes — `get_action_catalog` and `observe` are thin wrappers. |
-| `status()` payload | `target/server.py` hard-coded `action_space` | Becomes catalog-driven in P0.1; no shape change. |
+| Backend methods | `scripts/target/automation/{base,windows_pywinauto,macos_accessibility}.py` | Yes — `target_id` computation, ownership checks, fingerprint fields reuse backend output. |
+| MCP tool dispatch | `scripts/target/server.py` tool registrations | Yes — `get_action_catalog` and `observe` are thin wrappers. |
+| `status()` payload | `scripts/target/server.py` hard-coded `action_space` | Becomes catalog-driven in P0.1; no shape change. |
 | Live test profile dispatch | `test_case/run_*.py` | Untouched by P0. |
 
 Existing tools (`connect`, `click`, etc.) are **not** P0 deliverables; they

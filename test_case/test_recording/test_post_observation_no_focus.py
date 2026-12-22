@@ -20,7 +20,7 @@ def clean():
 @pytest.mark.parametrize('legacy_post', [False, True])
 def test_post_observation_does_not_dismiss_action_popup(monkeypatch, tmp_path, legacy_post):
     import target.server as server
-    from agent.recording.execution_ledger import execute_v3_window_stage_real
+    from core.recording.execution_ledger import execute_v3_window_stage_real
     from target.windowing.attempt_ledger import AttemptLedger
     golden, _, _ = _compile_golden('same_window',clear_verifiers=True)
     first = dataclasses.replace(golden.steps[0], verifiers=({'type':'window_open',

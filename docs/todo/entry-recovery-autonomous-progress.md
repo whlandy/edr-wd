@@ -1,6 +1,6 @@
 # 回放入口窗口受控恢复 —— 无人值守推进进度
 
-设计文档: docs/architecture/07-replay-entry-recovery-r0.md(归档 doc/)
+设计文档: docs/architecture/07-replay-entry-recovery-r0.md(归档 docs/design/)
 定时任务: entry-recovery-r0-loop,每 10 分钟一轮
 纪律: 只做离线验证;实机验收只登记不执行;不 commit 不 push。
 
@@ -18,7 +18,7 @@
 - [x] 增量 1:acquire_target_window recovery 钩子(默认关;仅 connect_target_not_found;只读重确认;entry_window_absent)。CLI replay --entry-recovery。
 - [x] 增量 2:目标端 focus_entry_window(租约授权;只读枚举→唯一匹配才精确连接+严格锁+激活);agent 端租约路径(trace.open→begin_product_run→focus_entry_window);RECOVERY_REQUESTED/RESULT 审计先于回放第一步;默认关=历史顺序不变。
 - [x] 测试:test_acquire_target_window.py 13 个、test_entry_recovery_lease.py 9 个;录制目录 1396 passed/1 skipped/0 failed。
-- [x] 文档归档 doc/07-replay-entry-recovery-r0.md。
+- [x] 文档归档 docs/design/07-replay-entry-recovery-r0.md。
 - [x] 验收·异常与审计(2026-11-02 人工续):传输异常→审计 result=unknown 且原异常不带型上抛(结果未知≠未执行);处置审计写失败→单独报告不掩盖真实错误码;请求审计写失败→recovery_audit_write_failed 且零副作用(focus_entry_window 未被调用)。3 个新测试锁定。
 - [x] 验收·权限与副作用(2026-11-02 人工续):test_focus_entry_window_side_effects.py 7 个 — 调用白名单锁定行为面(缺失/歧义处置只读零变更;成功路径仅 is_window_open/connect_window_identity/lock_window/get_window_lock;activate_edr/启动应用/服务操作等危险方法触达即红;连接失败不继续锁定;注册表绑定失败释放已取得的锁;无效租约零方法调用)。
 - [x] 验收·并发(2026-11-02 人工续):test_entry_recovery_concurrency.py 3 个 — 其他 run 持租约时恢复整体不发生(不 focus 不越权 unlock);begin 阶段传输异常原样上抛+trace 以 aborted 终结;租约在 focus 时过期→product_run_expired 透传且审计如实记 expired。修复:lease_entry_path 失败释放不再越权 unlock_window(runtime.py 一行,测试锁定)。

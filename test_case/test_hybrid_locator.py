@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from agent.locator import HybridLocator, LocatorError, LocatorRequest, LocatorPolicy
-from agent.planner.candidates import candidate_view
+from core.locator import HybridLocator, LocatorError, LocatorRequest, LocatorPolicy
+from core.planner.candidates import candidate_view
 
 
 def _bundle(controls):

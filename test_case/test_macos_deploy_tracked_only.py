@@ -19,8 +19,8 @@ from __future__ import annotations
 
 def test_macos_deploy_uses_scp_dir_to_with_tracked_only(monkeypatch, tmp_path):
     """macOS deploy must call scp_dir_to(..., tracked_only=True)."""
-    from agent import lifecycle
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core import lifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     captured = []
 
@@ -66,8 +66,8 @@ def test_macos_deploy_uses_scp_dir_to_with_tracked_only(monkeypatch, tmp_path):
 def test_macos_deploy_does_not_call_scp_to_for_directory(monkeypatch):
     """The legacy `scp_to(LOCAL_TARGET, macos_root)` directory upload
     must not be used — that path leaks untracked files."""
-    from agent import lifecycle
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core import lifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     scp_to_calls = []
 
@@ -102,8 +102,8 @@ def test_macos_deploy_does_not_call_scp_to_for_directory(monkeypatch):
 
 def test_macos_deploy_propagates_scp_dir_to_failure(monkeypatch):
     """When scp_dir_to returns rc != 0, deploy must return deploy_failed."""
-    from agent import lifecycle
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core import lifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     monkeypatch.setattr(
         lifecycle.macos, "scp_dir_to",
@@ -128,8 +128,8 @@ def test_macos_deploy_excludes_untracked_files(monkeypatch, tmp_path):
     and untracked files, mock git ls-files to return only the tracked
     ones, and verify scp_dir_to only sees those tracked rel paths."""
     import subprocess
-    from agent import lifecycle
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core import lifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     # Build a fake local target tree
     target_root = tmp_path / "target"
@@ -173,9 +173,9 @@ def test_macos_deploy_excludes_untracked_files(monkeypatch, tmp_path):
         uploaded_rel_paths.append(Path(local_path).relative_to(target_root).as_posix())
         return (0, "")
 
-    # _paramiko_scp_to is module-level in agent.ssh_runner; scp_dir_to
+    # _paramiko_scp_to is module-level in core.ssh_runner; scp_dir_to
     # references it directly so monkeypatching the source module works.
-    from agent import ssh_runner
+    from core import ssh_runner
     monkeypatch.setattr(ssh_runner, "_paramiko_scp_to", fake_paramiko_scp_to)
 
     # Skip the post-deploy run_ssh verification.

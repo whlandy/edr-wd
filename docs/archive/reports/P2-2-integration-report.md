@@ -22,7 +22,7 @@ P2.2 execution recovery stack landed on `origin/hermes_remote` via clean fast-fo
 
 ## Architecture Delta
 
-10 new files added to `agent/execution/` (P2.2 only; P2.1 改动 included in the 10 commits but most changes are P2.2):
+10 new files added to `scripts/core/execution/` (P2.2 only; P2.1 改动 included in the 10 commits but most changes are P2.2):
 
 | File | Lines | Responsibility |
 |------|-------|----------------|
@@ -39,7 +39,7 @@ P2.2 execution recovery stack landed on `origin/hermes_remote` via clean fast-fo
 | `projection.py` | ~380 | `StepResultsProjection`, `ProjectionRegistry`, `ProjectionResult` (P2.2 G.1) |
 | `trace_md.py` | ~235 | `TraceMarkdownProjection` with Recovery Cycle + Branch Lineage subsections (P2.2 G.2) |
 
-**Total P2.2 contribution**: ~2,800 LoC in 12 new `agent/execution/*.py` files + 547 + 461 + 455 + 450 + 424 + 364 = 2,701 lines of test code across 6 `test_case/test_recovery/test_*.py` files.
+**Total P2.2 contribution**: ~2,800 LoC in 12 new `scripts/core/execution/*.py` files + 547 + 461 + 455 + 450 + 424 + 364 = 2,701 lines of test code across 6 `test_case/test_recovery/test_*.py` files.
 
 ---
 
@@ -70,7 +70,7 @@ TraceMarkdownProjection (G.2)      ←  TraceEvent -> trace.md
 ```
 
 **Boundary**:
-- No module in `agent/execution/*.py` imports `TraceStore` directly except `trace_adapter.py` (which is the boundary itself).
+- No module in `scripts/core/execution/*.py` imports `TraceStore` directly except `trace_adapter.py` (which is the boundary itself).
 - `branch_ancestry.py` has no Trace/Executor dependency.
 - `projection.py` consumes `TraceEvent` (read-only) but never writes.
 - `recovery_executor.py` calls `RestoreDispatch` + `TraceStoreAdapter`, never reaches into them.
@@ -127,7 +127,7 @@ All 10 commits individually reviewed and approved before integration.
 | `test_dispatcher/test_legacy_compat.py` | 9 | Legacy byte-compat tests for `click_at` / `dump_tree` / `find_control` / `list_windows` — pre-existing infra drift |
 | `test_dispatcher/test_server_execute_action.py` | 10 | `execute_action` server tool signature / receipt / state-invalidation tests — pre-existing infra drift |
 
-**Verification that P2.2 did not cause these**: these tests fail on the parent `bf8db6f` (P1.4 era, before P2.2 work began) and on every commit between bf8db6f and 4295987 that doesn't touch `target/action_catalog/` or `target/action_dispatcher/`. The failures are in the M-series infra layer (`M3.1` / `M5.1` / `M6.1` and the M4 server refactor), not the P2.2 layer.
+**Verification that P2.2 did not cause these**: these tests fail on the parent `bf8db6f` (P1.4 era, before P2.2 work began) and on every commit between bf8db6f and 4295987 that doesn't touch `scripts/target/action_catalog/` or `scripts/target/action_dispatcher/`. The failures are in the M-series infra layer (`M3.1` / `M5.1` / `M6.1` and the M4 server refactor), not the P2.2 layer.
 
 ### 10 errors (E2E / integration)
 
@@ -151,27 +151,27 @@ P2.2 commit `4295987` produces **identical** 24 failed + 10 errors as `feature/p
 Per Round 2 review:
 
 ```
-agent/execution/recovery_executor.py
+scripts/core/execution/recovery_executor.py
     → calls: RestoreDispatch, TraceStoreAdapter
     ← does NOT import: TraceStore, AtomicExecutor, InverseRegistry
 
-agent/execution/restore_dispatch.py
+scripts/core/execution/restore_dispatch.py
     → owns: 4 strategy handlers
     ← does NOT import: TraceStore, AtomicExecutor, InverseRegistry
 
-agent/execution/trace_adapter.py
+scripts/core/execution/trace_adapter.py
     → owns: RequestedEvent -> TraceStore.append_dict
     ← is THE only module allowed to know TraceStore internals
 
-agent/execution/branch_ancestry.py
+scripts/core/execution/branch_ancestry.py
     → owns: BranchRegistry
     ← does NOT import: TraceStore, RecoveryExecutor
 
-agent/execution/projection.py
+scripts/core/execution/projection.py
     → consumes: TraceEvent (read-only)
     ← does NOT import: TraceStore.write, RecoveryExecutor
 
-agent/execution/trace_md.py
+scripts/core/execution/trace_md.py
     → consumes: TraceEvent, BranchRegistry
     ← does NOT import: TraceStore.write, RecoveryExecutor
 ```
@@ -183,7 +183,7 @@ All boundaries clean. **0 boundary violations**.
 ## Open Follow-ups (deferred, not blocking)
 
 1. **trace.md schema stabilization** — current table exposes raw payload; future v2 may want stable columns (`step | strategy | status | attempts | branch`).
-2. **Public API export cleanup** — `agent/execution/__init__.py` exports many P2.2 implementation details; consider `agent.execution.public` vs `agent.execution.internal` split.
+2. **Public API export cleanup** — `scripts/core/execution/__init__.py` exports many P2.2 implementation details; consider `core.execution.public` vs `core.execution.internal` split.
 3. **Projection versioning strategy** — current payload has `schema` field; decide on version-bump policy.
 4. **Baseline failure triage** — the 24 fail / 10 error baseline is acknowledged; future cleanup should target `test_dispatcher/test_legacy_compat.py` and `test_action_catalog/test_catalog.py::test_server_*` first.
 

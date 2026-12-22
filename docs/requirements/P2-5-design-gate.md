@@ -70,8 +70,8 @@ gate).
 
 ### Out of Scope
 
-- Any new code under `agent/execution/`, `agent/trace/`,
-  `target/`, or `agent/planner/`.
+- Any new code under `scripts/core/execution/`, `scripts/core/trace/`,
+  `target/`, or `scripts/core/planner/`.
 - New dependency adoption (LLM SDKs, schema libraries).
 - Catalog bumps or backwards-incompatible signature changes.
 - Live E2E harness work; P2.5 is design only.
@@ -222,11 +222,11 @@ write down the contract for the two layers.
 
 **Problem.**
 
-P0 Open Decision #2: where does `target/screenshot_bytes()` live?
+P0 Open Decision #2: where does `scripts/target/screenshot_bytes()` live?
 P1.4 introduced an `image_provider` hook in
-`agent/trace/evidence.py` (stub `ImageProvider` class), and the
+`scripts/core/trace/evidence.py` (stub `ImageProvider` class), and the
 existing backends return dict shapes via
-`target/automation/base.py`'s `screenshot(path=...)` method.
+`scripts/target/automation/base.py`'s `screenshot(path=...)` method.
 The `screenshot_bytes()` capability is not declared in
 `BACKEND_CAPABILITIES` and no backend implements it yet.
 
@@ -258,8 +258,8 @@ The `screenshot_bytes()` capability is not declared in
 | Option | Where the call lives | Pros | Cons |
 |--------|---------------------|------|------|
 | (a) `protocol_models` owns it | A new `protocol_models/capture.py` module exposes `screenshot_bytes(backend, region=None) -> bytes` | Single import path for any layer that needs bytes | `protocol_models` becomes a runtime call site, which it currently isn't |
-| (b) Execution layer owns it | `agent/execution/capture.py` calls into the backend | Closer to the planner's call site | Hidden from the catalog-side view; couples planner to execution |
-| (c) Provider interface in trace | `agent/trace/image_provider.py` is the canonical hook; both dispatcher and planner import it | P1.4 already has the stub; minimal new surface | New module just for one method |
+| (b) Execution layer owns it | `scripts/core/execution/capture.py` calls into the backend | Closer to the planner's call site | Hidden from the catalog-side view; couples planner to execution |
+| (c) Provider interface in trace | `scripts/core/trace/image_provider.py` is the canonical hook; both dispatcher and planner import it | P1.4 already has the stub; minimal new surface | New module just for one method |
 
 P3.1 picks based on which layer initiates the call. The
 contract above holds regardless of choice.
@@ -617,7 +617,7 @@ explicit criteria):
 | ID | Title | P2.5 outcome |
 |----|-------|--------------|
 | 1 | UUIDv7 vs ULID | D1 — criteria locked; option selection at P3.1 |
-| 2 | `target/screenshot_bytes()` location | D3 — contract locked; option selection at P3.1 |
+| 2 | `scripts/target/screenshot_bytes()` location | D3 — contract locked; option selection at P3.1 |
 | 3 | Image transport threshold | D4 — rule locked; threshold value at P3.1 (default 1 MiB post-encoding) |
 
 All three either resolved (contract + criteria) or pending

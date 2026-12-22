@@ -14,7 +14,7 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-_TARGET = _REPO / "target"
+_TARGET = _REPO / "scripts/target"
 
 if str(_TARGET) not in sys.path:
     sys.path.insert(0, str(_TARGET))

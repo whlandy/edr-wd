@@ -25,12 +25,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.execution.executor import AtomicExecutor, BackendUnavailable
-from agent.recording.mcp_runtime import MCPObservationProvider
+from core.execution.executor import AtomicExecutor, BackendUnavailable
+from core.recording.mcp_runtime import MCPObservationProvider
 from target.action_dispatcher.conditions import check_product_action
 from target.product_policy import ProductRunContext
 from target.product_profiles import get_capability
-from agent.trace.store import TraceStore
+from core.trace.store import TraceStore
 
 pytestmark = pytest.mark.unit
 
@@ -192,7 +192,7 @@ def test_run_case_preserves_original_probe_code_in_blocked_steps(tmp_path):
 
 
 def test_resolve_entry_role_matches_single_process_role():
-    from agent.recording.runtime import _resolve_entry_role
+    from core.recording.runtime import _resolve_entry_role
     assert _resolve_entry_role(
         "qa_recording_fixture", "windows_pywinauto", PROCESS) == "main"
     # EDR profile 多角色共享进程 → 不解析（回退不可用，主路径不受影响）

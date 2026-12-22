@@ -32,13 +32,13 @@ v3 三个阻塞点：(1) 全集候选解析会拒绝正常的「点击后开窗�
 unknown 阻断后续动作」的验收约束冲突。历轮修订见附录 C/D/E。
 
 关联与代码事实依据（均已核实）：
-- `target/automation/macos_instance_events.py`（c38b556；基线注册无窗身份
+- `scripts/target/automation/macos_instance_events.py`（c38b556；基线注册无窗身份
   @310-312、ID 解析失败静默 continue @318-320、`_ax_windows` 混淆枚举
   失败与 0 窗 @328-338、补注册竞争 @340-377）
-- `target/windowing/instance_tracker.py`（run 级覆盖标量）
-- `target/windowing/binding.py`：强门 @177-183；六个变更入口 @610/708/819/974/1180/1235；
+- `scripts/target/windowing/instance_tracker.py`（run 级覆盖标量）
+- `scripts/target/windowing/binding.py`：强门 @177-183；六个变更入口 @610/708/819/974/1180/1235；
   `focus_and_execute` 实际派发时序 @974-1176（§4.3 逐条标注）
-- `target/server.py:2620`（tracker 建立）/ `:2638`（`decided_by:
+- `scripts/target/server.py:2620`（tracker 建立）/ `:2638`（`decided_by:
   instance-tracker` 唯一权威）
 
 **命名**：全程 `strong_scoped`（v1 的 scoped-strong / strong-scoped 作废）。
@@ -919,7 +919,7 @@ dowID 不并发复用（并发压测）；④ 同 PID 复用的代际充分性�
 
 | 复审点 | 处置 |
 |---|---|
-| **[P1] 空指针仍被当合法零窗**（`_ax_windows` 中 `if rc!=0 or not arr: return [],rc`，`rc==0`+NULL ⇒ `([],0)` 被读成成功零窗） | **已修**：`target/automation/macos_instance_events.py::_ax_windows` 拆三态——`rc≠0`⇒`([],rc)`；**`rc==0` 但 out 为 NULL ⇒ `([],-26003)`**（专用内部合成码，不冒充 AXError）；**合法零窗仅当 `rc==0`+有效且长度 0 的数组**。反例补 `test_rc_zero_null_out_is_a_failure_not_zero_windows`；正例 `test_legit_empty_array_is_success_not_failure`。守卫 r73 现 **6 绿**（+r69 等 lifecycle 族全绿；用户独立复核 10 passed）。§2.1 枚举态同步为「成功有窗/成功零窗/失败」 |
+| **[P1] 空指针仍被当合法零窗**（`_ax_windows` 中 `if rc!=0 or not arr: return [],rc`，`rc==0`+NULL ⇒ `([],0)` 被读成成功零窗） | **已修**：`scripts/target/automation/macos_instance_events.py::_ax_windows` 拆三态——`rc≠0`⇒`([],rc)`；**`rc==0` 但 out 为 NULL ⇒ `([],-26003)`**（专用内部合成码，不冒充 AXError）；**合法零窗仅当 `rc==0`+有效且长度 0 的数组**。反例补 `test_rc_zero_null_out_is_a_failure_not_zero_windows`；正例 `test_legit_empty_array_is_success_not_failure`。守卫 r73 现 **6 绿**（+r69 等 lifecycle 族全绿；用户独立复核 10 passed）。§2.1 枚举态同步为「成功有窗/成功零窗/失败」 |
 | **[P2] 交付表述超出实现**（`window_instance` 仅 CGWindowID 字符串，记录仍裸 PID，无启动代际/窗代际 ⇒ 非「完整实例身份」） | **已更正**：§7 切片 1 改名为「注册结果 ↔ 原生窗口 ID + 枚举三态显式化」，**明示**其非 §1/§2 完整实例身份，**不得直接用于授予 `strong_scoped`**，完整实例关联（`launch_generation`/start-time + 窗代际）列为切片 2、是授予前置 |
 | **缺口一：水位追平不证明 OS 通知已交付** | §2.3 新增「通知交付边界」+ §4.6 并入 R 采样（区间长度 ≥ `Δ_deliver` 且过交付界才可证；`[t_cov, t_cov+Δ_deliver)` 一律排除出可证区间，绝不标「连续」）；**新反例 N17**（窗已销毁、通知延迟入队 ⇒ 水位追平仍成立，但判不可证拒）。**诚实限制**明示：`Δ_deliver` 是交付的**必要下界**非充分证明 ｜ **（复审 5 P1-1
 推翻，见附录 E）**：`Δ_deliver` 时间窗无法覆盖此后发生的销毁、且把经验延时冒充
@@ -1102,7 +1102,7 @@ sizeof` 截断、`ret < 0` 错误、调用异常）已在原语里按失败事�
 
 ### K.1 六个绑定入口 ≠ 六个输入派发点（直接响应复审更正）
 
-`target/windowing/binding.py`（1401 行）六个 `@`绑定入口中，**只有一个**是真实
+`scripts/target/windowing/binding.py`（1401 行）六个 `@`绑定入口中，**只有一个**是真实
 输入派发点——**`focus_and_execute`（:974）**。其内部**唯一**的输入派发语句是
 `return dispatch_action()`（**:1176**）；`dispatch_action` 是调用方传入的回调，
 其前置（:980–1175）即 C/D 之间的全部重验链（require_capability→绑定态/LOST/
@@ -1125,10 +1125,10 @@ action/click/type/scroll/drag 调用）：
 ### K.2 真实输入派发调用链（生产路径，非测试）
 
 `focus_and_execute` 的**唯一**生产调用方 = `focus_bound_window`
-（`target/server.py:2914`，工具名 `focus_bound_window`；内部 :3001 与 :3019 两处
+（`scripts/target/server.py:2914`，工具名 `focus_bound_window`；内部 :3001 与 :3019 两处
 `facade.focus_and_execute(...)`，分别 observe-only 与 dispatch）。其余命中仅为：
-`agent/recording/remote_server_tools.py:67`（透传 `focus_bound_window`）、
-`agent/recording/v3_transport.py:46`（参数 schema）。**v3 回放的唯一派发调用点
+`scripts/core/recording/remote_server_tools.py:67`（透传 `focus_bound_window`）、
+`scripts/core/recording/v3_transport.py:46`（参数 schema）。**v3 回放的唯一派发调用点
 = `execution_ledger.py:2443`**：
 `server.focus_bound_window(window_id, binding_token, run_token, action_id=...,
 target_ref=..., observe=False)`。回放每步链 = ① `focus_bound_window(observe=
@@ -1156,7 +1156,7 @@ True)`（聚焦+权威锁+新观测，0 业务动作）→ ② 由新观测投�
 
 ### K.4 不覆盖路径（标明）
 
-1. **原始 MCP 工具路径（另一条、未绑定路径）**：`target/server.py` 的原始输入
+1. **原始 MCP 工具路径（另一条、未绑定路径）**：`scripts/target/server.py` 的原始输入
    工具——`click`(531)/`click_at`(608)/`double_click_at`(625)/`right_click_at`
    (639)/`middle_click_at`(653)/`drag`(681)/`scroll`(702)/`scroll_window`(728)/
    `scroll_region`(785)/`scroll_until_visible`(911)/`drag_target`(978)/`click_window

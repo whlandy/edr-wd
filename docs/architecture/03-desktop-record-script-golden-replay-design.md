@@ -80,7 +80,7 @@ edr-gui-automation 已经能够：
 | Golden trace | 经用户审阅的动作、稳定选择器、显式断言和成功条件 | 是 |
 | Execution trace | 某一次回放实际产生的 `events.jsonl`、证据和报告 | 否 |
 
-执行 trace 的事实来源仍是 `agent/trace/`。黄金轨迹是输入，不属于 trace event chain，
+执行 trace 的事实来源仍是 `scripts/core/trace/`。黄金轨迹是输入，不属于 trace event chain，
 也不能通过删除 `step-results.json` 后重新投影得到。
 
 ## 5. 总体架构
@@ -643,7 +643,7 @@ Compiler 不允许：
 生成脚本保持轻薄，以 canonical JSON 为输入，不复制 executor 逻辑：
 
 ```python
-from agent.recording.replay import replay_golden_trace
+from core.recording.replay import replay_golden_trace
 
 
 def test_policy_flow(edr_ga_target, edr_ga_golden):
@@ -652,7 +652,7 @@ def test_policy_flow(edr_ga_target, edr_ga_golden):
 ```
 
 两个 fixture 由同目录的 `conftest.py` 提供，runtime 由
-`agent/recording/runtime.py:build_replay_runtime` 组装 —— `edr-ga replay` 走的是同一个
+`scripts/core/recording/runtime.py:build_replay_runtime` 组装 —— `edr-ga replay` 走的是同一个
 函数。**这里不允许出现第二份组装实现**：两份必然分叉，而分叉只在真机上暴露（per-call
 timeout 和逐步窗口聚焦都是后加的，第二份实现必然漏掉）。
 
@@ -796,7 +796,7 @@ trace integrity 必须全部满足。
 ## 15. 模块布局
 
 ```text
-target/recording/
+scripts/target/recording/
   models.py                 # capture session 和 raw event wire models
   session.py                # target-local lifecycle/lease/scope
   service.py                # MCP management facade and platform source routing
@@ -806,7 +806,7 @@ target/recording/
   indicator.py              # target-local visible recorder UI
   evidence.py               # in-memory capture, source redaction, digest retrieval
 
-agent/recording/
+scripts/core/recording/
   models.py                 # recording/RecordedTestCase/golden/replay selector models
   compiler.py               # raw -> TestCase/golden
   selectors.py              # stable selector synthesis and validation
@@ -824,8 +824,8 @@ test_case/schema/
   desktop-replay-evaluation.schema.json
 ```
 
-`agent/recording/replay.py` 是 adapter，不实现第二个 state machine。动作执行、断言、重试、
-确认、恢复和运行时 trace 仍由 `agent/execution/` 与 `agent/trace/` 拥有。
+`scripts/core/recording/replay.py` 是 adapter，不实现第二个 state machine。动作执行、断言、重试、
+确认、恢复和运行时 trace 仍由 `scripts/core/execution/` 与 `scripts/core/trace/` 拥有。
 
 ### 15.1 已实现函数依赖
 
@@ -840,20 +840,20 @@ target.server.start_recording
   -> RecordingEvidenceStore.initialize (one INIT baseline)
   -> RecordingEvidenceStore.attach (one after capture per accepted lifecycle event)
 
-agent.cli record stop
+core.cli record stop
   -> get_recording_capture MCP (capture ID only)
   -> verify target + recording SHA-256
   -> write_compilation_artifacts
   -> generate_redacted_templates
   -> attach visual selector + template digests
 
-agent.cli record stop (semantic compiler path)
+core.cli record stop (semantic compiler path)
   -> stop_recording MCP
   -> RawRecording.from_dict
   -> compile_recording
   -> write_compilation_artifacts
 
-agent.cli replay
+core.cli replay
   -> load_golden_trace
   -> MCPObservationProvider + MCPActionDispatch
   -> replay_golden_trace

@@ -738,7 +738,7 @@ def run_local_fixture_round(round_no: int, round_dir: Path,
         _write_summary(round_dir, summary)
         return summary
     raw = RawRecording.from_dict(recording)
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     result = compile_recording(raw, profile="windows_hisec")
     golden_dict = result.golden.to_dict()
     golden_path = round_dir / "golden" / "golden.v3.json"
@@ -761,7 +761,7 @@ def run_local_fixture_round(round_no: int, round_dir: Path,
 
     # ---- stage: replay(真实主链 execute_v3_window_stage_real —
     # 真实 server/policy/binding/dispatcher/账本;OS 事实层 synthetic)。
-    from agent.recording import execution_ledger
+    from core.recording import execution_ledger
     from target.windowing import attempt_ledger
     import pytest as _pytest
     from types import SimpleNamespace as _NS

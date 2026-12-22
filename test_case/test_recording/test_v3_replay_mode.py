@@ -36,7 +36,7 @@ def _visual_only_golden():
     """Reuse the adapter's effect golden; blank the control identity and
     attach a visual selector so the first step is a visual-only click."""
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.models import GoldenTrace  # noqa: E402
+    from core.recording.models import GoldenTrace  # noqa: E402
     golden = adapter._compile_effect_golden()
     first = dataclasses.replace(
         golden.steps[0],
@@ -51,7 +51,7 @@ def _visual_only_golden():
 def _run(golden, tmp_path, monkeypatch, replay_mode, visual_resolver=None):
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     backend = adapter._fake_backend_for("a_b_a")
@@ -86,7 +86,7 @@ def test_semantic_only_refuses_visual_click(monkeypatch, tmp_path):
 
 def test_invalid_mode_refuses_before_any_side_effect(tmp_path, monkeypatch):
     """非法模式 → 在 begin/租约之前拒绝(0 副作用)。"""
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     import target.server as server  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
@@ -109,7 +109,7 @@ def test_semantic_first_default_passes_semantic_steps(monkeypatch, tmp_path):
     不回退)。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     golden = adapter._compile_effect_golden()
@@ -131,8 +131,8 @@ def test_v3_artifacts_report_real_trajectory_path(tmp_path):
     连续同名第二次编译分配新 TRJ,两次返回各自指向自己的修订。"""
     from pathlib import Path as _Path
     import target.recording.models as _trm
-    from agent.recording import artifacts as _art
-    from agent.recording.compiler import compile_recording
+    from core.recording import artifacts as _art
+    from core.recording.compiler import compile_recording
     import importlib.util as _ilu
     spec = _ilu.spec_from_file_location(
         "tg", str(_Path(__file__).resolve().parents[1] /
@@ -186,7 +186,7 @@ def _wire_visual_frame(backend, tmp_path):
     帧贴 (0,0):返回 (visual 声明 dict, digest 校验通过的 resolver)。
     模板像素逐点复制,scale=1.0;灰底与模板零重合 → 全帧唯一匹配。"""
     from PIL import Image, ImageDraw
-    from agent.recording.runtime import build_visual_resolver
+    from core.recording.runtime import build_visual_resolver
     template = Image.new("RGB", (60, 40), (200, 30, 30))
     draw = ImageDraw.Draw(template)
     draw.line([(30, 5), (30, 35)], fill=(255, 255, 255), width=3)
@@ -237,7 +237,7 @@ def _visual_golden_with_semantic_identity(tmp_path, visual):
     """effect golden 的 step-0001 保留语义身份(btnApply),附加视觉
     条件 — 供"语义优先、视觉回退"与"禁视觉派发"对照。"""
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.models import GoldenTrace  # noqa: E402
+    from core.recording.models import GoldenTrace  # noqa: E402
     golden = adapter._compile_effect_golden()
     first = dataclasses.replace(
         golden.steps[0],
@@ -253,7 +253,7 @@ def test_semantic_only_semantic_step_never_touches_visual(
     忽略(resolver 0 调用),业务派发是 gui.click(A023 0 次)。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     golden = adapter._compile_effect_golden()
@@ -276,7 +276,7 @@ def test_semantic_only_refuses_when_step_carries_visual_condition(
     派发 — resolver 0 调用(门在候选匹配之前关闭),派发纯语义。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     backend = adapter._fake_backend_for("a_b_a")
@@ -302,7 +302,7 @@ def test_semantic_first_semantic_hit_never_calls_resolver(
     三步全语义派发。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     backend = adapter._fake_backend_for("a_b_a")
@@ -329,7 +329,7 @@ def test_semantic_first_zero_candidates_falls_back_to_visual(
     (窗口相对坐标 = 模板中心 30,20);语义 gui.click 0 次。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     golden = adapter._compile_effect_golden()
@@ -365,7 +365,7 @@ def test_visual_only_pass_all_steps_via_visual(
     (每动作步一次),0 语义 gui.click,3 次 A023。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     golden = adapter._compile_effect_golden()
@@ -378,7 +378,7 @@ def test_visual_only_pass_all_steps_via_visual(
                 step, selector=dataclasses.replace(
                     step.selector, control={}, visual=visual))
         steps.append(step)
-    from agent.recording.models import GoldenTrace  # noqa: E402
+    from core.recording.models import GoldenTrace  # noqa: E402
     golden = GoldenTrace.from_dict(dataclasses.replace(
         golden, steps=tuple(steps)).to_dict())
     adapter._install_fake_os(monkeypatch, backend)
@@ -407,7 +407,7 @@ def test_visual_only_refuses_semantic_step_without_visual(
     (禁止语义派发);0 派发、0 resolver 调用;ledger 拒绝码可诊断。"""
     import target.server as server  # noqa: E402
     import test_v3_real_server_adapter as adapter  # noqa: E402
-    from agent.recording.execution_ledger import (
+    from core.recording.execution_ledger import (
         execute_v3_window_stage_real)  # noqa: E402
     from target.windowing.attempt_ledger import AttemptLedger  # noqa: E402
     backend = adapter._fake_backend_for("a_b_a")

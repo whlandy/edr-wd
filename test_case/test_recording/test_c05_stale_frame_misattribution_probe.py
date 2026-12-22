@@ -223,7 +223,7 @@ def test_c05_stale_frame_of_destroyed_instance_not_bound_to_new_instance_click()
     生成契约；正确行为下 RI-B 自身帧（3行）才是判定者，或无 RI-B 帧时
     structural 必须为 None（不得借退役帧）。
     """
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from target.recording.session import RecordingSession
     from target.recording.source import QueuedCaptureSource
 
@@ -320,7 +320,7 @@ def test_c05_stale_frame_not_used_as_volatile_label_evidence_for_new_instance():
     误标 compile_weak_identity_volatile_label。§5.2:失效结果不参与新
     实例的任何判定(既不证 ready,也不证 volatile)。
     """
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from target.recording.session import RecordingSession
     from target.recording.source import QueuedCaptureSource
 

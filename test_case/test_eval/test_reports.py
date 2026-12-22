@@ -6,9 +6,9 @@ Layer separation per round 2 review:
   * D18 reports.py only owns STRUCTURAL schema (required
     fields, types, format, JSON round-trip).
   * D21 sanitisation kinds live in
-    `agent/eval/sanitisation.py` (P3.2.D scope).
+    `scripts/core/eval/sanitisation.py` (P3.2.D scope).
   * Sensitive-content audit lives in
-    `agent/eval/sanitisation_audit.py` and is NOT invoked
+    `scripts/core/eval/sanitisation_audit.py` and is NOT invoked
     by to_dict / from_dict.
 
 This file covers only the structural layer. Audit
@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from agent.eval.reports import (
+from core.eval.reports import (
     REPORT_SCHEMA_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
     EvaluationReport,

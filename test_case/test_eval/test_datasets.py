@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from agent.eval.datasets import (
+from core.eval.datasets import (
     DatasetRegistry,
     Fixture,
     FixtureIdentity,

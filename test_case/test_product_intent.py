@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from agent.products import get_product_profile
-from agent.products.edrclient import EDRClientAdapter
-from agent.products.generic import GenericProductAdapter
-from agent.products.intent import IntentRequest, validate_intent_request
-from agent.interaction.runtime import execute_intent
-from agent.execution import BackendUnavailable
+from core.products import get_product_profile
+from core.products.edrclient import EDRClientAdapter
+from core.products.generic import GenericProductAdapter
+from core.products.intent import IntentRequest, validate_intent_request
+from core.interaction.runtime import execute_intent
+from core.execution import BackendUnavailable
 from target.product_profiles import (BUILTIN_CAPABILITIES, INSTALLED_PRODUCT_SPECS,
                                      register_product_spec)
 from target.windowing import WindowRegistry
@@ -110,8 +110,8 @@ def test_generic_product_intent_executes_with_its_own_roles_and_assertions(monke
             return Passed()
     try:
         register_product_spec(spec)
-        from agent.products import get_product_adapter
-        from agent.interaction import runtime
+        from core.products import get_product_adapter
+        from core.interaction import runtime
         profile = get_product_profile("sample_editor", "windows_pywinauto")
         adapter = get_product_adapter("sample_editor", "windows_pywinauto")
         observation = Observation()

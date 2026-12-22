@@ -23,8 +23,8 @@ import sys
 import types
 from dataclasses import replace
 
-from agent.recording.compiler import _weak_selector_candidate_count, compile_recording
-from agent.recording.selectors import synthesize_selector
+from core.recording.compiler import _weak_selector_candidate_count, compile_recording
+from core.recording.selectors import synthesize_selector
 from target.recording.inventory import content_hash, normalize_controls
 from target.recording.models import (
     CaptureScope,

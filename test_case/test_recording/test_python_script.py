@@ -7,8 +7,8 @@ import sys
 
 import pytest
 
-from agent import cli
-from agent.recording.trajectory_layout import TrajectoryLayout
+from core import cli
+from core.recording.trajectory_layout import TrajectoryLayout
 from test_case.test_recording.test_replay import _MCPAgent, _v3_cli_env
 from test_case.test_recording.test_v3_real_server_adapter import (
     _compile_effect_golden, _fake_backend_for, _install_fake_os,
@@ -50,7 +50,7 @@ def test_one_file_without_recording(monkeypatch, tmp_path, capsys, missing):
 def test_flat_script_and_incomplete_trace(monkeypatch, tmp_path, capsys):
     from dataclasses import replace
     from target.action_catalog import CATALOG_VERSION, catalog_digest
-    from agent.recording.models import RecordedStep
+    from core.recording.models import RecordedStep
     from test_case.test_recording.test_replay import _golden, _selector
 
     golden = replace(_golden(RecordedStep("step-0001", "gui.click", {}, _selector())),
@@ -76,8 +76,8 @@ def test_visual_assets_survive_move_and_tampering_blocks_execution(tmp_path, mon
     import hashlib
     from dataclasses import replace
     from PIL import Image
-    from agent.recording.models import RecordedStep
-    from agent.recording.python_script import export_python, run_python
+    from core.recording.models import RecordedStep
+    from core.recording.python_script import export_python, run_python
     from target.action_catalog import CATALOG_VERSION, catalog_digest
     from test_case.test_recording.test_replay import _golden, _selector
 
@@ -110,7 +110,7 @@ def test_visual_assets_survive_move_and_tampering_blocks_execution(tmp_path, mon
 
 
 def test_explicit_config_reaches_nested_lifecycle_clients(monkeypatch, tmp_path):
-    from agent.target_config import TargetConfig
+    from core.target_config import TargetConfig
 
     def write_config(name):
         path = tmp_path / (name + ".json")

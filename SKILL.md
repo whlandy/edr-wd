@@ -5,7 +5,7 @@ description: Control Windows or macOS EDR clients (HiSecEndpoint and EDRClient) 
 
 # EDR 端侧控制与 Python 脚本固化
 
-通过 `$edr-gui-automation` 或 `$edr-ga` 调用。仅提供以下两项能力。
+通过 `$edr-gui-automation` 调用。仅提供以下两项能力。
 
 | 用户目标 | 所需输入 | 交付结果 |
 | --- | --- | --- |
@@ -15,6 +15,8 @@ description: Control Windows or macOS EDR clients (HiSecEndpoint and EDRClient) 
 使用已安装的 edr-gui-automation 和已配置的目标。命令中的 TARGET 是配置里的设备名。
 先用 `edr-ga --target TARGET status` 确认设备。无法确定目标时先澄清。
 配置字段见 [目标配置](references/target-config.md)。不要把凭据写进脚本。
+
+发布包可在 Skill 根目录执行 `python -m pip install ./scripts` 安装运行库。依赖已就绪时也可用 `python scripts/edr_ga.py` 代替下文的 `edr-ga`。安装后使用 `--config /path/to/targets.local.json` 显式指定配置。
 
 ## 1. 操作 EDR 客户端
 

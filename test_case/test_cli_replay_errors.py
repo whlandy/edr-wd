@@ -7,7 +7,7 @@ with ``NameError`` and exit code 1 instead of the JSON error contract."""
 
 import json
 
-from agent import cli
+from core import cli
 from target.action_catalog import CATALOG_VERSION, catalog_digest
 
 

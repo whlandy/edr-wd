@@ -35,7 +35,7 @@ python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/t
 
 ### UX2 / P1：面板刷新回执没有渲染到窗口选择器
 
-位置：`target/recording/ui_controller.py::RecorderPanelHost._consume`、`target/recording/recorder_panel.py:175`。
+位置：`scripts/target/recording/ui_controller.py::RecorderPanelHost._consume`、`scripts/target/recording/recorder_panel.py:175`。
 
 真实 host 返回 `{"ack": ..., "result": {"ok": true, "windows": [...]}}`，面板仅在顶层含 `windows` 时更新候选，ACK 分支只看错误/目录。复现中后端已返回 1 个候选，面板 `_windows=[]`。即使手工发送顶层 windows，代码也没有给 `_window_box` 设置 `values`；第二个反例的下拉候选仍为 None。
 
@@ -45,7 +45,7 @@ python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/t
 
 ### UX3 / P1：窗口列表/聚焦没有对接真实 backend 契约
 
-位置：`target/recording/ui_controller.py:128`、`:165`、`:215`。
+位置：`scripts/target/recording/ui_controller.py:128`、`:165`、`:215`。
 
 `_process_name_for_pid` 依赖 `process_name_for_pid`，但两个生产 backend 均无此方法，测试 FakeBackend 却补了此方法。实际回退 `pid:123` 被当作真实 process_name 用于聚焦/录制。独立反例即使提供已有 `process_name=Fixture.exe`，输出仍为 `pid:123`。
 
@@ -57,7 +57,7 @@ python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/t
 
 ### UX4 / P1：断言向导“保存”调用不存在的方法
 
-位置：`target/recording/indicator.py:343`。
+位置：`scripts/target/recording/indicator.py:343`。
 
 真实表单保存回调执行 `self._async(self._submit_assertion, payload, dialog)`，但 `TkRecordingIndicator` 没有 `_submit_assertion`。独立表单回调直接抛 `AttributeError`；不是 ACK 延迟，而是根本无法发送保存。
 
@@ -65,7 +65,7 @@ python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/t
 
 ### UX5 / P1：组件拾取仍是未连接的逻辑层，不能按“仅待 live”标完成
 
-位置：`target/recording/recorder_panel.py`、`ui_controller.py::apply_ui_request`、`source.py`、`picker.py`、`indicator.py::_indicator_child_main`。
+位置：`scripts/target/recording/recorder_panel.py`、`ui_controller.py::apply_ui_request`、`source.py`、`picker.py`、`indicator.py::_indicator_child_main`。
 
 代码核对：面板没有普通“选择组件加断言”入口；绑定按钮只启动 begin_pick，生产 UI/native 路径没有后续 update_pick_pointer/freeze_pick 调用，也没有打开拾取结果编辑器的路由。Windows/macOS 原生层没有 F8/Esc 拾取管理接线；没有 overlay 或组件树搜索 UI。`PICK_READ_TIMEOUT=1.0` 只是常量，update_pointer 同步调用 inspect，未实施超时。
 
@@ -75,7 +75,7 @@ python3 -m pytest result-report/2026-10-22_23-20-15/recording-usability-review/t
 
 ### UX6 / P1：浮窗 Stop 绕过结果持久化，恢复收集不完整
 
-位置：`target/recording/service.py:82`、`::stop`、`result_store.py::save_stopped_recording`、`agent/recording/ui_bridge.py`。
+位置：`scripts/target/recording/service.py:82`、`::stop`、`result_store.py::save_stopped_recording`、`scripts/core/recording/ui_bridge.py`。
 
 indicator 的 Stop 回调直接 `session.stop("indicator")`，只有 service.stop 才写 result_store。独立反例通过真实 indicator callback 停止后 session 已 stopped，但 store.list_pending 为空；bridge 此后 get_recording_result 会失败。
 
@@ -85,7 +85,7 @@ indicator 的 Stop 回调直接 `session.stop("indicator")`，只有 service.sto
 
 ### UX7 / P1：stop/save 竞态可在停止之后追加并谎报保存成功
 
-位置：`target/recording/session.py:625`。
+位置：`scripts/target/recording/session.py:625`。
 
 add_assertion 的活动状态校验与 `_append_assertion_event` 不在同一个原子区域；后者只检查 sequence，不再次检查状态或 requestId。受控双线程反例：保存通过初始校验后等待，主线程 stop 得到 0 事件的最终 raw，再放行追加，返回 `ok=true/state=stopped`，会话变成 1 事件。已交出的停止结果与成功 ACK 不一致。
 
@@ -93,7 +93,7 @@ add_assertion 的活动状态校验与 `_append_assertion_event` 不在同一个
 
 ### UX8 / P2：草稿第一次校验失败后无法更正重试
 
-位置：`target/recording/session.py:749`。
+位置：`scripts/target/recording/session.py:749`。
 
 commit 在校验和保存成功之前 pop pending。复现先提交布尔类型错误，再用相同 draftId 更正为合法文本，第二次报 recording_draft_unknown。与“失败保留表单、可修正重试”冲突。
 
@@ -101,7 +101,7 @@ commit 在校验和保存成功之前 pop pending。复现先提交布尔类型�
 
 ### UX9 / P2：布尔编辑与绑定复选框没有落实用户选择
 
-位置：`target/recording/indicator.py` 的类型切换回调和 `bind_previous`（323 行）。
+位置：`scripts/target/recording/indicator.py` 的类型切换回调和 `bind_previous`（323 行）。
 
 独立表单反例：从 text_equals 切换到 checked 后只刷新摘要，布尔控件仍隐藏，用户无法选择“否”；勾选“作为上一个动作的结果验证”后该变量没有被读取，生成 payload 的 bindPrevious 仍为 false。绑定反例为隔离后续问题，仅给缺失的提交方法注入捕获 stub，未替换真实表单/校验函数。
 

@@ -6,7 +6,7 @@ S3 整体仍待原验收矩阵核对(见 `test_s3_acceptance_matrix.py`)。
 
 ## 0. 当前真实接线(纠正旧文档)
 
-- 三个 MCP 工具 **已在 target/server.py 模块加载时注册**:
+- 三个 MCP 工具 **已在 scripts/target/server.py 模块加载时注册**:
   `bind_entry_window` / `focus_bound_window` / `window_binding_state`,
   另有 `register_window_declaration`(golden W 声明,产品授权域内验证)
   与 `reverify_bound_window`(只读重验);

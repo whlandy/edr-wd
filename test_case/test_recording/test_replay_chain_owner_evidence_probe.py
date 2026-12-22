@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.recording.selectors import window_for_event
+from core.recording.selectors import window_for_event
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,

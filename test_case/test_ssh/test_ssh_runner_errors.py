@@ -10,7 +10,7 @@ import socket
 
 import pytest
 
-from agent import ssh_runner
+from core import ssh_runner
 
 pytestmark = pytest.mark.unit
 

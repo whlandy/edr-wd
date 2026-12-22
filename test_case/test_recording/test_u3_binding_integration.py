@@ -8,7 +8,7 @@
 
 import pytest
 
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 from target.recording.models import CaptureScope
 from target.recording.session import RecordingSession
 

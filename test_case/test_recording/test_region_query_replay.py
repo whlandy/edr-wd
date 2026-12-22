@@ -12,16 +12,16 @@ from datetime import datetime, timezone
 
 import pytest
 
-from agent.execution.expectations import (
+from core.execution.expectations import (
     EXPECTATION_REGISTRY,
     evaluate_region_query,
     region_clock,
     region_row_provider,
 )
-from agent.execution.models import StepStatus
-from agent.recording.compiler import compile_recording
-from agent.recording.models import GoldenTrace
-from agent.recording.replay import golden_to_test_case
+from core.execution.models import StepStatus
+from core.recording.compiler import compile_recording
+from core.recording.models import GoldenTrace
+from core.recording.replay import golden_to_test_case
 from target.protocol_models import Expectation
 from target.recording.models import RawRecording
 from target.recording.region_assertion import (
@@ -143,8 +143,8 @@ def test_unbound_region_assertion_keeps_its_own_observe_step():
 def test_region_container_without_stable_identity_refuses_to_compile():
     # 会话/线格式校验都会先拒绝无稳定身份的容器；这里直接测编译器的纵深
     # 防御（外部工具拼装 raw 时不得降级为坐标）。
-    from agent.recording.compiler import _REGION_CONTAINER_ISSUE, _region_query_verifier
-    from agent.recording.selectors import assertion_match
+    from core.recording.compiler import _REGION_CONTAINER_ISSUE, _region_query_verifier
+    from core.recording.selectors import assertion_match
     from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
     persisted = draft_for_persistence(_draft())
@@ -514,7 +514,7 @@ def test_absent_mode_without_provider_reports_undetermined():
 
 
 def test_executor_wires_row_provider_for_region_expectations():
-    from agent.execution import AtomicExecutor, CaseOutcome, ExecutorConfig
+    from core.execution import AtomicExecutor, CaseOutcome, ExecutorConfig
     from target.protocol_models import AtomicTestStep, TestCase
 
     class ObservingBackend:

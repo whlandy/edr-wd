@@ -57,7 +57,7 @@ P1.1 owns:
 P1.1 does NOT:
   * mutate state outside the dispatcher (cache, observation
     registry, target snapshot registry);
-  * depend on agent-side packages (`agent/execution/` is for
+  * depend on agent-side packages (`scripts/core/execution/` is for
     P1.2);
   * introduce trace events (P1.3);
   * introduce screenshot evidence (P1.4);
@@ -68,7 +68,7 @@ P1.1 does NOT:
 ## Module layout
 
 ```
-target/action_dispatcher/
+scripts/target/action_dispatcher/
     __init__.py       # public surface
     runtime.py        # server_instance_id + backend resolver
     receipts.py       # ActionReceipt envelope + normalize
@@ -78,11 +78,11 @@ target/action_dispatcher/
     dispatch.py       # top-level dispatch() entry point
     CHANGELOG.md
 
-target/observation_bridge/
+scripts/target/observation_bridge/
     __init__.py       # public surface
     invalidation.py   # mutating action -> P0.3 invalidate
 
-target/server.py     # EDIT: register execute_action MCP tool
+scripts/target/server.py     # EDIT: register execute_action MCP tool
 
 test_case/test_dispatcher/
     test_mapping.py       # ActionDispatchMap + dispatch_target_missing coverage

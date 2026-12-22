@@ -2,7 +2,7 @@
 P3.2.B round 2 — Sensitive-content audit layer tests.
 
 These tests verify the SANITISATION AUDIT LAYER
-(`agent/eval/sanitisation_audit.py`) which is SEPARATE
+(`scripts/core/eval/sanitisation_audit.py`) which is SEPARATE
 from the D18 schema parser. Key properties:
 
   * The audit walks ONLY paths that pass through a scoped
@@ -36,14 +36,14 @@ from typing import Any
 
 import pytest
 
-from agent.eval.reports import (
+from core.eval.reports import (
     REPORT_SCHEMA_VERSION,
     EvaluationReport,
     FixtureResult,
     MetricValue,
     ThresholdDecision,
 )
-from agent.eval.sanitisation_audit import (
+from core.eval.sanitisation_audit import (
     DEFAULT_SCOPED_PATHS,
     SensitiveAuditResult,
     SensitiveFinding,

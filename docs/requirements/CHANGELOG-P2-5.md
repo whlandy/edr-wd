@@ -62,7 +62,7 @@ P2.5 closes when all 4 criteria hold AND reviewer signs off.
 
 ## Out of Scope
 
-- Any new code under `agent/`, `target/`, or test directories.
+- Any new code under `scripts/core/`, `target/`, or test directories.
 - New dependency adoption (LLM SDKs, schema libraries).
 - Catalog bumps or backwards-incompatible signature changes.
 - Live E2E harness work.

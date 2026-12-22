@@ -22,7 +22,7 @@ import pytest
 
 from target.recording.models import (CaptureScope, ObservedTarget,
                                      RawCaptureEvent, RawRecording)
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 
 pytestmark = pytest.mark.unit
 

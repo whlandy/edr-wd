@@ -45,14 +45,14 @@ P2.3 introduces a run-level aggregation layer that:
 
 ### In Scope
 
-* `agent/trace/runs.py`:
+* `scripts/core/trace/runs.py`:
   * `RunContext` — lifecycle owner of a run.
   * `CaseAttemptRef` — pointer to one case attempt on disk.
   * `Manifest` — run-level `manifest.json` schema.
   * `sanitize_identifier(name)` — strict filename-safe sanitizer
     (only `[a-zA-Z0-9_-]` allowed).
   * `MetricsWhitelist` — schema-locked metric keys (FR-08).
-* `agent/trace/render_report.py`:
+* `scripts/core/trace/render_report.py`:
   * `render_report(run, attempts, *, frozen_generated_at) -> str` —
     deterministic `report.md` body.
   * `reconcile_totals(manifests, headline) -> None` — raises on mismatch
@@ -139,15 +139,15 @@ executor.run(TestCase)
 ### 3.2 Module Boundaries
 
 ```
-agent/trace/runs.py           ← RunContext, CaseAttemptRef, Manifest
+scripts/core/trace/runs.py           ← RunContext, CaseAttemptRef, Manifest
         |
         v
-agent/trace/render_report.py   ← render_report, reconcile_totals
+scripts/core/trace/render_report.py   ← render_report, reconcile_totals
         |
         v
-agent/trace/markdown.py       ← existing low-level md helpers (read-only)
-agent/trace/manifest.py       ← existing case-attempt ManifestRecord
-target/protocol_models        ← TestCase (input)
+scripts/core/trace/markdown.py       ← existing low-level md helpers (read-only)
+scripts/core/trace/manifest.py       ← existing case-attempt ManifestRecord
+scripts/target/protocol_models        ← TestCase (input)
 ```
 
 `render_report.py` consumes `RunContext` (read-only) + `list[CaseAttemptRef]`.
@@ -301,7 +301,7 @@ invalidate the report.
 
 ## 5. Interface Specifications
 
-### 5.1 agent/trace/runs.py
+### 5.1 scripts/core/trace/runs.py
 
 ```python
 # --- Schema version (Issue 1 / D8) ---
@@ -436,7 +436,7 @@ def sanitize_identifier(name: str) -> str: ...
 def make_attempt_id(attempt_no: int) -> str: ...  # "attempt-NNNN"
 ```
 
-### 5.2 agent/trace/render_report.py
+### 5.2 scripts/core/trace/render_report.py
 
 ```python
 class Totals:
@@ -701,9 +701,9 @@ def reconcile_totals(
 
 | Commit | Module(s) | Tests | Layer |
 |--------|-----------|-------|-------|
-| **P2.3.A** | `agent/trace/runs.py` — `RunContext`, `RunState`, `CaseAttemptRef`, `Manifest` (schema_version), `sanitize_identifier`, `MetricRecord` whitelist | `test_sanitize_identifier_strict`, `test_attempt_id_monotonic`, `test_metric_redaction`, `test_runcontext_ownership`, `test_run_state_machine`, `test_manifest_schema_version` | core |
-| **P2.3.B** | `agent/trace/render_report.py` — `Totals`, `ReportStatus`, `render_report`, `reconcile_totals`, severity matrix | `test_reconciliation_raises_on_mismatch`, `test_report_status_two_axis`, basic report rendering tests | renderer |
-| **P2.3.C** | `agent/trace/__init__.py` exports + `manifest.json` atomic write helpers + run artifact persistence layer (`manifest.json` writer, `report.md` writer) | integration tests for RunContext + render persistence | persistence |
+| **P2.3.A** | `scripts/core/trace/runs.py` — `RunContext`, `RunState`, `CaseAttemptRef`, `Manifest` (schema_version), `sanitize_identifier`, `MetricRecord` whitelist | `test_sanitize_identifier_strict`, `test_attempt_id_monotonic`, `test_metric_redaction`, `test_runcontext_ownership`, `test_run_state_machine`, `test_manifest_schema_version` | core |
+| **P2.3.B** | `scripts/core/trace/render_report.py` — `Totals`, `ReportStatus`, `render_report`, `reconcile_totals`, severity matrix | `test_reconciliation_raises_on_mismatch`, `test_report_status_two_axis`, basic report rendering tests | renderer |
+| **P2.3.C** | `scripts/core/trace/__init__.py` exports + `manifest.json` atomic write helpers + run artifact persistence layer (`manifest.json` writer, `report.md` writer) | integration tests for RunContext + render persistence | persistence |
 | **P2.3.D** | Full P2.3 acceptance suite (6 spec tests + extra) | `test_run_three_cases_totals`, `test_rerun_additive`, `test_first_vs_final_attempt_split`, `test_missing_trace_md_warning`, `test_cleanup_outcome_critical`, `test_evidence_severity_matrix` | acceptance |
 
 Each commit is independently runnable. After P2.3.A, you can construct

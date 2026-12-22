@@ -20,8 +20,8 @@ from __future__ import annotations
 
 import pytest
 
-from agent.recording.models import RecordingModelError
-from agent.recording.runtime import ReplayScope, acquire_target_window
+from core.recording.models import RecordingModelError
+from core.recording.runtime import ReplayScope, acquire_target_window
 
 
 class _ScriptedTarget:
@@ -113,7 +113,7 @@ def test_transport_exception_propagates_untyped():
 # 通信/后端/格式错误一律直接失败，不得用激活掩盖。恢复动作必须可盘审计，
 # 且报告"缺失"（entry_window_absent）与"存在但不可恢复"（unavailable）分开。
 
-from agent.recording.runtime import (
+from core.recording.runtime import (
     R_RECOVERABLE_CONNECT,
     ENTRY_WINDOW_ABSENT,
 )

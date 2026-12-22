@@ -21,8 +21,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.runtime import build_replay_runtime
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.runtime import build_replay_runtime
 from target.recording.models import RecordingModelError
 
 pytestmark = pytest.mark.unit
@@ -81,7 +81,7 @@ def _trace_events(tmp_path):
 
 
 def _build(agent, tmp_path, **kwargs):
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
     original = runtime_mod.MCPObservationProvider
 
     class _Provider:
@@ -186,7 +186,7 @@ def test_result_audit_failure_does_not_mask_acquisition_error(tmp_path):
     agent = _LeaseAgent(focus_result={
         "ok": False, "code": "entry_window_absent",
         "disposition": "entry_window_absent", "error": "no window"})
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
 
     original_audit = runtime_mod._recovery_audit
     calls = {"n": 0}
@@ -210,7 +210,7 @@ def test_result_audit_failure_does_not_mask_acquisition_error(tmp_path):
 def test_request_audit_failure_stops_before_side_effect(tmp_path):
     # 请求审计写失败 = 尚无任何副作用:stop here,不调 focus_entry_window。
     agent = _LeaseAgent(focus_result={"ok": True, "disposition": "acquired"})
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
 
     def exploding_audit(store, event_type, payload):
         raise OSError("disk full")

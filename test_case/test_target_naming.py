@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from agent.target_config import (
+from core.target_config import (
     TargetConfig,
     build_target_name,
     normalize_observed_os_version,

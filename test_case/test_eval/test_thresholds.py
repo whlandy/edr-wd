@@ -30,7 +30,7 @@ from typing import Any
 
 import pytest
 
-from agent.eval.metrics import (
+from core.eval.metrics import (
     METRIC_CATEGORY_QUALITY,
     METRIC_DIRECTION_HIGHER_IS_BETTER,
     METRIC_DIRECTION_LOWER_IS_BETTER,
@@ -38,12 +38,12 @@ from agent.eval.metrics import (
     MetricSpec,
     MetricRegistry,
 )
-from agent.eval.reports import (
+from core.eval.reports import (
     REPORT_SCHEMA_VERSION,
     EvaluationReport,
     ThresholdDecision,
 )
-from agent.eval.thresholds import (
+from core.eval.thresholds import (
     ALL_THRESHOLD_DECISIONS,
     ALL_THRESHOLD_DIRECTIONS,
     ALL_THRESHOLD_STATES,
@@ -109,7 +109,7 @@ def _make_report_with_metrics(
 def _mv(metric_id: str, value: float):
     """Construct a MetricValue (avoids importing the
     dataclass directly in every test)."""
-    from agent.eval.reports import MetricValue
+    from core.eval.reports import MetricValue
 
     return MetricValue(
         metric_id=metric_id,
@@ -558,7 +558,7 @@ class TestLayerBoundary:
         """The D20 module MUST NOT import D21 sanitisation
         kinds. Threshold policy is independent of payload
         taxonomy."""
-        import agent.eval.thresholds as t
+        import core.eval.thresholds as t
         import inspect
 
         source = inspect.getsource(t)
@@ -570,7 +570,7 @@ class TestLayerBoundary:
     def test_sanitisation_does_not_import_thresholds(self) -> None:
         """D21 sanitisation kinds MUST NOT depend on D20
         threshold policy."""
-        import agent.eval.sanitisation as s
+        import core.eval.sanitisation as s
         import inspect
 
         source = inspect.getsource(s)

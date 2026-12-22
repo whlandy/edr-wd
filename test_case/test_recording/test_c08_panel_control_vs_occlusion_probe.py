@@ -123,7 +123,7 @@ def _drain(source):
 def test_c08_stop_button_click_is_control_input_not_occlusion():
     """Stop 按钮的 down+up:mark 之后落在面板矩形上 = 控制输入。
     recorderUiEvents 不得计数,compile 不得发 recording_recorder_ui_events。"""
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
 
     resolver = _AppResolver()
     correlator = WindowsUIACorrelator(resolver)
@@ -177,7 +177,7 @@ def test_c08_pause_button_click_is_also_control_input():
 def test_c08_true_occlusion_without_control_mark_still_diagnosed():
     """无 mark、落在面板矩形上的点击 = 真遮挡:recorderUiEvents 计数、
     事件不进业务步、拒绝明细在案。这是既有正确行为,必须保持。"""
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
 
     resolver = _AppResolver()
     correlator = WindowsUIACorrelator(resolver)
@@ -221,7 +221,7 @@ def test_c08_occluded_click_on_target_window_not_written_as_action():
 def test_c08_control_marks_do_not_suppress_real_occlusion_diagnostics():
     """mark 豁免只覆盖 mark 后短窗内的面板点击;窗外的真遮挡仍计数。
     总数-控制数>0 时 compile 仍发遮挡诊断(诊断对净遮挡数成立)。"""
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
 
     resolver = _AppResolver()
     correlator = WindowsUIACorrelator(resolver)

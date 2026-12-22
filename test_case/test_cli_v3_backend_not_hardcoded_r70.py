@@ -1,14 +1,14 @@
 """D87 LIVING guard: the CLI replay path must not assume the Windows backend.
 
-Round 47/48 proved `agent/recording/execution_ledger.py` (D88) no longer
+Round 47/48 proved `scripts/core/recording/execution_ledger.py` (D88) no longer
 hardcodes `windows_pywinauto`, but the ACTUAL replay entry —
-`agent/cli.py:_cmd_replay_v3` (and `_recover_validation_replay`) — resolves the
+`scripts/core/cli.py:_cmd_replay_v3` (and `_recover_validation_replay`) — resolves the
 v3 capability through `_v3_capability(profile, _v3_backend_for_profile(profile))`.
 No guard imported that CLI resolver, so a regression there (e.g. dropping the
 second argument and falling back to the `windows_pywinauto` default) would go
 uncaught while r47 stays green.
 
-This guard drives the real `agent.cli` module functions — reverting the
+This guard drives the real `core.cli` module functions — reverting the
 resolver (or letting `_v3_capability` hardcode the default) turns it red.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ import inspect
 
 import pytest
 
-import agent.cli as cli
+import core.cli as cli
 from target.product_profiles import INSTALLED_PRODUCT_SPECS
 
 
@@ -54,7 +54,7 @@ def test_replay_call_sites_use_the_resolver_not_the_default():
         fn = getattr(cli, fn_name)
         source = inspect.getsource(fn)
         assert "_v3_backend_for_profile(" in source, (
-            f"agent.cli.{fn_name} does not pass the profile-derived backend "
+            f"core.cli.{fn_name} does not pass the profile-derived backend "
             "to _v3_capability; the Windows default would silently apply")
 
 

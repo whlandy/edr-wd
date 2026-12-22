@@ -1,7 +1,7 @@
 """P2.2 planner tests — exercise ``plan_recovery()`` decision tree.
 
 The planner is a pure function. Each test here pins one branch
-of the decision tree in :mod:`agent.execution.recovery_planner`:
+of the decision tree in :mod:`core.execution.recovery_planner`:
 
     1. ``checkpoint.restorable=False``              -> BLOCKED
     2. ``checkpoint.restore_strategy=None/unknown`` -> BLOCKED
@@ -30,12 +30,12 @@ budget enforcement + recovery_result events + step-results projection
 
 from __future__ import annotations
 
-from agent.execution.checkpoints import CheckpointKind
-from agent.execution.recovery import (
+from core.execution.checkpoints import CheckpointKind
+from core.execution.recovery import (
     RecoverySeverity,
     RestoreStrategy,
 )
-from agent.execution.recovery_planner import plan_recovery
+from core.execution.recovery_planner import plan_recovery
 
 from test_case.fixtures.recovery.builder import (
     make_decision,
@@ -46,7 +46,7 @@ from test_case.fixtures.recovery.builder import (
 
 # Default budget: the test does not exercise budget variations
 # here — that lives in the executor integration tests.
-from agent.execution.recovery import RecoveryBudget  # noqa: E402
+from core.execution.recovery import RecoveryBudget  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ def test_plan_recovery_blocks_when_replan_state_consumed():
         attempt on the same step must BLOCKED. The planner
         cannot unblock even if the strategy is recoverable.
     """
-    from agent.execution.recovery import ReplanState
+    from core.execution.recovery import ReplanState
 
     decision = make_decision(
         kind=CheckpointKind.LOGICAL,
@@ -138,7 +138,7 @@ def test_plan_recovery_blocks_replan_when_state_not_available():
     AVAILABLE. NOT_REQUESTED must BLOCK so the executor cannot
     skip the state machine.
     """
-    from agent.execution.recovery import ReplanState
+    from core.execution.recovery import ReplanState
 
     decision = make_decision(
         kind=CheckpointKind.LOGICAL,
@@ -313,7 +313,7 @@ def test_plan_recovery_replan_dispatches_when_state_available():
         for advancing ``replan_state`` to ``CONSUMED`` once the
         replan runs.
     """
-    from agent.execution.recovery import ReplanState
+    from core.execution.recovery import ReplanState
 
     decision = make_decision(
         kind=CheckpointKind.LOGICAL,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from agent.products import get_product_profile
+from core.products import get_product_profile
 from target.windowing import WindowIdentity, WindowIdentityError, WindowRegistry
 from target.windowing.relations import link_parent
 

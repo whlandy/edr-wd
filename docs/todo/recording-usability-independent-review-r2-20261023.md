@@ -33,7 +33,7 @@ python3 -m pytest result-report/2026-10-23_00-05-33/recording-usability-review-r
 
 ## R2-B / P1：真实 backend 仍拿不到进程名；前置失败也继续 start
 
-位置：`target/recording/ui_controller.py::_process_name_for_pid/focus_selected_window/start_from_selection`。
+位置：`scripts/target/recording/ui_controller.py::_process_name_for_pid/focus_selected_window/start_from_selection`。
 
 R1 去掉 `pid:N` 后，若条目没有 process_name/Name 则返回空。生产 `WindowsGUI._win_info()` 返回 title/process_id/handle/visible 等，**没有 process_name**；生产 backend 也没有 `process_name_for_pid`。macOS 旧 list_windows 同样没有该字段。使用生产条目形状的反例得到 processName 空串，无法满足 `RecordingService.start` 的必填进程名。上轮针对人为补入 process_name 的测试通过，不能代表生产契约接通。
 
@@ -43,7 +43,7 @@ R1 去掉 `pid:N` 后，若条目没有 process_name/Name 则返回空。生产 
 
 ## R2-C / P1：跨进程保存尚未确认，子进程就发成功 ACK；ACK 不校验 requestId
 
-位置：`target/recording/indicator.py:382–414`、`_indicator_child_main()`。
+位置：`scripts/target/recording/indicator.py:382–414`、`_indicator_child_main()`。
 
 真实子进程的 add_assertion callback 只是 emit JSON，返回 None。新 `_submit_assertion` 把任何非 Mapping 返回值视为 `{"ok":true}`，在父进程提交之前就把成功 ACK 放入自己的队列并关闭表单。父进程若随后拒绝，该表单已销毁，错误无法反馈。独立反例只发送请求、不提供父 ACK，表单仍被 destroy。
 
@@ -53,7 +53,7 @@ R1 去掉 `pid:N` 后，若条目没有 process_name/Name 则返回空。生产 
 
 ## R2-D / P1：PNG 持久化写法必然报错，恢复/收集确认仍未连通
 
-位置：`target/recording/result_store.py:47,120`、`RecordingService._persist_captures/capture`、`agent/recording/ui_bridge.py::_collect_one`。
+位置：`scripts/target/recording/result_store.py:47,120`、`RecordingService._persist_captures/capture`、`scripts/core/recording/ui_bridge.py::_collect_one`。
 
 `save_capture` 将 PNG bytes 传给以文本模式打开的 `_atomic_write`；独立反例报 `TypeError: write() argument must be str, not bytes`。service 吞掉该错误后仍报告 resultStore.ok=true/captures=0，不能据此宣称截图随 raw 已持久化。
 
@@ -65,7 +65,7 @@ R1 去掉 `pid:N` 后，若条目没有 process_name/Name 则返回空。生产 
 
 ## R2-E / P1：未知勾选状态仍能被预演判为通过
 
-位置：`target/recording/assertion_draft.py::preview_assertion`、`indicator.py::_run_trial`。
+位置：`scripts/target/recording/assertion_draft.py::preview_assertion`、`indicator.py::_run_trial`。
 
 布尔分支用 `bool(actual) == bool(expected)`。向导现在将 frozen observed.value 直接作为所有类型的实际值，并以“组件有身份”决定 readStatus=ok。checked/enabled/visible 的实际能力读取并未对应进去。
 

@@ -98,7 +98,7 @@ def test_missing_boolean_read_is_not_a_passing_trial():
 
 
 def test_missing_captures_do_not_mark_result_collected(monkeypatch, tmp_path):
-    from agent.recording import ui_bridge
+    from core.recording import ui_bridge
     calls = []
     agent = SimpleNamespace(call_tool=lambda name, args, **kwargs: (
         calls.append(name) or {"ok": True, "recording": {}}))

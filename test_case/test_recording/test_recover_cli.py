@@ -32,7 +32,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from agent import cli  # noqa: E402
+from core import cli  # noqa: E402
 import test_rerecord_loop as t3  # noqa: E402
 from test_trace_repair_pipeline import _lang_recording  # noqa: E402
 
@@ -93,8 +93,8 @@ def _write_weak_recording(tmp_path: Path) -> Path:
     """真实弱身份语料(语言菜单流,compile incomplete,修复层的正型输入)
     落盘 recording.json;同轮先 record compile 留下原 TRJ 夹(recover 的
     origin 发现锚)。"""
-    from agent.recording.compiler import compile_recording
-    from agent.recording import artifacts
+    from core.recording.compiler import compile_recording
+    from core.recording import artifacts
 
     recording = _lang_recording()
     result = compile_recording(recording)
@@ -203,7 +203,7 @@ def _patch_local_recovery_chain(monkeypatch, tmp_path, *,
     def _validation_replay(candidate_golden, *, agent, profile, trace_root,
                            timeout):
         calls["validation"].append(candidate_golden.status)
-        from agent.recording.execution_ledger import (
+        from core.recording.execution_ledger import (
             execute_v3_window_stage_real,
         )
         from target.windowing.attempt_ledger import AttemptLedger
@@ -361,7 +361,7 @@ def test_recover_cli_repair_failure_enters_rerecord_branch(tmp_path,
     # 验证失败:用一个真实但语言值不符的 fake OS(候选回放时语言断言
     # failed)→ validate False → 重录(R02 正型 fake 是 French 一致;
     # 失败形状用 validation 判定 False 的注入替代,链路真实不变)。
-    import agent.recording.execution_ledger as ledger_mod
+    import core.recording.execution_ledger as ledger_mod
     from target.windowing.attempt_ledger import AttemptLedger
     import target.server as server
 
@@ -450,7 +450,7 @@ def test_recover_cli_unknown_interrupted_rerecord_never_refires(
         tmp_path, monkeypatch, capsys):
     """unknown 阻断:上次运行在重录中途中断(state 已有 rerecord_started
     无 stage_done)→ 重入同 jobId 终态 unknown;零自动重试零重放。"""
-    from agent.recording.recovery_job import RecoveryJob
+    from core.recording.recovery_job import RecoveryJob
     from target.recording.result_store import RecordingResultStore
 
     recording = _lang_recording()
@@ -465,8 +465,8 @@ def test_recover_cli_unknown_interrupted_rerecord_never_refires(
     source = tmp_path / "recording.json"
     source.write_text(json.dumps(recording.to_dict(), ensure_ascii=False),
                       encoding="utf-8")
-    from agent.recording.compiler import compile_recording
-    from agent.recording import artifacts
+    from core.recording.compiler import compile_recording
+    from core.recording import artifacts
     result = compile_recording(recording)
     artifacts.write_compilation_artifacts(output_root, recording, result)
     origin = _origin_trj(output_root)

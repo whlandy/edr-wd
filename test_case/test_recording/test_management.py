@@ -8,7 +8,7 @@ import io
 import pytest
 from PIL import Image
 
-from agent import cli
+from core import cli
 from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 from target.recording.service import RecordingService, error_result
 from target.recording.session import NullCaptureSource
@@ -330,9 +330,9 @@ def _promotion_fixtures(before_origin, tmp_path):
     a malformed origin at parse time; these fixtures exercise the compile
     layer directly so its own trust boundary is what is under test.
     """
-    from agent.recording.artifacts import _attach_visual_templates
-    from agent.recording.compiler import CompilationResult, CompileIssue
-    from agent.recording.models import GoldenTrace, RecordedStep, RecordedTestCase
+    from core.recording.artifacts import _attach_visual_templates
+    from core.recording.compiler import CompilationResult, CompileIssue
+    from core.recording.models import GoldenTrace, RecordedStep, RecordedTestCase
     from target.recording.models import (
         CaptureScope, ObservedTarget, RawCaptureEvent, RawRecording,
     )

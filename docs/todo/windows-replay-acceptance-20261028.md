@@ -25,8 +25,8 @@
 ## 3. 根因（代码级，都已核实）
 
 1. **录制 selector 带 ancestry**：`Details` 无 automationId → 编译器对无强 ID 控件生成 6 层 ancestry 兜底（见 `golden/golden-trace.json`，ancestry 6 层：Table → tablePage → scanDetailWidget → VirusScanWindow → scanPage → pageWidget）。
-2. **回放 observation 无 ancestry**：`target/pywinauto_client.py:992-1004` 的 Windows 树构建结果**只有** class_name/text/control_id/rectangle/is_visible/is_enabled/depth/automation_id/control_type/is_password/checked，**没有 ancestry**；`agent/recording/mcp_runtime.py:289` 回放观测取 `source.get("ancestry") or []` → 恒为空。
-3. **HybridLocator 严格要求 ancestry**：`agent/locator/hybrid.py:112-123` `len(actual_ancestry) < len(expected_ancestry)` 即剔除候选 → 实际 0 < 6 → 全部剔除 → `candidate_count=0`。
+2. **回放 observation 无 ancestry**：`scripts/target/pywinauto_client.py:992-1004` 的 Windows 树构建结果**只有** class_name/text/control_id/rectangle/is_visible/is_enabled/depth/automation_id/control_type/is_password/checked，**没有 ancestry**；`scripts/core/recording/mcp_runtime.py:289` 回放观测取 `source.get("ancestry") or []` → 恒为空。
+3. **HybridLocator 严格要求 ancestry**：`scripts/core/locator/hybrid.py:112-123` `len(actual_ancestry) < len(expected_ancestry)` 即剔除候选 → 实际 0 < 6 → 全部剔除 → `candidate_count=0`。
 4. **fingerprint 方案当前不可用**：`hybrid.py:98-123` 匹配只对比 automationId/identifier/controlType/name + ancestry，**完全未使用** selector/观测里的 fingerprint；且回放 fingerprint 含窗口标题、矩形等字段，稳定性与录制侧算法一致性未验证。故「忽略 ancestry / 依赖 fingerprint」**不能直接采用**（P1）。
 
 ## 4. 关键反例：补 ancestry 仍会歧义（定量实证）
@@ -56,7 +56,7 @@
 ## 6b. 修复进展（2026-10-28 追加）
 
 **第一步（观测生产端补 ancestry）已完成并实机验证**：
-- `target/pywinauto_client.py` 新增 `_build_ancestry`（921 行）：与录制侧 `windows.py` 同序同字段，向上 6 层取 `controlType`/`automationId`/`name`，空值过滤；`_build_tree` 每个节点补 `"ancestry": self._build_ancestry(ctrl)`（1042 行）。
+- `scripts/target/pywinauto_client.py` 新增 `_build_ancestry`（921 行）：与录制侧 `windows.py` 同序同字段，向上 6 层取 `controlType`/`automationId`/`name`，空值过滤；`_build_tree` 每个节点补 `"ancestry": self._build_ancestry(ctrl)`（1042 行）。
 - 已部署 11.26，`dump_tree` 实测每个 Details 控件带 6 层、与 golden selector 完全一致的 ancestry。
 - 补 ancestry 后续跑回放：`replay_target_not_found`(candidate=0) → **`locator_ambiguous`(candidate=6)**。**实证：仅补 ancestry 不够，6 行同名 Details 祖先链相同仍歧义**（审核预判成立）。
 - 端到端失败回归已加：`test_e2e_contract_acceptance.py` 新增
@@ -69,7 +69,7 @@
 ## 6c. 2026-10-28 追加：ancestry 最小闭环收口 + fingerprint 不对称实证
 
 **ancestry 最小闭环已完成并锁定**（本会话核实，离线代码级 + 既有 11.26 部署证据）：
-- 观测生产端已补 ancestry（`target/pywinauto_client.py::_build_ancestry`，与录制侧 `windows.py` 同序同字段：就近父优先、`controlType`/`automationId`/`name`、空值过滤、上限 6 层）。
+- 观测生产端已补 ancestry（`scripts/target/pywinauto_client.py::_build_ancestry`，与录制侧 `windows.py` 同序同字段：就近父优先、`controlType`/`automationId`/`name`、空值过滤、上限 6 层）。
 - 实测（11.26 已部署）`dump_tree` 每个 Details 带 6 层、与 golden selector 一致。
 - 回归测试 `test_case/test_recording/test_ancestry_closed_loop.py`（8 条，含本会话新增）：
   - `test_dump_tree_emits_same_order_and_fields_as_recording_side` / `test_normalized_observation_propagates_ancestry`：观测 ancestry 与录制侧同序同字段。
@@ -128,7 +128,7 @@
 
 **新确认缺陷**：录制侧点击时刻实时统计的直接兄弟数 `same_name_siblings`（`windows.py:663`）在去抖快照树低估时未作为守卫使用 → 编译器把稀疏树判 1 候选为 `ready`，回放全量观测出现全部同名行必歧义。这是 11.26「编译 ready、回放歧义」的机制层根因。
 
-- **修复**：`agent/recording/compiler.py` 弱身份分支，树候选 ==1 时核对 `same_name_siblings`；已知整数 >1 → 发 `compile_weak_identity_tree_undercount`（incomplete）。不改任何安全边界。
+- **修复**：`scripts/core/recording/compiler.py` 弱身份分支，树候选 ==1 时核对 `same_name_siblings`；已知整数 >1 → 发 `compile_weak_identity_tree_undercount`（incomplete）。不改任何安全边界。
 - **回归**：`test_weak_identity_honest_incomplete.py` 新增 4 条（稀疏兄弟大数 → 不 ready；兄弟 1/未知且树唯一 → 仍 ready；变异守卫消失 → 该情形退回 ready）。
 - **变异证明非假绿**：守卫条件变异为 `if False` → 2 条新回归 FAILED；恢复 → 全绿。
 - **测试**：聚焦 33 passed；全量 recording+locator+expectation **1232 passed, 1 skipped, 1 deselected**（基线 1228，+4 净新增）。
@@ -207,7 +207,7 @@
 - **与 185859 全仓基线交叉印证**：两轮独立结论一致——4 条红测 `test_compile_vs_replay_field_parity.py` 为跨轨过期夹具（`ObservedTarget` 数字/空名不可达 + 测试助手解引用 bug），非生产缺陷；承重回归 `test_field_parity_numeric_contract.py` 5 passed 锁定正确契约。
 - **对抗性复读安全不变量**：`replay.py` 语义路径每阻塞点均 `StepMaterializationError`；`test_replay_six_rows_ambiguous_never_dispatches` 锁定 6 行歧义不派发、remediation 无坐标。
 - **WIP 保护**：field-parity 夹具曾误改后**字节还原**（重跑确认 4 红复现一致），不代它轨决裁；业务共享代码零改动。
-- **并发边界**：`target/pywinauto_client.py` 为另一轨 ≈9 分钟前活动的 493 行虚拟化 WIP——多行稳定行键消歧横切含该文件，**本轮停止实施**，改只读审查。
+- **并发边界**：`scripts/target/pywinauto_client.py` 为另一轨 ≈9 分钟前活动的 493 行虚拟化 WIP——多行稳定行键消歧横切含该文件，**本轮停止实施**，改只读审查。
 - **结论分层不变**：ancestry 代码级核实通过；受控 Windows 成功回放与商业发布未完成，需受控环境 + 稳定行键消歧。
 - 证据：`result-report/20261028_192208-scheduled-independent-verify/`。
 
@@ -245,7 +245,7 @@
   - 恢复字节一致（shasum 前/后均 `5a0ca397…`）→ 同一组 **58 passed**。
   - 证明：ancestry 守护**真实依赖**生产端发射，删除即稳定失败，非空绿。
 - 全 recording 离线套 **1223 passed, 1 skipped, 1 deselected**（无回归）。
-- **零业务代码改动**：被读 WIP 文件字节不变（`target/pywinauto_client.py` shasum==开轮）；本轮唯一新增为
+- **零业务代码改动**：被读 WIP 文件字节不变（`scripts/target/pywinauto_client.py` shasum==开轮）；本轮唯一新增为
   `result-report/20261028_234910-scheduled-ancestry-verified-mutation/`（gitignore 约定证据目录）。
   未提交/未推送/未部署；目标端无残留锁/会话/进程。
 - **结论分层**：ancestry 最小闭环 **代码级 ✔ + 稳定失败实证 ✔（一手）+ 全离线基线 ✔ + 实机单场景复核 ✔**；
@@ -302,7 +302,7 @@
   - **6× `DataItem "Details"`：distinct ancestry chains = 1**（6 层逐字节一致，仅 rect.y
     403/443/483/523/563/603 不同，evidence/live_readonly_probe_part4_details_and_close.txt）。
     → 信息对称后仍 `locator_ambiguous`(6)，不猜测、不静默用录制坐标（任务 §5 答案：祖先链真正相同）。
-- **WIP 保护**：`target/pywinauto_client.py` sha256 `5a0ca397…` 与本会话/前轮一致——无并发写者改动、
+- **WIP 保护**：`scripts/target/pywinauto_client.py` sha256 `5a0ca397…` 与本会话/前轮一致——无并发写者改动、
   无字节漂移；`git status` 与开轮一致。
 - **结论分层**：ancestry 最小闭环 **代码级 ✔（本轮 fresh 全绿）+ 实机单场景只读 ✔ + 无残留确认 ✔**；
   正向 ready→回放→断言通过闭环 = 既有轮 3-live（`20261028_193726`）已实机复现，本轮不重复实机写操作；
@@ -319,7 +319,7 @@
 `complete=True`”，但**当前源码已删除该正向旁路**，设计说明与实现相反，公开发布前必须同步。本轮核实并将
 本文件与实现对齐：
 
-- **实现现状（重读源码核实）**：`target/pywinauto_client.py::_children_enumeration_is_proven_complete`
+- **实现现状（重读源码核实）**：`scripts/target/pywinauto_client.py::_children_enumeration_is_proven_complete`
   对虚拟化容器（table/datagrid/list/tree）**一律保守 `incomplete`（返回 False）**，不再依赖
   `_materialized_row_hint` 报告总行数与物化子数相等来证明完整；`_materialized_row_hint` 已全部删除
   （源码 grep 无命中）。即：无法证明全行物化的虚拟化容器不进入弱身份 `ready`（改 `unresolved`），强身份不受影响。
@@ -331,7 +331,7 @@
   `test_unproven_virtualized_container_is_incomplete`（无可靠总数 → incomplete）；原正向
   `test_fully_materialized_virtualized_table_can_be_complete` 已随死代码一并移除，不再存在。
 - **§6j/010400 轮尾注的 SHA 亦同步**：该轮“WIP 保护”所记 `5a0ca397…` 为旧基线；
-  当前 `target/pywinauto_client.py` SHA-256 为 `701b3d54…`（与 recovery-residue 轮证据一致），
+  当前 `scripts/target/pywinauto_client.py` SHA-256 为 `701b3d54…`（与 recovery-residue 轮证据一致），
   是审核批准的“虚拟化保守 incomplete + 删除 `_materialized_row_hint`”后的**预期哈希**，非异常覆盖。
 - 本轮仅同步文档，未改动源码工作树。结论分层不变：ancestry 最小闭环 + 虚拟化/并发/歧义/HybridLocator
   **代码级通过**；受控实机多场景闭环与商业发布仍未宣称。
@@ -343,7 +343,7 @@
 - **新 P1 缺陷**：`SafeVisualResolver` 不校验 `screenshot_origin`（捕获时刻窗口左上角）与当前锁窗
   `active_window.rect` 一致——窗口移动后旧帧投影坐标仍可落进新矩形并通过全部既有安全门 → 点错位置。
   真实 trace 交叉核对：02:35 轮 3 份回放 `origin == rect[:2]`（[80,14]）——不变量真实成立但从未被强制。
-- **修复**：`agent/recording/visual.py` 新增 `_verify_frame_origin`，偏差 >32px（复用 bundle 契约的
+- **修复**：`scripts/core/recording/visual.py` 新增 `_verify_frame_origin`，偏差 >32px（复用 bundle 契约的
   UIA 隐形边框容差）→ `visual_frame_window_mismatch`；`resolve`/`collect_evidence` 两条路径同门；
   无 origin 观测保持既有契约。+38 行，该文件开轮干净、无并发写者。
 - **回归**：新增 `test_visual_frame_consistency.py` 8 条（修复前 5 failed→修复后 8 passed；
@@ -399,7 +399,7 @@
   无关（单独运行全绿、mtime 10-27、未触碰）。
 - **实机只读探针**（零变更）：locked=false、recording stopped 无 worker、dump_tree
   22 控件 0 缺 ancestry、窗口 [80,14,920,600]。
-- **事故披露**：恢复操作误用 `git checkout -- agent/recording/mcp_runtime.py` 一度
+- **事故披露**：恢复操作误用 `git checkout -- scripts/core/recording/mcp_runtime.py` 一度
   清掉并行 WIP（147 行）；已从会话记录重建 patch 恢复至逐字节一致（`1611df42`，
   affected 405 测试全绿）后再叠加本批门。最终 stat：164 insertions（147 WIP+17 门）。
   教训：恢复/校验一律 Edit+shasum，禁止 git checkout。
@@ -426,13 +426,13 @@
   `add_assertion` 是管理面入口（CLI/上游载荷可直接到达），纵深防御要求
   与 text_commit 同级边界的门。
 - **修复**（两处，均在长期 WIP 文件，改前记录 SHA-256，Edit-only，无 git 操作）：
-  1. `target/recording/assertion_draft.py`：新增 `protection_blocks_content`
+  1. `scripts/target/recording/assertion_draft.py`：新增 `protection_blocks_content`
      （显式 True 恒拒；未知保护仅对 value-bearing 类型 Edit/Combobox 拒——
      生产端契约保证未知保护时值未被读取，静态标题/复选框不误伤）；
      `build_assertion_draft` 冻结侧清除受保护/未知字段的值预填；
      `validate_assertion_draft` 把冻结 protectionStatus 显式带入载荷
      （未知为字符串 "None"，与「从未携带元数据」区分）。
-  2. `target/recording/session.py`：`add_assertion` 对携带保护来源
+  2. `scripts/target/recording/session.py`：`add_assertion` 对携带保护来源
      （protectionStatus/protected 键）的内容断言
      （text_equals/text_contains/value_equals）按上述判定拒绝，
      错误码 `recording_secret_plaintext`（与 text_commit 同码）；无保护来源
@@ -457,7 +457,7 @@
 
 ## 6r. 2026-10-30 15:29 追加：trace.md 渲染层转义一致性（§6q 遗留「报告渲染层转义」收敛）
 
-- **缺陷（红测实证）**：`agent/trace/markdown.py::_escape_markdown`
+- **缺陷（红测实证）**：`scripts/core/trace/markdown.py::_escape_markdown`
   （trace.md 渲染器唯一转义出口）与仓库规范助手
   `markdown_escape.escape_markdown`（recovery_markdown.py:58 与
   render_report.py 的正确组合）契约不一致：`\n`/`\r` 不折叠、`|` 不转义、
@@ -509,8 +509,8 @@
   2 passed（正向对照先绿，失败归因明确）。
 - **双变异**：录制器门停用 → 3 failed；持久层门停用 → 1 failed；
   cp 恢复逐字节一致（终态 SHA `938731c6` replay.py / `eceaaa4f` evidence.py）。
-- **命名空间陷阱（记录）**：pythonpath 同含 `agent/` 与 `./`，`agent/trace`
-  以 `trace` 与 `agent.trace` 双名各加载一次（类身份不同），跨层测试必须
+- **命名空间陷阱（记录）**：pythonpath 同含 `scripts/core/` 与 `./`，`scripts/core/trace`
+  以 `trace` 与 `core.trace` 双名各加载一次（类身份不同），跨层测试必须
   统一 `agent.*` 命名空间，否则 `isinstance(TextRule)` 假失败。
 - **宽回归**：evidence+replay+planner 380；recording 全量 1257 passed /
   1 skipped；execution+recovery+eval 226。全绿 0 failed。
@@ -614,7 +614,7 @@ service 层无重扫线程，indicator 的 poll 只处理 UI 命令，recorder_p
 heartbeat 是区域向导 valve——全库确认无既有看门狗。批次 5（断连恢复）、
 批次 6（孤儿窗口）、批次 8（失败后不残留）各欠此项。
 
-**修复**（`target/recording/session.py`，Edit-only，长期 WIP 文件；
+**修复**（`scripts/target/recording/session.py`，Edit-only，长期 WIP 文件；
 改前 SHA `33fb2330`，改后 `e1fddc60`）：
 - `start()` 成功后启动 daemon 守护线程
   `recording-lease-watchdog-<sessionId>`，每 0.25s 轮询注入的 monotonic 时钟，
@@ -679,7 +679,7 @@ live-probe-readonly.out、sha256-manifest、test 文件副本）。
 ancestry/parity/watchdog/honesty 闭环在当前 WIP 树上成立），随后从批次 4
 （动态文本/无强 ID）选最小缺口推进。
 
-**缺陷（代码级，新发现）**：`agent/locator/hybrid.py:105-112` 自己注释
+**缺陷（代码级，新发现）**：`scripts/core/locator/hybrid.py:105-112` 自己注释
 "Recorded labels (notably clocks, log rows and status text) may legitimately
 change by replay"，且只对**强 ID** 控件放弃 name 比较——弱身份控件的 name
 就是回放身份。但编译器弱身份门（`_weak_selector_candidate_count`）只在
@@ -690,7 +690,7 @@ name 不同 → `candidate_count=0` → `replay_target_not_found` 必然 blocked
 从未交叉比对。这是 11.26 实机回放失败（编译 ready、回放 blocked）的同族
 盲区，属批次 4「动态文本」。
 
-**修复**（`agent/recording/compiler.py`，Edit-only，长 WIP 文件；
+**修复**（`scripts/core/recording/compiler.py`，Edit-only，长 WIP 文件；
 改前 SHA `337c64fe`，改后 `3635e6d1`；并发核查：compiler.py mtime 17:07
 为本轮 §6u，无同文件并行任务，唯一运行中会话在 edr-cloud-recorder）：
 新增 `_weak_label_volatile`（compiler.py:625-672）：当同一窗口（与
@@ -748,7 +748,7 @@ diff 已核：624a625,671 + 870a918,927 两段为本轮全部改动）→
 11.26 只读探针（MCP v3.4.2 可达、locked=false、无会话残留、无孤儿窗口）；
 上一轮遗留 field-parity 4 红已被拥有方修复（6/6 绿）。
 
-**本轮缺陷（代码实证）**：`recording_stop_advisories`（agent/cli.py，
+**本轮缺陷（代码实证）**：`recording_stop_advisories`（scripts/core/cli.py，
 2026-10-28 13:03 并行轨 WIP）落后于编译器词汇——7 个码无专属指引且不在
 known（`compile_weak_identity_tree_undercount`、`compile_weak_identity_volatile_label`、
 `recording_recorder_ui_events`、`recording_unidentified_target_events`、
@@ -757,7 +757,7 @@ known（`compile_weak_identity_tree_undercount`、`compile_weak_identity_volatil
 （`compile_weak_or_ambiguous_identity`、`compile_weak_identity_unresolved`）
 有指引却不在 known，指引+兜底双重误报。
 
-**修复**（agent/cli.py，Edit-only；并发核查：WIP mtime 10-28 13:03 未动，
+**修复**（scripts/core/cli.py，Edit-only；并发核查：WIP mtime 10-28 13:03 未动，
 唯一运行会话在 edr-cloud-recorder；改前 WIP SHA `283a112b`，改后 `78f5f539`）：
 7 个新码各给专属中文修法指引；known 补齐 9 码使指引与兜底互斥；
 未知码「以上游为准」契约不变。
@@ -796,7 +796,7 @@ advisory 相关 42 passed。
 WIP（mtime 10-23 静置 7 天），唯一运行会话在 edr-cloud-recorder，无同文件
 冲突；改前记录 SHA `6b8e78dd…`。
 
-**修复**（agent/recording/ui_bridge.py，Edit-only）：新增 `_RetryingAgent`
+**修复**（scripts/core/recording/ui_bridge.py，Edit-only）：新增 `_RetryingAgent`
 包装器——每次 call_tool 独立连续失败预算，语义与心跳循环一致（预算内重试、
 耗尽抛 `UIBridgeError`）；两处 `_collect_one` 调用点（历史 pending 收集 +
 stopped 会话收集）统一走包装器。收集门槛语义不变：有取证缺口仍不 mark。
@@ -834,7 +834,7 @@ _expire_if_needed`），故 Agent 侧清理预算耗尽后放弃是安全的—�
 前序定时轮与并行轨产物（mtime 16:42/19:04），唯一运行会话在
 edr-cloud-recorder；改前 SHA `699f619c…`/`55ccb613…` 逐字备份核验。
 
-**修复**：`agent/recording/replay.py` 新增 `_release_product_run_lease` —
+**修复**：`scripts/core/recording/replay.py` 新增 `_release_product_run_lease` —
 1s×3 连续失败预算（与 §6y 收集链路同语义），预算内重试、耗尽
 `logger.warning` 后**返回不抛**；`replay_golden_trace` finally 与
 `build_replay_runtime` 装配失败路径统一走包装（装配路径保留"原始装配
@@ -868,17 +868,17 @@ ancestry——ancestry 生产端契约实机有效；6×同名 Details 实机确
 candidate 0→6 → locator_ambiguous(6) 显式歧义，安全行为与设计一致。
 分层：代码级兼容 + 只读实机观察，非闭环验收。
 
-**本轮缺陷（同族审计实证）**：`agent/cli.py` `record stop` 分支裸传 agent
+**本轮缺陷（同族审计实证）**：`scripts/core/cli.py` `record stop` 分支裸传 agent
 给 `collect_recording_artifacts`——逐帧 `get_recording_capture` 无重连
 恢复语义（§6y 修了 UI 桥路径，CLI 主路径漏掉）。一条隧道抖动 →
 `recording_persistence_failed`，产物留目标端 pending，无重试。CLI 路径
 收集链是逐帧 get_recording_capture（recording 在 stop_recording 载荷内，
 无独立 get_recording_result）。
 
-**修复**：`agent/recording/collection.py`（未跟踪并行轨 WIP，改前 SHA
+**修复**：`scripts/core/recording/collection.py`（未跟踪并行轨 WIP，改前 SHA
 `934d4760…`）新增 `CollectionRetryError` + `RetryingCollectionAgent`——
 每 call_tool 独立连续失败预算（interval=1.0×retries=3，与 §6y/§6z 同
-语义），耗尽抛 CollectionRetryError 不静默吞。`agent/cli.py`（前序 WIP
+语义），耗尽抛 CollectionRetryError 不静默吞。`scripts/core/cli.py`（前序 WIP
 SHA `78f5f539…`，Edit-only）stop 分支包 retrying，except 集合加
 CollectionRetryError。改前记录 SHA；ui_bridge/replay/runtime SHA 未变
 （36ec4ff0/699f619c/55ccb613）。
@@ -912,7 +912,7 @@ fingerprint 保持禁用（回归锁定）。
 - 新增根 `README.md`（此前不存在）：安装/配置/验证/录制回放快速开始/安全注记。
 - 新增 `references/recording.md`：record 全子命令、断言编辑器 12 类型表、
   stop 产物 7 类、编译诚实门槛逐条、回放 4 道硬门 + 3 模式、鲁棒性边界、
-  脱敏与 live 门——全部对照 agent/cli.py、artifacts.py、models.py、hybrid.py 核实。
+  脱敏与 live 门——全部对照 scripts/core/cli.py、artifacts.py、models.py、hybrid.py 核实。
 - `SKILL.md` 任务表 + References、`docs/README.md` Daily Use 表加入入口。
 - 验证：CLI help 实跑比对；就绪检查脚本对 16 条真实 golden 实测（4 ready /
   12 incomplete 逐条 issues）；4 文件 SHA-256 留存。
@@ -934,15 +934,15 @@ observation 生产端契约已修（§6u/§7a 实机 84/84 探针）、HybridLoc
 6×Details 显式歧义、fingerprint 禁用锁定。
 
 **本轮交付（批次 9 打包契约，纯新增文件 + 2 行 .gitignore）**：
-- `packaging/pyinstaller/mcp.spec`：入口 `agent/cli.py`（与 `edr-ga`
-  console-script 同一 main，根 agent/+target/ 唯一事实源，无重复包树）；
+- `packaging/pyinstaller/mcp.spec`：入口 `scripts/core/cli.py`（与 `edr-ga`
+  console-script 同一 main，根 scripts/core/+target/ 唯一事实源，无重复包树）；
   输出名 `mcp`（Windows 得 mcp.exe）；onedir COLLECT（产物可发布前审计）；
   路径全部由 SPECPATH 派生（无盘符字面量）。
 - datas：`target/` 全量部署载荷（冻结环境无 git 时 scp_dir_to 回退枚举需要）
   + `config/targets.example.json`（仅文档示例）。双重过滤：source 过滤
   （endswith targets.local.json）+ post-Analysis `_is_forbidden`（tests/
   tmp/logs/screenshots/__pycache__/.git/.pyc/credentials）。
-- hiddenimports 覆盖 importlib 动态派发（agent.lifecycle.{windows,macos}）
+- hiddenimports 覆盖 importlib 动态派发（core.lifecycle.{windows,macos}）
   与懒加载（maa_export、generate_pytest）；excludes 剔除 agent 端仅出现在
   远端验证命令字符串里的目标侧 GUI 依赖（pywinauto/PyAutoGUI/tkinter/pyobjc），
   Pillow 保留（agent 录制代码 import PIL——已逐一核实无目标侧 GUI 库的
@@ -1204,7 +1204,7 @@ batch-12/13 回归）；connect_criteria 7/7；全仓 **2905 passed / 1 skipped 
 
 **修复**（三文件最小 Edit）：
 
-- `target/automation/base.py`：新增共享
+- `scripts/target/automation/base.py`：新增共享
   `release_window_lock_if_window_changed(backend)` —— 换绑后已连接窗口
   对既有锁做**可观测字段对账**（pid/handle/title；沿用
   `lock_criteria_mismatch` 的"无法观测 = 不能反驳"哲学），漂移 → 清锁
@@ -1449,7 +1449,7 @@ M1 检测块禁用→3 红；M2 去回溯标记→2 红；M3b 去 handle 证据�
 `recording_correlation_errors`、`recording_secret_review_required`、
 `recording_capture_evidence_unavailable`（均在 known、均无分支、均空输出）。
 
-修复（Edit-only agent/cli.py）：
+修复（Edit-only scripts/core/cli.py）：
 1. 6 个专属中文指引分支（window_identity 指引稳定窗口根身份重锁；
    capture_evidence 指引重录该段；secret_review 指引环境变量 textSource、
    明确明文不落盘；packets/correlation/empty 为会话级建议，不带 seqs）。

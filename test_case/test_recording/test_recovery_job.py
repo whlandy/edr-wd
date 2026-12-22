@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.recovery_job import (
+from core.recording.recovery_job import (
     BUDGET_LIMITS,
     JOB_OUTCOME_AWAITING_AUTHORIZATION,
     JOB_OUTCOME_BLOCKED,
@@ -40,7 +40,7 @@ from agent.recording.recovery_job import (
     recovery_report,
     synthesize_outcome,
 )
-from agent.recording.rerecord_loop import (
+from core.recording.rerecord_loop import (
     RerecordJob,
     RerecordStageError,
 )
@@ -254,13 +254,13 @@ def test_r11_crash_rebuild_skips_completed_stages_keeps_budget(tmp_path):
     job1 = _make_job(tmp_path, job_id="REC-JOB-6")
     # 第一进程: 修复+计划完成，重录启动后"崩溃"（直接持久状态注入
     # rerecord_started，不发生 stage_done）。
-    from agent.recording.rerecord_loop import RerecordJob as _RJ
+    from core.recording.rerecord_loop import RerecordJob as _RJ
 
     class _CrashFn:
         def __call__(self, plan, job=None, **kwargs):
             job.record("rerecord", "rerecord_started_marker", {})
             raise RuntimeError("process crashed mid-rerecord")
-    import agent.recording.recovery_job as rj_module
+    import core.recording.recovery_job as rj_module
     real_rj = rj_module.RerecordJob
     rj_module.RerecordJob = _RJ
     try:
@@ -373,9 +373,9 @@ def test_r09_end_to_end_real_chain_two_layer_failure(tmp_path,
     refs 齐、不称永久不可用。"""
     import test_rerecord_loop as t3
     from test_trace_repair_pipeline import _lang_recording
-    from agent.recording.trace_repair import propose_repairs
-    from agent.recording.step_plan import extract_step_plan
-    from agent.recording.compiler import compile_recording
+    from core.recording.trace_repair import propose_repairs
+    from core.recording.step_plan import extract_step_plan
+    from core.recording.compiler import compile_recording
     from target.recording.result_store import RecordingResultStore
     from target.windowing.attempt_ledger import AttemptLedger
 
@@ -387,7 +387,7 @@ def test_r09_end_to_end_real_chain_two_layer_failure(tmp_path,
     service = t3._make_service(resolver, store, tmp_path,
                                drop_first_pointer=True)
     dispatcher = t3._RecordingDispatcher()
-    from agent.recording.rerecord_loop import run_rerecord_loop as _real_loop
+    from core.recording.rerecord_loop import run_rerecord_loop as _real_loop
     job = _make_job(tmp_path, job_id="REC-JOB-12")
     _, detail = execute_recovery(
         job, recording=recording, compile_result=result,

@@ -1,7 +1,7 @@
 import socket
 import threading
 
-from agent.tunnel import _start_forward
+from core.tunnel import _start_forward
 
 
 def test_persistent_stream_does_not_block_second_request():

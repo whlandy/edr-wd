@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.products import get_product_adapter, get_product_profile
-from agent.recording.generate_pytest import render_pytest
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.runtime import build_replay_runtime
+from core.products import get_product_adapter, get_product_profile
+from core.recording.generate_pytest import render_pytest
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.runtime import build_replay_runtime
 from target import server
 from target.action_catalog import CATALOG_VERSION, catalog_digest
 

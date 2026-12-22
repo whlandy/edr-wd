@@ -284,7 +284,7 @@
 
 ### 2026-11-03 S3 交付(目标实例绑定协议最小切片)
 - S2 独立验收通过(1157,仅本地编译契约)。
-- 新增 agent/recording/window_binding.py:能力协商(缺能力副作用前拒绝)/
+- 新增 scripts/core/recording/window_binding.py:能力协商(缺能力副作用前拒绝)/
   product-run 租约授权/首次实时唯一绑定(不透明 token+revision)/LOST 不
   顶替不重猜/HIDE→SHOW 同 owner 恢复/destroy+同 HWND 复用 lost/owner-root
   变化失效/focus→dispatch 替换防护(dispatch 0 次)/连续同 W 重验/共绑定
@@ -328,7 +328,7 @@
 
 ### 2026-11-03 10号设计文档归档(跨窗口编译期归属消解)
 - 用户指出跨窗口是正常软件用法,不能处理是功能缺陷。设计文档:
-  docs/architecture/10-cross-window-compiler-disambiguation-r0.md(归档 doc/)。
+  docs/architecture/10-cross-window-compiler-disambiguation-r0.md(归档 docs/design/)。
 - 核心思想:编译器应使用录制时已捕获的 handle→manifest 归属关系消解同名
   窗口歧义,而非在 selector 碰撞时放弃归属。
 - 同 handle = 同窗口返回 = 复用同 W(不报歧义);
@@ -624,8 +624,8 @@
   → 75 passed;git diff --check OK。
 - 新增文件:test_s3_acceptance_matrix.py / test_s4_window_effects.py /
   test_s4_effect_gate.py / test_s6_attempt_ledger.py /
-  test_s6_report_view.py / target/windowing/attempt_ledger.py /
-  target/windowing/effect_gate.py / target/windowing/report_view.py /
+  test_s6_report_view.py / scripts/target/windowing/attempt_ledger.py /
+  scripts/target/windowing/effect_gate.py / scripts/target/windowing/report_view.py /
   scripts/s5_acceptance_round.py /
   docs/todo/s5-windows-acceptance-checklist.md;
   更新:test_window_binding_server_wiring.py(片0)/
@@ -700,7 +700,7 @@
   (必需断言严格 pass 才 pass);6 条回归(unknown/skipped/None/
   illegal/缺字段/混合)+真实链 blockedAt 验证。
 - **缺口4(P1 helper 孤立/驱动占位)**:新增
-  agent/recording/execution_ledger.py(真实 CaseRunResult→账本:
+  scripts/core/recording/execution_ledger.py(真实 CaseRunResult→账本:
   begin 动作前→complete 动作后;effect_gate 分列;非 pass 阻断;
   动作后写盘失败→unknown 边界);build_run_report(失败步追溯+截图
   contract);s5_acceptance_round 实质化:--local-fixture 六阶段真实
@@ -1289,7 +1289,7 @@
   (3) 纯文本 fixture 内容采样后 evidence_missing 语义正确但测试
   正例文件非图片头。
 - **最小修复(两文件)**:
-  1) `agent/recording/execution_ledger.py`:删除 begin 的死代码
+  1) `scripts/core/recording/execution_ledger.py`:删除 begin 的死代码
      digest 表达式(`if False else`),直接 `_product_digest()`;
      focus 通道加 JSON 类型守卫 — 非 str/bytes/bytearray(含
      None)或 json.loads 失败 → focus_result=None → blocked
@@ -1322,7 +1322,7 @@
   当产品 role 返回 window_binding_not_declared,0 输入 blocked;阶段
   硬编码 EDRClient.exe/^logo1$,未读取窗口身份/root;execute 参数形状
   与真实 API 不符)。本轮只交付适配器片。
-- **实现(execute_v3_window_stage_real,agent/recording/execution_ledger.py)**:
+- **实现(execute_v3_window_stage_real,scripts/core/recording/execution_ledger.py)**:
   1) **显式 golden W→已安装产品 role 映射**(_validate_window_role_map +
      _role_compatible_identity):映射的 W 必须来自 golden
      windowSequence 声明;role 必须是已装 profile window_roles 真实
@@ -1470,7 +1470,7 @@
 - **失败回归先行(test_v3_real_server_adapter.py 新增 7 个,先红)**:
   before_null/after_null/after_unknown/after_missing_observation 四
   反例 + 权威源正向 + runId 一致性 + 观测时点证明。
-- **实现(agent/recording/execution_ledger.py)**:
+- **实现(scripts/core/recording/execution_ledger.py)**:
   1) **权威只读状态源** `_authoritative_step_state`(内部受控,不开
      公共门):bindingRevision 经 `WindowBindingFacade.step_context`
      (真实 binding revision;runId 与 binding 真实 run 严格校验,
@@ -1599,9 +1599,9 @@
   已验收点保持(prewrite 0 focus/伪造引用拒绝/after_stale 1 输入)。
 - **主交付:真实业务 verifier(同一链内,不新增第三循环)**:
   1) `_evaluate_declared_verifiers`:declared.verifiers → 既有
-     `agent/recording/replay.py::_verifier_expectation` 映射
+     `scripts/core/recording/replay.py::_verifier_expectation` 映射
      (类型/expected/match/timeout 全保留,不另发明断言协议)→
-     既有 `agent/execution/expectations.py::EXPECTATION_REGISTRY`
+     既有 `scripts/core/execution/expectations.py::EXPECTATION_REGISTRY`
      evaluator(checked/enabled/value/text/visible/window_open/
      window_closed/control_exists 等既有能力全部复用)按**真实观测
      事实**求值 → 真实 ExpectationResult(含本次注册 observation_id)。
@@ -1621,7 +1621,7 @@
      pass 推进;false→fail 阻断下一步;unsupported 占位移除。
   5) 类型缺能力:映射 refused/registry 缺 evaluator/求值异常 →
      明确 failed ExpectationResult(诊断列明),不 silent pass。
-  6) target/windowing/runtime.py 最小改动(+8 行):归属探针优先
+  6) scripts/target/windowing/runtime.py 最小改动(+8 行):归属探针优先
      会话后端 exe_path_for_pid 缝隙(与 WindowBindingFacade
      _product_owned 同一 seam 契约),observe_product_windows 在
      fake OS/无 psutil 环境可真实枚举。
@@ -1672,7 +1672,7 @@
   expected.title → 生成互斥 AND 条件(目标身份映射错误);同时
   exists=false 且目标实际仍在时错误 pass(反向假通过)。"既有代码
   预存"不豁免 — 原需求就是真实录制产物正确回放断言。
-- **最小修复(agent/recording/replay.py window_open 分支,+39 行
+- **最小修复(scripts/core/recording/replay.py window_open 分支,+39 行
   含既有 WIP)**:expected 显式 title/titleRegex 指定目标时,目标
   身份由 expected 决定 — 不残留源窗口互斥标题约束;processName
   显式覆盖保留(expected 未给时继承源步骤窗口进程);未指定目标的

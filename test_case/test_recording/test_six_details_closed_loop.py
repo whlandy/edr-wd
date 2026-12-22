@@ -28,12 +28,12 @@ import types
 import pytest
 
 from action_dispatcher import ActionReceipt
-from agent.execution import AtomicExecutor, StepStatus
-from agent.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
-from agent.recording.compiler import compile_recording
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.replay import ReplayRuntime, replay_golden_trace
-from agent.recording.selectors import synthesize_selector
+from core.execution import AtomicExecutor, StepStatus
+from core.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
+from core.recording.compiler import compile_recording
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.replay import ReplayRuntime, replay_golden_trace
+from core.recording.selectors import synthesize_selector
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,

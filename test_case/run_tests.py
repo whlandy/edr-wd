@@ -22,7 +22,8 @@ import sys
 import os
 import json
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "scripts"), ROOT]
 
 from test_case.conftest import (
     McpClient,
@@ -31,9 +32,9 @@ from test_case.conftest import (
 from test_case.test_profiles import resolve_runner, PROFILE_RUNNERS
 
 # Target manager for health checks
-from agent import target_manager
-from agent.target_config import TargetConfig
-from agent.subagent import TargetSubAgent
+from core import target_manager
+from core.target_config import TargetConfig
+from core.subagent import TargetSubAgent
 from target.product_profiles import default_profile_for_backend
 
 

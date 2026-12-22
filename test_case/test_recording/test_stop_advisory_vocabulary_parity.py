@@ -1,6 +1,6 @@
 """record stop 指引与编译器 issue 词汇的一致性回归（批次 1 可观测性收口）。
 
-缺口（2026-10-30 18:4x 轮登记）：`recording_stop_advisories`（agent/cli.py，
+缺口（2026-10-30 18:4x 轮登记）：`recording_stop_advisories`（scripts/core/cli.py，
 2026-10-28 13:03 的 WIP）落后于编译器的 issue 词汇 —— 编译器在此后新增的
 `compile_weak_identity_tree_undercount`（§6e）、`compile_weak_identity_volatile_label`
 （§6w）、`recording_recorder_ui_events` / `recording_unidentified_target_events`
@@ -16,8 +16,8 @@
 变异承重：从 `recording_stop_advisories` 删掉任一分支 → 对应测试变红。
 """
 
-from agent.cli import recording_stop_advisories
-from agent.recording.compiler import CompileIssue
+from core.cli import recording_stop_advisories
+from core.recording.compiler import CompileIssue
 
 
 def _issues(codes):
@@ -128,7 +128,7 @@ def test_every_compiler_issue_code_is_catalogued():
     # 直接从编译器源码提取字面量，防手抄清单过期。
     import re as _re
     from pathlib import Path
-    src = Path("agent/recording/compiler.py").read_text(encoding="utf-8")
+    src = Path("scripts/core/recording/compiler.py").read_text(encoding="utf-8")
     emitted = sorted(set(_re.findall(
         r'"((?:compile|recording)_[a-z_]+)"', src)))
     emitted = {c for c in emitted if c not in {
@@ -155,7 +155,7 @@ def test_known_set_code_without_branch_is_caught():
     （batch 20 把 compile_window_identity_ambiguous 加进 known 但没写分支，
     操作者遇到同标题窗口编译缺口时一条建议都拿不到）。锁定：known 里每个
     真实编译器码单独调用时都必须至少产出一条指引。"""
-    from agent.cli import _stop_advisory_known_codes
+    from core.cli import _stop_advisory_known_codes
     for code in sorted(_stop_advisory_known_codes()):
         if code in {"compile_scroll_verifier_required", "compile_drag_verifier_required"}:
             continue  # 既有分支由上方语义测试锁定（record assert 指引）

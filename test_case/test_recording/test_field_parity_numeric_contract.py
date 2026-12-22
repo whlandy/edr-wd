@@ -26,12 +26,12 @@ from __future__ import annotations
 
 import pytest
 
-from agent.locator.hybrid import HybridLocator, LocatorRequest
-from agent.recording.compiler import (
+from core.locator.hybrid import HybridLocator, LocatorRequest
+from core.recording.compiler import (
     _weak_selector_candidate_count,
     compile_recording,
 )
-from agent.recording.selectors import synthesize_selector
+from core.recording.selectors import synthesize_selector
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,

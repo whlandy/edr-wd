@@ -2,7 +2,7 @@
 
 日期：2026-11-10。状态：设计待实施；本次不迁移、不删除、不改变执行语义。
 
-最新统一v3待审稿：[`doc/unified-v3-trajectory-design.md`](../../doc/unified-v3-trajectory-design.md)。实施以该稿为准；本文件保留为存储盘点与分析材料。
+最新统一v3待审稿：[`docs/design/unified-v3-trajectory-design.md`](../design/unified-v3-trajectory-design.md)。实施以该稿为准；本文件保留为存储盘点与分析材料。
 
 最新用户决策见[设计14](14-three-trace-products-and-capture-first-design.md)：完整采集/首次成功优先于体积；对外只提供原子操作、原生回放、MAA三类用途，新原生产物在消费链就绪后统一v3，不平行生成golden v1/v2/v3。本文件的版本目录是兼容/历史容器示例，不是要求每次产出所有版本。冲突处以14为准。
 
@@ -39,12 +39,12 @@
 
 实际入口分散：
 
-- `agent/recording/artifacts.py`：`output_root/safe_test_name(name)` 下同时写 raw/case/golden/compile-report/pytest/MAA；同名路径可能复用。
-- `agent/recording/collection.py`：已有真实收集链，应继续复用。
-- `agent/e2e_report.py`：默认写桌面 `edr-ga-record/result-report/<时间>/`，默认生成 JSON/Markdown/HTML。
-- `agent/trace/runs.py`：已有 `RunContext`/manifest/attempt 布局，不另造第二本运行账。
-- `target/artifacts.py`：截图默认写桌面根的 `artifacts/screenshots/`。
-- `target/recording/result_store.py`：目标机按 session 持久 raw/captures，收集后只标记、不自动删除。
+- `scripts/core/recording/artifacts.py`：`output_root/safe_test_name(name)` 下同时写 raw/case/golden/compile-report/pytest/MAA；同名路径可能复用。
+- `scripts/core/recording/collection.py`：已有真实收集链，应继续复用。
+- `scripts/core/e2e_report.py`：默认写桌面 `edr-ga-record/result-report/<时间>/`，默认生成 JSON/Markdown/HTML。
+- `scripts/core/trace/runs.py`：已有 `RunContext`/manifest/attempt 布局，不另造第二本运行账。
+- `scripts/target/artifacts.py`：截图默认写桌面根的 `artifacts/screenshots/`。
+- `scripts/target/recording/result_store.py`：目标机按 session 持久 raw/captures，收集后只标记、不自动删除。
 - 受控 v3 与故障排查还会在 `result-report/`、`tmp/` 保存多份完整响应、轨迹和报告。
 
 ## 3. 一份轨迹一个文件夹
@@ -129,10 +129,10 @@ Manifest 至少包含：trajectoryId、displayName、bundleSchema、sources、co
 
 | 现有组件 | 最小改动 |
 | --- | --- |
-| `agent/recording/artifacts.py` | 使用稳定 TRJ/REC/CMP 路径；保留 RecordingArtifacts 路径属性；可选导出移出默认热路径 |
-| `agent/recording/collection.py` | 继续原收集协议、hash与失败处理，只注入统一布局/对象写入器 |
-| `agent/e2e_report.py` | 关联轨迹时写其 runs/RUN；非轨迹 E2E 保留独立 run，不强造轨迹来源 |
-| `agent/trace/runs.py`、v3 ledger | 既有 RunContext/账本整体嵌入 runs，不改事件格式和 unknown/重启行为 |
+| `scripts/core/recording/artifacts.py` | 使用稳定 TRJ/REC/CMP 路径；保留 RecordingArtifacts 路径属性；可选导出移出默认热路径 |
+| `scripts/core/recording/collection.py` | 继续原收集协议、hash与失败处理，只注入统一布局/对象写入器 |
+| `scripts/core/e2e_report.py` | 关联轨迹时写其 runs/RUN；非轨迹 E2E 保留独立 run，不强造轨迹来源 |
+| `scripts/core/trace/runs.py`、v3 ledger | 既有 RunContext/账本整体嵌入 runs，不改事件格式和 unknown/重启行为 |
 | CLI/UI/recovery | 所有入口拿同一个路径对象；终端统一打印 bundle/source/golden/report 路径 |
 | target result store | 保持现有 REC 持久契约；Agent 收集完成后只登记关联与确认状态 |
 

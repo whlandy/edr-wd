@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-from agent import file_transfer
+from core import file_transfer
 
 
 class FakeConfig:

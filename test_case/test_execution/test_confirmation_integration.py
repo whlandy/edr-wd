@@ -23,13 +23,13 @@ from typing import Any, Callable, Mapping
 
 import pytest
 
-from agent.execution.confirmation import (
+from core.execution.confirmation import (
     ConfirmationGate,
     ConfirmationPolicy,
     ConfirmationReason,
     ExecutionContext,
 )
-from agent.execution.executor import AtomicExecutor
+from core.execution.executor import AtomicExecutor
 from action_dispatcher import ActionReceipt
 
 

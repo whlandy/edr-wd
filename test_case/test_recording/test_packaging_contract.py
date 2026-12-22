@@ -208,7 +208,7 @@ class TestSpecContract:
         """get_lifecycle/create_backend resolve modules via importlib at
         runtime; PyInstaller's static analysis misses those strings."""
         text = _spec_text()
-        for module in ("agent.lifecycle.windows", "agent.lifecycle.macos",
+        for module in ("core.lifecycle.windows", "core.lifecycle.macos",
                        "target.recording.models", "target.action_dispatcher"):
             assert f'"{module}"' in text
 

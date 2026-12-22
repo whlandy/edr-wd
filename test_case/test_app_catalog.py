@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from agent.target_config import TargetConfig
-from agent import cli
+from core.target_config import TargetConfig
+from core import cli
 from target import product_policy, server
 from target.recording.models import RecordingModelError
 from target.product_profiles import (BUILTIN_CAPABILITIES, DEFAULT_APP_ID,
@@ -17,7 +17,7 @@ from target.product_profiles import (BUILTIN_CAPABILITIES, DEFAULT_APP_ID,
 
 
 def test_one_catalog_contains_default_edr_and_each_apps_window_inventory():
-    path = Path(__file__).resolve().parents[1] / "target/product_specs/apps.json"
+    path = Path(__file__).resolve().parents[1] / "scripts/target/product_specs/apps.json"
     catalog = json.loads(path.read_text(encoding="utf-8"))
     assert catalog["default_app"] == DEFAULT_APP_ID == "edrclient"
     assert set(INSTALLED_APPS) == {item["app_id"] for item in catalog["apps"]}
@@ -51,7 +51,7 @@ def test_product_run_can_start_before_any_recording_session(monkeypatch):
 
 
 def test_catalog_rejects_missing_paths_or_window_names_without_partial_registration():
-    path = Path(__file__).resolve().parents[1] / "target/product_specs/apps.json"
+    path = Path(__file__).resolve().parents[1] / "scripts/target/product_specs/apps.json"
     source = json.loads(path.read_text(encoding="utf-8"))
     app = source["apps"][1]
     app["app_id"] = "invalid_notepad"
@@ -143,7 +143,7 @@ def test_edr_activation_rejects_path_outside_catalog(monkeypatch):
 
 
 def test_edr_adapter_activation_title_pattern_derives_from_role_spec():
-    from agent.products.edrclient import EDRClientAdapter
+    from core.products.edrclient import EDRClientAdapter
     windows = EDRClientAdapter("windows_pywinauto")
     assert windows.activation_window_title_pattern == \
         "^(EDRClient|华为HiSec Endpoint|Huawei HiSec Endpoint|logo1)$"
@@ -152,7 +152,7 @@ def test_edr_adapter_activation_title_pattern_derives_from_role_spec():
 
 
 def test_edr_adapter_activate_ok_when_only_client_window_is_found():
-    from agent.products.edrclient import EDRClientAdapter
+    from core.products.edrclient import EDRClientAdapter
     calls = []
 
     def call_tool(name, params):
@@ -173,7 +173,7 @@ def test_edr_adapter_activate_ok_when_only_client_window_is_found():
 
 
 def test_edr_adapter_activate_fails_when_client_window_missing():
-    from agent.products.edrclient import EDRClientAdapter
+    from core.products.edrclient import EDRClientAdapter
 
     def call_tool(name, params):
         return {

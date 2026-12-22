@@ -23,7 +23,7 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-_TARGET = _REPO / "target"
+_TARGET = _REPO / "scripts/target"
 _FIXTURES = _REPO / "test_case" / "fixtures" / "protocol"
 
 if str(_TARGET) not in sys.path:

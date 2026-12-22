@@ -60,7 +60,7 @@ SCOPE_CONFIG = {
 def _spawn_child() -> subprocess.Popen:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
-        [str(PROJECT_ROOT)]
+        [str(PROJECT_ROOT / "scripts"), str(PROJECT_ROOT)]
         + [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
     )
     return subprocess.Popen(

@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.recording.models import (GOLDEN_TRACE_SCHEMA, GOLDEN_TRACE_SCHEMA_V2,
+from core.recording.models import (GOLDEN_TRACE_SCHEMA, GOLDEN_TRACE_SCHEMA_V2,
                                     GoldenTrace, EntryWindowIdentity,
                                     RecordedStep, ReplaySelector)
 from target.recording.models import RecordingModelError
@@ -140,13 +140,13 @@ def _first_step(process="EDRClient.exe", root=None, title="^logo1$"):
 
 
 def test_v1_era_recording_yields_no_record_and_no_issue():
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     identity, issues = _entry_window_identity(_first_step(), [], _recording([]))
     assert identity is None and issues == [], "v1 旧录制:兼容矩阵,无诊断"
 
 
 def test_manifest_without_already_open_refuses_with_issue():
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     windows = [{"processName": "EDRClient.exe", "title": "logo1", "handle": 1,
                 "pid": 9, "origin": "opened", "closed": False}]
     identity, issues = _entry_window_identity(
@@ -156,7 +156,7 @@ def test_manifest_without_already_open_refuses_with_issue():
 
 
 def test_contradictory_root_refuses_with_issue():
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     windows = [{"processName": "EDRClient.exe", "title": "logo1", "handle": 1,
                 "pid": 9, "origin": "already_open", "closed": False}]
     recording = _recording(windows)
@@ -174,7 +174,7 @@ def test_contradictory_root_refuses_with_issue():
 
 
 def test_consistent_identity_emitted():
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     windows = [{"processName": "EDRClient.exe", "title": "logo1", "handle": 1,
                 "pid": 9, "origin": "already_open", "closed": False}]
     recording = _recording(windows)
@@ -336,7 +336,7 @@ def test_agent_passes_declared_root_and_audits(tmp_path):
     lease_entry_path 只服务 legacy_lock golden(首步无 rootAutomationId);
     v2 的 title-only 身份记录同样适用(EntryWindowIdentity 允许 root=None)。
     """
-    from agent.recording.runtime import build_replay_runtime
+    from core.recording.runtime import build_replay_runtime
 
     golden = GoldenTrace.from_dict(_golden_dict(
         schema=GOLDEN_TRACE_SCHEMA_V2,
@@ -372,7 +372,7 @@ def test_agent_passes_declared_root_and_audits(tmp_path):
         def __init__(self, *args, **kwargs):
             pass
 
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
     original = runtime_mod.MCPObservationProvider
     runtime_mod.MCPObservationProvider = _Provider
     try:
@@ -400,7 +400,7 @@ def test_sibling_window_cannot_vouch_for_entry(monkeypatch):
 
     A 的 handle 在 manifest 里 origin=opened;B 虽 already_open 但 handle 不同。
     handle 关联必须让 A 拿不到 B 的背书。"""
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     windows = [
         {"processName": "EDRClient.exe", "title": "B", "handle": 77,
          "pid": 9, "origin": "already_open", "closed": False},
@@ -415,7 +415,7 @@ def test_sibling_window_cannot_vouch_for_entry(monkeypatch):
 
 def test_title_only_entry_cannot_borrow_sibling_manifest(monkeypatch):
     """P1-1 反例:title-only 的 A 借同进程 B 的 manifest 记录通过。"""
-    from agent.recording.compiler import _entry_window_identity
+    from core.recording.compiler import _entry_window_identity
     windows = [
         {"processName": "EDRClient.exe", "title": "B", "handle": 77,
          "pid": 9, "origin": "already_open", "closed": False},
@@ -428,7 +428,7 @@ def test_title_only_entry_cannot_borrow_sibling_manifest(monkeypatch):
 
 def test_entry_evidence_conflict_closes_ready_gate():
     """P1-2:entry 证据矛盾必须让 golden incomplete —— 回放门槛才真正拒绝。"""
-    from agent.recording.compiler import compile_recording
+    from core.recording.compiler import compile_recording
     from target.recording.models import RawRecording
     payload = _recording([{"processName": "EDRClient.exe", "title": "logo1",
                            "handle": 1, "pid": 9, "origin": "opened",
@@ -460,7 +460,7 @@ def test_entry_evidence_conflict_closes_ready_gate():
 
 def test_rooted_v2_golden_uses_lease_entry_path(tmp_path):
     """P1-3 反例:带 root 的正常 v2 golden 必须执行租约入口获取。"""
-    from agent.recording.runtime import build_replay_runtime
+    from core.recording.runtime import build_replay_runtime
     golden = GoldenTrace.from_dict(_golden_dict(
         schema=GOLDEN_TRACE_SCHEMA_V2,
         entryWindow={"schema": "edr.entry-window-identity/v1",
@@ -496,7 +496,7 @@ def test_rooted_v2_golden_uses_lease_entry_path(tmp_path):
         def __init__(self, *args, **kwargs):
             pass
 
-    from agent.recording import runtime as runtime_mod
+    from core.recording import runtime as runtime_mod
     original = runtime_mod.MCPObservationProvider
     runtime_mod.MCPObservationProvider = _Provider
     try:
@@ -514,7 +514,7 @@ def test_rooted_v2_golden_uses_lease_entry_path(tmp_path):
 def test_declared_identity_is_authoritative_not_mixed(tmp_path):
     """P2:声明身份存在时,process/title/root 全部来自 entryWindow,
     不得与首步 scope 混拼。"""
-    from agent.recording.runtime import _acquire_entry_window_under_lease
+    from core.recording.runtime import _acquire_entry_window_under_lease
     captured = {"audits": []}
 
     class _Agent:

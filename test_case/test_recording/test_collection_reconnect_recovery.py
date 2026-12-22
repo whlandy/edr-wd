@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.recording.ui_bridge import UIBridgeError, run_recording_ui_bridge
+from core.recording.ui_bridge import UIBridgeError, run_recording_ui_bridge
 
 REPO = Path(__file__).resolve().parents[2]
 

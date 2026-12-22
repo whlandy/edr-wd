@@ -8,9 +8,9 @@ import json
 
 import pytest
 
-from agent.execution import BackendUnavailable
-from agent.recording.mcp_runtime import MCPObservationProvider
-from agent.trace.store import TraceStore
+from core.execution import BackendUnavailable
+from core.recording.mcp_runtime import MCPObservationProvider
+from core.trace.store import TraceStore
 
 
 PNG = b"\x89PNG\r\n\x1a\nsynthetic"

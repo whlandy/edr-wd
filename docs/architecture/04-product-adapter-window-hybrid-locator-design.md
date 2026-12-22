@@ -10,7 +10,7 @@
 
 ### 应用目录收口（2026-10-16）
 
-应用信息统一存放在 `target/product_specs/apps.json`，`default_app=edrclient`。
+应用信息统一存放在 `scripts/target/product_specs/apps.json`，`default_app=edrclient`。
 每个 `apps[]` 条目含 `app_id/name` 与平台 `profiles[]`；每个 profile 必须记录
 绝对安装路径 `application.path` 和完整已知 `windows[]`（窗口名称、可选精确标题、
 角色路径、进程归属、标题规则及父窗口）。目标配置的 `app_profile` 只负责覆盖默认
@@ -28,7 +28,7 @@ Windows/macOS 2/2 指向 EDR；显式选择非 EDR 2/2 保持；目标端未知�
 
 ### 产品可选化增量（2026-10-15）
 
-EDRClient 的 Windows/macOS 角色与动作清单现已移到 `target/product_specs/`，与
+EDRClient 的 Windows/macOS 角色与动作清单现已移到 `scripts/target/product_specs/`，与
 Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要和窗口所有权校验；
 `EDRClientAdapter` 只保留 HiSec 特殊启动与日志中心业务意图。`app_profile`
 或命令行 `--profile` 选产品，`edr-ga products` 列出本地已安装项，
@@ -38,7 +38,7 @@ Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要�
 
 | 步骤 | 函数/文件 | 可执行目标 |
 |---|---|---|
-| 1 描述能力 | `target/product_specs/apps.json`、`register_app_catalog()` | 每个应用有安装路径及完整已知窗口表；角色进程非空、角色唯一、动作 ID 均在 backend catalog，非法输入拒绝且不部分注册 |
+| 1 描述能力 | `scripts/target/product_specs/apps.json`、`register_app_catalog()` | 每个应用有安装路径及完整已知窗口表；角色进程非空、角色唯一、动作 ID 均在 backend catalog，非法输入拒绝且不部分注册 |
 | 2 本地装载 | `load_installed_product_specs()`、`get_capability()` | Agent/target 读取同一描述，`profile_id/backend/version/roles/actions` 摘要一致；目标未安装时 `begin_product_run()` 拒绝 |
 | 3 选择产品 | `supported_profiles()`、`get_product_adapter()`、`edr-ga products/open-app` | 正确平台可选，错误平台与未知 ID 明确失败；非 EDR 不调用 `activate_edr` |
 | 4 意图映射 | `GenericProductAdapter.resolve_intent()`、`execute_intent()` | 一次语义点击、独立结果断言；同窗意图不误判为“已打开”，跨窗角色必须唯一 |
@@ -52,8 +52,8 @@ Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要�
 
 | 阶段 | 本地落地与可核查证据 | 尚未达到的验收 |
 |---|---|---|
-| P1 产品适配 | `agent/products/`、`target/product_profiles.py`、`target/product_policy.py`；假产品注册、Profile 摘要、独占租约、动作过滤及 run 隔离已用单测覆盖 | 自定义产品在远端须预装同一 target 能力描述；尚未做目标机部署验证 |
-| P2 窗口身份 | `target/windowing/` 建立 native ID、角色、父子关系、generation、墓碑与锁绑定；重建/同名歧义测试覆盖 | Windows 主→日志→弹窗→主的真实窗口事件序列未跑通 |
+| P1 产品适配 | `scripts/core/products/`、`scripts/target/product_profiles.py`、`scripts/target/product_policy.py`；假产品注册、Profile 摘要、独占租约、动作过滤及 run 隔离已用单测覆盖 | 自定义产品在远端须预装同一 target 能力描述；尚未做目标机部署验证 |
+| P2 窗口身份 | `scripts/target/windowing/` 建立 native ID、角色、父子关系、generation、墓碑与锁绑定；重建/同名歧义测试覆盖 | Windows 主→日志→弹窗→主的真实窗口事件序列未跑通 |
 | P3 混合定位 | 同一 `HybridLocator` 供 Planner 候选、实时动作与黄金轨迹回放使用；观察包校验同窗身份、摘要与脱敏截图 | 历史录制在 EDRClient 上的连续两轮实机回放未验收 |
 | P4 视觉/OCR | 模板作为融合证据参与语义消歧；目标端可选 OCR 只读取已遮蔽窗口图像，缺依赖明确返回 `unsupported` | 目标机 OCR 引擎、语言包、真实受保护控件负例尚未验证 |
 | P5 指针守卫 | Windows 点击/拖拽/滚动、macOS 真实鼠标动作接入锁定窗口、前台、遮挡校验；dispatcher 在产品 run 内派发前重验 generation、窗口矩形与语义控件指纹；公开 MCP 指针入口的静态覆盖审计通过 | 公开入口的实机负例注入计数及 Windows/macOS 遮挡试验未完成 |
@@ -65,13 +65,13 @@ Notepad、Calculator 示例使用同一套目标端 JSON 加载、能力摘要�
 
 - 实时 `execute_live_action()` 接受经摘要验证的脱敏模板，由当前窗口观察动态产生视觉候选，并与控件/OCR 候选一起交给 `HybridLocator`；适配器意图可声明可选视觉模板，但 EDRClient 日志中心尚无审定模板资产。
 - Windows 录制窗口事件订阅以同一安装根目录识别跨进程子窗口，保留真实进程归属；仍需 11.26 目标机验证。
-- `agent/consistency/` 新增端云快照关联、字段对比与限时轮询；Browser Use 取数绑定、edr-gui-automation 实机抽取及端云联测仍待接入验收。
+- `scripts/core/consistency/` 新增端云快照关联、字段对比与限时轮询；Browser Use 取数绑定、edr-gui-automation 实机抽取及端云联测仍待接入验收。
 - 录制断言新增 `text_time_range` / `window_text_time_range`，支持时间前缀与 `durationSeconds`，并修正 ID 回放被录制时动态文本卡住的问题；离线双模式两轮回放测试已增加。目标机 SSH 状态探测仍超时，不能宣称实机完成。
 - target 新文件已用 Git intent-to-add 纳入 tracked-only 部署清单；未提交也未部署，正式发布必须提交并在目标机完成两轮录制/回放验收。
 
 ## 1. 现状与问题
 
-现有 `agent/planner/` 以 action catalog 约束动作计划，`target/automation/` 提供平台驱动，`agent/recording/` 支持录制、稳定选择器、语义回放以及受保护的图像模板回退。`connect → lock_window → verify_window_lock → observe → action → verify` 是当前安全链路。Windows 的 `scroll_window` 另有唯一窗口、坐标转换与遮挡检查。
+现有 `scripts/core/planner/` 以 action catalog 约束动作计划，`scripts/target/automation/` 提供平台驱动，`scripts/core/recording/` 支持录制、稳定选择器、语义回放以及受保护的图像模板回退。`connect → lock_window → verify_window_lock → observe → action → verify` 是当前安全链路。Windows 的 `scroll_window` 另有唯一窗口、坐标转换与遮挡检查。
 
 需要补齐的边界如下：
 
@@ -131,7 +131,7 @@ intents: intent_id → preconditions + action sequence template + result verifie
 
 `ProductAdapter` 对上提供 `resolve_intent`、`resolve_window_role`、`page_landmarks`、`allowed_actions`、`expected_result`；对下只调用通用窗口与动作接口。实现中的意图模板是可审阅的结构化步骤，不是任意脚本。Planner 构建提示、计划校验、回放预检和 target dispatcher 的策略应使用同一个产品能力集合；仅在 Planner 隐藏动作不足以构成执行约束。
 
-当前 `target/server.py` 使用共享 backend，`execute_action` 参数里也没有可信的 MCP 会话身份，因此不能直接把 `app_profile` 视为“已绑定会话”。实施时增加 target 本地的 `ProductRunContext`：部署时只同步不含凭据的 Profile ID/摘要允许清单；`begin_product_run(profile_id, digest)` 只接受本机允许值，返回有租约的随机 `run_token`；`execute_action`、窗口锁与新的观察接口使用该 token 读取 target 保存的上下文，不从单次请求的 `profile_id` 决定权限。同一 target 同时只允许一个可变更 GUI 的 run；活跃 run 期间，不带 token 的旧 GUI 变更工具拒绝执行，不能抢占窗口锁。无活跃 run 时，旧工具按本机允许 Profile 和同一锁策略执行。run 结束或租约到期清理锁与缓存。部署配置、run token 与 SSH/MCP 身份认证的关系须在阶段 1 用并发测试验证，不能仅凭客户端传入的 token 认为调用方可信。
+当前 `scripts/target/server.py` 使用共享 backend，`execute_action` 参数里也没有可信的 MCP 会话身份，因此不能直接把 `app_profile` 视为“已绑定会话”。实施时增加 target 本地的 `ProductRunContext`：部署时只同步不含凭据的 Profile ID/摘要允许清单；`begin_product_run(profile_id, digest)` 只接受本机允许值，返回有租约的随机 `run_token`；`execute_action`、窗口锁与新的观察接口使用该 token 读取 target 保存的上下文，不从单次请求的 `profile_id` 决定权限。同一 target 同时只允许一个可变更 GUI 的 run；活跃 run 期间，不带 token 的旧 GUI 变更工具拒绝执行，不能抢占窗口锁。无活跃 run 时，旧工具按本机允许 Profile 和同一锁策略执行。run 结束或租约到期清理锁与缓存。部署配置、run token 与 SSH/MCP 身份认证的关系须在阶段 1 用并发测试验证，不能仅凭客户端传入的 token 认为调用方可信。
 
 首个 `EDRClientAdapter` 描述 HiSec 入口窗口、EDRClient 主窗口、日志中心及其弹窗的角色、进程归属、启动/恢复路径和结果断言。原有 `activate_edr` 可在迁移期保留兼容入口，但通用 `activate_app` 应提供按已注册应用标识激活已安装程序及聚焦窗口的原语；EDR 特殊命令仍只存在于适配器或明确的 HiSec 扩展中。
 
@@ -231,14 +231,14 @@ Windows 现有 `window_scope.py` 的纯函数可作为统一守卫的起点；�
 ## 10. 预期代码归属与兼容策略
 
 ```text
-agent/products/                 Profile/Adapter、EDRClient 意图与页面规则
-agent/locator/                  HybridLocator、候选与证据策略
-agent/planner/                  消费适配器能力和定位候选
-agent/recording/                选择器编译、旧格式转换、共用定位器接入
-agent/execution/                保持唯一执行状态机和断言/确认入口
-target/windowing/               WindowIdentity、Registry、WindowGuard
-target/automation/              UIA/AX/图像/OCR 平台原语
-target/action_dispatcher/       动作前目标端授权及 Profile 能力复核
+scripts/core/products/                 Profile/Adapter、EDRClient 意图与页面规则
+scripts/core/locator/                  HybridLocator、候选与证据策略
+scripts/core/planner/                  消费适配器能力和定位候选
+scripts/core/recording/                选择器编译、旧格式转换、共用定位器接入
+scripts/core/execution/                保持唯一执行状态机和断言/确认入口
+scripts/target/windowing/               WindowIdentity、Registry、WindowGuard
+scripts/target/automation/              UIA/AX/图像/OCR 平台原语
+scripts/target/action_dispatcher/       动作前目标端授权及 Profile 能力复核
 ```
 
 新增模型通过版本化 schema 和转换器接入现有 `ReplaySelector`、`TargetRef`、`ObservationSnapshot`；不直接更改旧产物。先以兼容适配调用旧 `connect`、`lock_window`、`activate_edr`，完成阶段验收后再逐步替换入口。`open-edr` 作为兼容命令继续路由 EDRClientAdapter，通用入口使用产品角色而非固定标题。每次迁移在 trace 中标明所用适配器版本、窗口身份 generation、定位方式与守卫结果，以便比较新旧路径。
@@ -267,73 +267,73 @@ target/action_dispatcher/       动作前目标端授权及 Profile 能力复核
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P1.1 | `agent/products/models.py::ProductProfile.validate()` | 版本化 Profile 模型与字段约束 | 4 个合法/非法模型样例 4/4；缺少角色或未知 backend 100% 拒绝 |
-| P1.2 | `agent/products/registry.py::get_product_profile(profile_id, backend)` | Profile 注册与 target 配置解析 | `windows_hisec`、`macos_hisec`、`macos_generic` 三种已知组合 3/3；未知 Profile 2/2 拒绝 |
-| P1.3 | `agent/products/edrclient.py::EDRClientAdapter.resolve_window_role(role)` | EDR 入口、主窗、日志中心、弹窗的角色规则 | 4 个角色 4/4 可解析；同标题跨进程样例 2/2 不混淆 |
-| P1.4 | `target/product_policy.py::load_allowed_profiles(manifest)` | target 本机 Profile 允许清单 | 允许/未知/摘要被篡改三例 3/3；未在本机清单的 Profile 不能绑定 |
-| P1.5 | `target/product_policy.py::begin_product_run(profile_id, digest)` | 独占、限时 run context | 允许 Profile 1/1 可绑定；未知/摘要不符/并发抢占 3/3 拒绝 |
-| P1.6 | `target/product_policy.py::end_product_run(run_token)` | run 结束或租约到期清理 | 主动结束/超时两例 2/2 清理窗口锁与缓存；过期 token 1/1 拒绝 |
-| P1.7 | `target/product_policy.py::authorize_legacy_gui_call(active_run, tool_name)` | 活跃 run 阻止旧工具抢锁/变更 GUI | 活跃 run 下旧点击、拖拽、窗口锁三例 3/3 拒绝；run 结束后兼容调用 1/1 可用 |
-| P1.8 | `target/action_dispatcher/conditions.py::check_product_action(context, action_id)` | dispatcher 产品能力闸门 | HiSec Profile 合法动作 2/2 放行；generic 对 `hisec.*` 2/2 拒绝；无上下文写动作 1/1 拒绝 |
-| P1.9 | `agent/planner/catalog_view.py::enabled_actions_for(backend, profile)` | Planner 使用同一能力交集 | 三种现有 Profile 各与执行闸门集合相等 3/3；generic 暴露 `hisec.*` 数为 0 |
-| P1.10 | `target/action_dispatcher/cache.py::scoped_request_key(run_id, request_id)` | 幂等缓存按 run 隔离，且查缓存前校验 run | 同 run 重复请求仅执行 1 次；跨 run 同 request ID 2/2 不复用旧回执；过期 token 1/1 拒绝 |
-| P1.11 | `agent/products/edrclient.py::EDRClientAdapter.activate()` | EDR 入口与主窗口的产品启动编排 | 已启动/未启动/启动失败三例 3/3；失败不能虚报主窗可用 |
-| P1.12 | `target/automation/windows_pywinauto.py::activate_registered_app(application_id)` | Windows 已注册应用的通用启动/聚焦原语 | 已运行/未运行两例 2/2；未注册应用和任意路径启动 2/2 拒绝 |
-| P1.13 | `agent/products/registry.py::register_product_adapter(adapter)` | 新产品接入边界验证 | 一个最小假产品仅新增 Profile/Adapter 和配置 schema 条目即可通过 1/1；通用定位/窗口模块 EDR 字面量数为 0 |
+| P1.1 | `scripts/core/products/models.py::ProductProfile.validate()` | 版本化 Profile 模型与字段约束 | 4 个合法/非法模型样例 4/4；缺少角色或未知 backend 100% 拒绝 |
+| P1.2 | `scripts/core/products/registry.py::get_product_profile(profile_id, backend)` | Profile 注册与 target 配置解析 | `windows_hisec`、`macos_hisec`、`macos_generic` 三种已知组合 3/3；未知 Profile 2/2 拒绝 |
+| P1.3 | `scripts/core/products/edrclient.py::EDRClientAdapter.resolve_window_role(role)` | EDR 入口、主窗、日志中心、弹窗的角色规则 | 4 个角色 4/4 可解析；同标题跨进程样例 2/2 不混淆 |
+| P1.4 | `scripts/target/product_policy.py::load_allowed_profiles(manifest)` | target 本机 Profile 允许清单 | 允许/未知/摘要被篡改三例 3/3；未在本机清单的 Profile 不能绑定 |
+| P1.5 | `scripts/target/product_policy.py::begin_product_run(profile_id, digest)` | 独占、限时 run context | 允许 Profile 1/1 可绑定；未知/摘要不符/并发抢占 3/3 拒绝 |
+| P1.6 | `scripts/target/product_policy.py::end_product_run(run_token)` | run 结束或租约到期清理 | 主动结束/超时两例 2/2 清理窗口锁与缓存；过期 token 1/1 拒绝 |
+| P1.7 | `scripts/target/product_policy.py::authorize_legacy_gui_call(active_run, tool_name)` | 活跃 run 阻止旧工具抢锁/变更 GUI | 活跃 run 下旧点击、拖拽、窗口锁三例 3/3 拒绝；run 结束后兼容调用 1/1 可用 |
+| P1.8 | `scripts/target/action_dispatcher/conditions.py::check_product_action(context, action_id)` | dispatcher 产品能力闸门 | HiSec Profile 合法动作 2/2 放行；generic 对 `hisec.*` 2/2 拒绝；无上下文写动作 1/1 拒绝 |
+| P1.9 | `scripts/core/planner/catalog_view.py::enabled_actions_for(backend, profile)` | Planner 使用同一能力交集 | 三种现有 Profile 各与执行闸门集合相等 3/3；generic 暴露 `hisec.*` 数为 0 |
+| P1.10 | `scripts/target/action_dispatcher/cache.py::scoped_request_key(run_id, request_id)` | 幂等缓存按 run 隔离，且查缓存前校验 run | 同 run 重复请求仅执行 1 次；跨 run 同 request ID 2/2 不复用旧回执；过期 token 1/1 拒绝 |
+| P1.11 | `scripts/core/products/edrclient.py::EDRClientAdapter.activate()` | EDR 入口与主窗口的产品启动编排 | 已启动/未启动/启动失败三例 3/3；失败不能虚报主窗可用 |
+| P1.12 | `scripts/target/automation/windows_pywinauto.py::activate_registered_app(application_id)` | Windows 已注册应用的通用启动/聚焦原语 | 已运行/未运行两例 2/2；未注册应用和任意路径启动 2/2 拒绝 |
+| P1.13 | `scripts/core/products/registry.py::register_product_adapter(adapter)` | 新产品接入边界验证 | 一个最小假产品仅新增 Profile/Adapter 和配置 schema 条目即可通过 1/1；通用定位/窗口模块 EDR 字面量数为 0 |
 
 ### 12.2 阶段 2：窗口身份与生命周期
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P2.1 | `target/windowing/models.py::WindowIdentity.from_native(snapshot)` | 平台窗口字段标准化和 generation 契约 | Windows/macOS/缺失 native ID 三类样例 3/3；跨会话旧 ID 1/1 拒绝 |
-| P2.2 | `target/windowing/registry.py::WindowRegistry.reconcile(windows)` | 枚举快照增删与墓碑 | 打开、隐藏、关闭、重建 4 条状态序列 4/4；句柄复用旧锁 1/1 失效 |
-| P2.3 | `target/windowing/registry.py::WindowRegistry.apply_event(event)` | 平台事件更新及枚举校准 | 事件乱序/重复/漏报 3/3 经枚举收敛；不产生重复活动窗口 |
-| P2.4 | `target/windowing/relations.py::link_parent(child, candidates, cause)` | OS 父子与因果关联 | OS owner、动作因果、仅时间接近 3/3 正确；仅时间接近时父关系为空 |
-| P2.5 | `target/windowing/registry.py::WindowRegistry.resolve_unique(role, profile)` | 角色到唯一窗口的解析 | 主窗/日志窗 2/2 命中；同标题双窗 1/1 报歧义，错误码稳定 |
-| P2.6 | `target/windowing/registry.py::WindowRegistry.focus_and_lock(identity)` | 身份绑定的窗口切换 | 主→日志→弹窗→主 4/4 切换后锁与窗口一致；重建旧身份 1/1 拒绝 |
+| P2.1 | `scripts/target/windowing/models.py::WindowIdentity.from_native(snapshot)` | 平台窗口字段标准化和 generation 契约 | Windows/macOS/缺失 native ID 三类样例 3/3；跨会话旧 ID 1/1 拒绝 |
+| P2.2 | `scripts/target/windowing/registry.py::WindowRegistry.reconcile(windows)` | 枚举快照增删与墓碑 | 打开、隐藏、关闭、重建 4 条状态序列 4/4；句柄复用旧锁 1/1 失效 |
+| P2.3 | `scripts/target/windowing/registry.py::WindowRegistry.apply_event(event)` | 平台事件更新及枚举校准 | 事件乱序/重复/漏报 3/3 经枚举收敛；不产生重复活动窗口 |
+| P2.4 | `scripts/target/windowing/relations.py::link_parent(child, candidates, cause)` | OS 父子与因果关联 | OS owner、动作因果、仅时间接近 3/3 正确；仅时间接近时父关系为空 |
+| P2.5 | `scripts/target/windowing/registry.py::WindowRegistry.resolve_unique(role, profile)` | 角色到唯一窗口的解析 | 主窗/日志窗 2/2 命中；同标题双窗 1/1 报歧义，错误码稳定 |
+| P2.6 | `scripts/target/windowing/registry.py::WindowRegistry.focus_and_lock(identity)` | 身份绑定的窗口切换 | 主→日志→弹窗→主 4/4 切换后锁与窗口一致；重建旧身份 1/1 拒绝 |
 
 ### 12.3 阶段 3：统一定位入口
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P3.1 | `target/windowing/observation.py::observe_window_bundle(run_token, capture_image, include_ocr)` | 同一窗口身份下的观察包 | 稳定窗口 1/1 有完整摘要；采集中移动/替换/超时 3/3 整包作废，均不返回部分图像 |
-| P3.2 | `agent/recording/mcp_runtime.py::MCPObservationProvider.refresh_bundle()` | Agent 校验观察包并建立快照 | 摘要正确 1/1 接收；窗口 ID、generation、截图摘要错误 3/3 拒绝 |
-| P3.3 | `agent/locator/hybrid.py::HybridLocator.collect_candidates(request, bundle)` | UIA/AX 控件候选的统一表示 | 唯一、重复、缺失控件 3/3 输出正确候选数；候选均带同一 observation ID |
-| P3.4 | `agent/locator/hybrid.py::HybridLocator.resolve(request, bundle, policy)` | 唯一定位或结构化拒绝 | 唯一/零个/多个候选 3/3 按策略处理；零候选无视觉时 1/1 不派发 |
-| P3.5 | `agent/recording/replay.py::GoldenStepMaterializer.__call__()` | 回放改走 `HybridLocator.resolve` | 旧黄金轨迹固定样例 2/2 行为一致；每步旧 `target_id` 复用次数为 0 |
-| P3.6 | `agent/interaction/runtime.py::execute_live_action(request)` | 实时操作统一进入 AtomicExecutor | 语义点击、视觉点击、失败断言 3/3 留下 action/expectation trace；无直接旁路 |
-| P3.7 | `agent/planner/candidates.py::candidate_view(bundle, request)` | Planner 消费同一候选集的脱敏视图 | 与实时定位候选 ID 集合 3/3 一致；提示词中原始截图/OCR 全文出现次数为 0 |
+| P3.1 | `scripts/target/windowing/observation.py::observe_window_bundle(run_token, capture_image, include_ocr)` | 同一窗口身份下的观察包 | 稳定窗口 1/1 有完整摘要；采集中移动/替换/超时 3/3 整包作废，均不返回部分图像 |
+| P3.2 | `scripts/core/recording/mcp_runtime.py::MCPObservationProvider.refresh_bundle()` | Agent 校验观察包并建立快照 | 摘要正确 1/1 接收；窗口 ID、generation、截图摘要错误 3/3 拒绝 |
+| P3.3 | `scripts/core/locator/hybrid.py::HybridLocator.collect_candidates(request, bundle)` | UIA/AX 控件候选的统一表示 | 唯一、重复、缺失控件 3/3 输出正确候选数；候选均带同一 observation ID |
+| P3.4 | `scripts/core/locator/hybrid.py::HybridLocator.resolve(request, bundle, policy)` | 唯一定位或结构化拒绝 | 唯一/零个/多个候选 3/3 按策略处理；零候选无视觉时 1/1 不派发 |
+| P3.5 | `scripts/core/recording/replay.py::GoldenStepMaterializer.__call__()` | 回放改走 `HybridLocator.resolve` | 旧黄金轨迹固定样例 2/2 行为一致；每步旧 `target_id` 复用次数为 0 |
+| P3.6 | `scripts/core/interaction/runtime.py::execute_live_action(request)` | 实时操作统一进入 AtomicExecutor | 语义点击、视觉点击、失败断言 3/3 留下 action/expectation trace；无直接旁路 |
+| P3.7 | `scripts/core/planner/candidates.py::candidate_view(bundle, request)` | Planner 消费同一候选集的脱敏视图 | 与实时定位候选 ID 集合 3/3 一致；提示词中原始截图/OCR 全文出现次数为 0 |
 
 ### 12.4 阶段 4：图像、OCR 与交叉证据
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P4.1 | `target/automation/ocr.py::extract_redacted_text(window_png, masks)` | 从已脱敏窗口图像产生 OCR 框 | 普通/受保护/窗口外三类样例 3/3；受保护原文落盘与上传次数为 0 |
-| P4.2 | `agent/locator/evidence.py::align_evidence(candidates, templates, ocr_boxes)` | 控件、模板与 OCR 的同窗几何对齐 | 同窗/跨窗/不同快照 3/3 判定；跨窗证据合并次数为 0 |
-| P4.3 | `agent/locator/policy.py::choose_unique_candidate(evidence, policy)` | 歧义消解和冲突拒绝 | 双控件由图像消歧 1/1；语义与视觉冲突、低置信、同分 3/3 拒绝；误派发 0/20 |
-| P4.4 | `agent/locator/policy.py::mode_to_locator_policy(replay_mode)` | 旧 `semantic_first`/`visual_only` 策略映射 | 三种旧 replay mode 固定样例 3/3 语义一致；旧 schema 加载 2/2 |
-| P4.5 | `agent/locator/trace.py::record_resolution_decision(trace_store, result)` | 仅记录可审计的定位元数据 | 成功/拒绝 2/2 可追溯；敏感文字、原始图片、完整 OCR 内容字段数为 0 |
+| P4.1 | `scripts/target/automation/ocr.py::extract_redacted_text(window_png, masks)` | 从已脱敏窗口图像产生 OCR 框 | 普通/受保护/窗口外三类样例 3/3；受保护原文落盘与上传次数为 0 |
+| P4.2 | `scripts/core/locator/evidence.py::align_evidence(candidates, templates, ocr_boxes)` | 控件、模板与 OCR 的同窗几何对齐 | 同窗/跨窗/不同快照 3/3 判定；跨窗证据合并次数为 0 |
+| P4.3 | `scripts/core/locator/policy.py::choose_unique_candidate(evidence, policy)` | 歧义消解和冲突拒绝 | 双控件由图像消歧 1/1；语义与视觉冲突、低置信、同分 3/3 拒绝；误派发 0/20 |
+| P4.4 | `scripts/core/locator/policy.py::mode_to_locator_policy(replay_mode)` | 旧 `semantic_first`/`visual_only` 策略映射 | 三种旧 replay mode 固定样例 3/3 语义一致；旧 schema 加载 2/2 |
+| P4.5 | `scripts/core/locator/trace.py::record_resolution_decision(trace_store, result)` | 仅记录可审计的定位元数据 | 成功/拒绝 2/2 可追溯；敏感文字、原始图片、完整 OCR 内容字段数为 0 |
 
 ### 12.5 阶段 5：统一窗口守卫
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P5.1 | `target/windowing/guard.py::WindowGuard.authorize_pointer(identity, points, coordinate_space, action)` | 统一归属、遮挡、坐标校验 | 窗口内、越界、遮挡、身份变化、无输入桌面 5/5；负例误派发 0/20 |
-| P5.2 | `target/windowing/guard.py::WindowGuard.verify_target_before_injection(resolution)` | 注入前重验目标矩形、可见性与观察有效期 | 目标未变 1/1 放行；移动、隐藏、内容刷新三例 3/3 返回 `observation_stale` |
-| P5.3 | `target/automation/windows_pywinauto.py::_guarded_pointer(action, points, identity)` | Windows 指针注入点接入守卫 | click/double/right/scroll/drag 五类 5/5 走守卫；旧 MCP 与 dispatcher 各抽样 5/5 |
-| P5.4 | `target/automation/macos_accessibility.py::_guarded_pointer(action, points, identity)` | macOS 指针注入点接入同等契约 | 可证明归属 1/1 放行；无法证明窗口/遮挡 2/2 拒绝；负例误派发 0/20 |
-| P5.5 | `target/windowing/guard.py::WindowGuard.authorize_drag_path(identity, start, end, samples)` | 拖拽路径与弹窗覆盖检查 | 起点、终点、中点被遮挡三例 3/3 拒绝；元素拖拽正常例 1/1 放行 |
-| P5.6 | `test_case/test_window_guard_coverage.py::test_all_pointer_tools_are_guarded()` | 旧 MCP 与 dispatcher 路由覆盖审计 | `target/server.py` 中所有公开指针 MCP 工具逐项清点，覆盖率 100%；任一入口负例注入次数为 0 |
+| P5.1 | `scripts/target/windowing/guard.py::WindowGuard.authorize_pointer(identity, points, coordinate_space, action)` | 统一归属、遮挡、坐标校验 | 窗口内、越界、遮挡、身份变化、无输入桌面 5/5；负例误派发 0/20 |
+| P5.2 | `scripts/target/windowing/guard.py::WindowGuard.verify_target_before_injection(resolution)` | 注入前重验目标矩形、可见性与观察有效期 | 目标未变 1/1 放行；移动、隐藏、内容刷新三例 3/3 返回 `observation_stale` |
+| P5.3 | `scripts/target/automation/windows_pywinauto.py::_guarded_pointer(action, points, identity)` | Windows 指针注入点接入守卫 | click/double/right/scroll/drag 五类 5/5 走守卫；旧 MCP 与 dispatcher 各抽样 5/5 |
+| P5.4 | `scripts/target/automation/macos_accessibility.py::_guarded_pointer(action, points, identity)` | macOS 指针注入点接入同等契约 | 可证明归属 1/1 放行；无法证明窗口/遮挡 2/2 拒绝；负例误派发 0/20 |
+| P5.5 | `scripts/target/windowing/guard.py::WindowGuard.authorize_drag_path(identity, start, end, samples)` | 拖拽路径与弹窗覆盖检查 | 起点、终点、中点被遮挡三例 3/3 拒绝；元素拖拽正常例 1/1 放行 |
+| P5.6 | `test_case/test_window_guard_coverage.py::test_all_pointer_tools_are_guarded()` | 旧 MCP 与 dispatcher 路由覆盖审计 | `scripts/target/server.py` 中所有公开指针 MCP 工具逐项清点，覆盖率 100%；任一入口负例注入次数为 0 |
 
 ### 12.6 阶段 6：EDRClient 业务意图
 
 | ID | 代码落点与拟定函数 | 单一交付物 | 可量化完成条件 |
 |---|---|---|---|
-| P6.1 | `agent/products/intent.py::validate_intent_request(request, profile)` | 意图 ID、参数及预期结果模型 | 已注册/未知/缺少 expected result 三例 3/3；未知意图 100% 拒绝 |
-| P6.2 | `agent/products/edrclient.py::EDRClientAdapter.resolve_intent(intent_id, args)` | “打开日志中心”的结构化步骤和断言 | 窗口关闭/已打开/同名伪窗三例 3/3；已打开时重复点击数为 0 |
-| P6.3 | `agent/products/edrclient.py::EDRClientAdapter.expected_result(intent_id, args)` | 日志中心/页签可见性业务断言 | 打开成功、页面错误、日志未变化三例 3/3；仅动作 `ok=true` 不计通过 |
-| P6.4 | `agent/interaction/runtime.py::execute_intent(request)` | 意图编排接现有 executor/trace/report | Windows EDRClient 主→日志→弹窗→主 2 次连续回放 2/2；required step/断言通过率 100% |
-| P6.5 | `agent/cli.py::main()` 的兼容路由与新意图入口 | `open-edr` 继续委托 EDR 适配器 | 旧命令、录制、回放三条冒烟流 3/3；通用入口 EDR 进程/标题字面量数为 0 |
+| P6.1 | `scripts/core/products/intent.py::validate_intent_request(request, profile)` | 意图 ID、参数及预期结果模型 | 已注册/未知/缺少 expected result 三例 3/3；未知意图 100% 拒绝 |
+| P6.2 | `scripts/core/products/edrclient.py::EDRClientAdapter.resolve_intent(intent_id, args)` | “打开日志中心”的结构化步骤和断言 | 窗口关闭/已打开/同名伪窗三例 3/3；已打开时重复点击数为 0 |
+| P6.3 | `scripts/core/products/edrclient.py::EDRClientAdapter.expected_result(intent_id, args)` | 日志中心/页签可见性业务断言 | 打开成功、页面错误、日志未变化三例 3/3；仅动作 `ok=true` 不计通过 |
+| P6.4 | `scripts/core/interaction/runtime.py::execute_intent(request)` | 意图编排接现有 executor/trace/report | Windows EDRClient 主→日志→弹窗→主 2 次连续回放 2/2；required step/断言通过率 100% |
+| P6.5 | `scripts/core/cli.py::main()` 的兼容路由与新意图入口 | `open-edr` 继续委托 EDR 适配器 | 旧命令、录制、回放三条冒烟流 3/3；通用入口 EDR 进程/标题字面量数为 0 |
 
 ## 13. 统一度量与阶段门槛
 

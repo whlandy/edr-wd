@@ -15,14 +15,14 @@
 | 条目 | 文档中仍写的状态 | 实际落地情况 |
 |---|---|---|
 | P0.1 窗口范围原始滚动 | 待完成 | `7bc5dbd` —— `scroll_window` MCP 工具已接受 `window` / `window_title_re` / `expected_process_name` / `expected_pid` |
-| P0.2 Windows RDP 前台回退 | 待完成 | `8d19910` —— `target/automation/windows_pywinauto.py` 中的 Win32 前台 HWND 路径 |
-| P0.3 统一指针结果封套 | 已完成 | `a77bfbc` —— `target/scroll/pointer_result.py` |
-| P1.1 CLI 入口命令 | 待完成 | `8fb843d` —— `agent/cli.py` 的 `window` / `scroll` / `page-next` 子命令 |
-| P1.2 统一窗口参数 schema | 待完成 | `b6cfa54` —— `target/scroll/window_args.py` |
+| P0.2 Windows RDP 前台回退 | 待完成 | `8d19910` —— `scripts/target/automation/windows_pywinauto.py` 中的 Win32 前台 HWND 路径 |
+| P0.3 统一指针结果封套 | 已完成 | `a77bfbc` —— `scripts/target/scroll/pointer_result.py` |
+| P1.1 CLI 入口命令 | 待完成 | `8fb843d` —— `scripts/core/cli.py` 的 `window` / `scroll` / `page-next` 子命令 |
+| P1.2 统一窗口参数 schema | 待完成 | `b6cfa54` —— `scripts/target/scroll/window_args.py` |
 | P1.3 before/action/after 报告 | 待完成 | `f133bf6` —— CLI `--verify` 证据记录，含 ownership/coordinate 决策块 |
-| T2 `page_table` | 待完成 | `ae8e652` —— `target/scroll/page_table.py` + MCP 工具 |
-| T3 `scroll_until_visible` | 待完成 | `d2e2dd6` —— `target/scroll/scroll_until_visible.py` + MCP 工具 |
-| T4 `drag_target` | 待完成 | `017ee01` —— `target/scroll/drag.py` + MCP 工具 |
+| T2 `page_table` | 待完成 | `ae8e652` —— `scripts/target/scroll/page_table.py` + MCP 工具 |
+| T3 `scroll_until_visible` | 待完成 | `d2e2dd6` —— `scripts/target/scroll/scroll_until_visible.py` + MCP 工具 |
+| T4 `drag_target` | 待完成 | `017ee01` —— `scripts/target/scroll/drag.py` + MCP 工具 |
 
 另外，根据 `llm-action-id-sequences.md`，P0.1–P3.2 整条链路（动作目录、观测、协议模型、分发器、执行器、trace/证据、恢复、报告、planner、离线评估）也已全部完成。
 
@@ -107,7 +107,7 @@ packaging/pyinstaller/smoke.sh
 已经确定的约束：
 
 - 输出可执行文件必须命名为 `mcp.exe`。
-- 打包根目录下的 `agent/` 和 `target/`；不要打包重复的源码树。
+- 打包根目录下的 `scripts/core/` 和 `target/`；不要打包重复的源码树。
 - 使用可移植路径，不能有 Windows 专属的路径字面量。
 - 排除测试、本地配置、截图、日志、缓存、生成的报告。
 - 包含 FastMCP 运行时所需的元数据。
@@ -127,7 +127,7 @@ packaging/pyinstaller/smoke.sh
 - 目标已经可见的情况：是新增独立的 `Reason.TARGET_VISIBLE`，还是继续复用 `NOT_DISPATCHED`？
 - 强制指定的 `strategy` 与检测到的结构冲突：可能需要新增 `Reason.COMPOSITION_MISMATCH`。
 - 横向滚动支持。目前规范化的方向只有 `next` / `prev` / `first`，加上面向工具层的 `down` / `up`。
-- 通过 `scroll_region` 向上滚动目前不支持——`agent/cli.py` 中 `--up` 参数标注为「(not supported by scroll_region)」。要么把反向滚动端到端实现出来，要么直接去掉这个死选项，不能留着一个不生效的开关。
+- 通过 `scroll_region` 向上滚动目前不支持——`scripts/core/cli.py` 中 `--up` 参数标注为「(not supported by scroll_region)」。要么把反向滚动端到端实现出来，要么直接去掉这个死选项，不能留着一个不生效的开关。
 - `AutomationBackend.drag(...)`：是否要接受 `expected_process_name`，还是让 `drag_target` 单纯依赖 `verify_window_lock`？
 
 ### 验证鲁棒性
@@ -149,7 +149,7 @@ packaging/pyinstaller/smoke.sh
 
 ### macOS 无障碍（accessibility）后端
 
-`target/action_catalog/enums.py:109-111` 将以下动作标记为未实现，`target/automation/macos_accessibility.py` 对它们直接返回明确的「not supported」错误：
+`scripts/target/action_catalog/enums.py:109-111` 将以下动作标记为未实现，`scripts/target/automation/macos_accessibility.py` 对它们直接返回明确的「not supported」错误：
 
 - `gui.type_text`（A030）—— 没有 AX `setValue` 路径。
 - `gui.select`（A031）—— 没有 AX 选择器动作。
@@ -168,7 +168,7 @@ packaging/pyinstaller/smoke.sh
 
 ## W5. 恢复策略缺口
 
-在 `agent/execution/checkpoints.py:115-116` 中已声明但未实现：
+在 `scripts/core/execution/checkpoints.py:115-116` 中已声明但未实现：
 
 - `RESTORE_STRATEGY_PROCESS_RESTART` —— 标注为「P2.2 (not implemented yet)」。
 - `RESTORE_STRATEGY_SYSTEM_SNAPSHOT` —— 标注为「P2.2 (not implemented yet)」。
@@ -185,7 +185,7 @@ packaging/pyinstaller/smoke.sh
 
 - `SECURITY_NOTE.md:27`
 - `CONTRIBUTING.md:57`
-- `agent/target_config.py:444`（以及 `:598` 处关于 `auth.password_env` 兼容性的说明）
+- `scripts/core/target_config.py:444`（以及 `:598` 处关于 `auth.password_env` 兼容性的说明）
 
 触发条件：工作流离开可信内网环境时。在此之前属于「已接受的风险」而非缺陷——但应当持续跟踪，不能遗忘。
 

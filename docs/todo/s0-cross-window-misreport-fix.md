@@ -14,7 +14,7 @@
 | `test_recurring_selector_on_a_different_instance_still_refuses` | A→B→A2(同 selector 在**不同** handle 101→303 再现)| (新测试,语义锁定)| ✅ 绿:incomplete + 两步均带 issue — 修复未放松真实漂移信号 |
 
 ### 1.2 实现(唯一业务改动)
-`agent/recording/compiler.py`:collapsed-window 检查的比较锚点从**紧邻上一个动作**
+`scripts/core/recording/compiler.py`:collapsed-window 检查的比较锚点从**紧邻上一个动作**
 (`previous_action_event`)改为**该 selector 首次出现时的事件**。
 - `collapsed_window_steps` 值扩展为 `(first_index, first_sequence, first_event)`;
 - 再次出现时 `_different_recorded_handles(event, first_event)`:

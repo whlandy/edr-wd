@@ -30,8 +30,8 @@ from pathlib import Path
 # Add project root to path so we can import ssh_runner
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from agent.ssh_runner import run_ssh, SSHAuthError
-from agent.target_config import TargetConfig
+from core.ssh_runner import run_ssh, SSHAuthError
+from core.target_config import TargetConfig
 
 
 def main() -> int:

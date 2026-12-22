@@ -31,7 +31,7 @@ from target.recording.models import (
     RawRecording,
     RecordingModelError,
 )
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 
 
 # --------------------------------------------------------------------------- #

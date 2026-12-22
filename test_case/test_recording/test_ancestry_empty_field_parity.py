@@ -32,7 +32,7 @@ import types
 
 import pytest
 
-from agent.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
+from core.locator import HybridLocator, LocatorError, LocatorPolicy, LocatorRequest
 from target.windowing.observation import normalize_observed_control
 
 
@@ -170,7 +170,7 @@ def test_replay_walk_drops_empty_automation_id_but_keeps_order_and_case(monkeypa
 def test_recorded_selector_with_empty_id_ancestor_resolves_against_observation(monkeypatch):
     """录制侧合成带「中间缺 automationId 祖先」的 selector，回放观测原样保留同一链
     （正常化不改写），HybridLocator 唯一解析 —— 不再 replay_target_not_found。"""
-    from agent.recording.selectors import synthesize_selector
+    from core.recording.selectors import synthesize_selector
     from target.recording.models import CaptureScope, ObservedTarget, RawCaptureEvent
 
     _, controls = _build_controls(monkeypatch)

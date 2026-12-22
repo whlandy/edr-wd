@@ -27,13 +27,13 @@ import pytest
 # pythonpath (Issue 6 — no in-test sys.path mutation).
 
 
-from agent.execution.checkpoints import (  # noqa: E402
+from core.execution.checkpoints import (  # noqa: E402
     CheckpointDecision,
     CheckpointKind,
     decide_checkpoint,
 )
-from agent.execution.sop_index import SopIndex  # noqa: E402
-from agent.execution.transitions import (  # noqa: E402
+from core.execution.sop_index import SopIndex  # noqa: E402
+from core.execution.transitions import (  # noqa: E402
     TransitionKind,
     TransitionResult,
 )
@@ -319,8 +319,8 @@ def test_unexpected_transition_yields_no_checkpoint_for_caller_halt():
 
 def test_sop_page_navigation_hint_triggers_logical():
     """SopIndex page_navigation hint → LOGICAL via sop:page_navigation."""
-    from agent.execution.sop_index import SopIndexEntry
-    from agent.execution.transitions import TransitionKind as TK
+    from core.execution.sop_index import SopIndexEntry
+    from core.execution.transitions import TransitionKind as TK
     snap = _snapshot_stable()
     catalog = _catalog_with_policy("possible")
     step = AtomicTestStep(step_id="s1", action_id=_ACTION_ID)
@@ -343,8 +343,8 @@ def test_sop_page_navigation_hint_triggers_logical():
 
 def test_sop_window_open_hint_triggers_session():
     """SopIndex window_open hint → SESSION."""
-    from agent.execution.sop_index import SopIndexEntry
-    from agent.execution.transitions import TransitionKind as TK
+    from core.execution.sop_index import SopIndexEntry
+    from core.execution.transitions import TransitionKind as TK
     snap = _snapshot_stable()
     catalog = _catalog_with_policy("possible")
     step = AtomicTestStep(step_id="s1", action_id=_ACTION_ID)
@@ -367,8 +367,8 @@ def test_sop_window_open_hint_triggers_session():
 
 def test_sop_application_restart_hint_emits_application_state():
     """SopIndex application_restart hint → APPLICATION_STATE."""
-    from agent.execution.sop_index import SopIndexEntry
-    from agent.execution.transitions import TransitionKind as TK
+    from core.execution.sop_index import SopIndexEntry
+    from core.execution.transitions import TransitionKind as TK
     snap = _snapshot_stable()
     catalog = _catalog_with_policy("possible")
     step = AtomicTestStep(step_id="s1", action_id=_ACTION_ID)

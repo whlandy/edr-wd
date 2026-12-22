@@ -1,6 +1,6 @@
 """An offline target must return an operator-readable status, not a traceback."""
 
-from agent.target_manager import _catch
+from core.target_manager import _catch
 
 
 def test_probe_timeout_is_structured():

@@ -2,10 +2,10 @@
 
 import pytest
 
-from agent.execution import StepMaterializationError
-from agent.interaction.runtime import execute_live_action
-from agent.locator import LocatorPolicy, LocatorRequest
-from agent.recording.visual import SafeVisualResolver, VisualCandidate
+from core.execution import StepMaterializationError
+from core.interaction.runtime import execute_live_action
+from core.locator import LocatorPolicy, LocatorRequest
+from core.recording.visual import SafeVisualResolver, VisualCandidate
 
 
 class CapturingExecutor:

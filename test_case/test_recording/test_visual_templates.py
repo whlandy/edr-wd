@@ -3,11 +3,11 @@ from __future__ import annotations
 from PIL import Image, ImageDraw
 import pytest
 
-from agent.execution import StepMaterializationError
-from agent.recording.pillow_matcher import PillowTemplateMatcher
-from agent.recording.templates import generate_redacted_templates
-from agent.recording.models import RecordingModelError, ReplaySelector
-from agent.recording.visual import SafeVisualResolver, VisualCandidate
+from core.execution import StepMaterializationError
+from core.recording.pillow_matcher import PillowTemplateMatcher
+from core.recording.templates import generate_redacted_templates
+from core.recording.models import RecordingModelError, ReplaySelector
+from core.recording.visual import SafeVisualResolver, VisualCandidate
 
 pytestmark = pytest.mark.unit
 

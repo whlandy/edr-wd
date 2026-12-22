@@ -8,11 +8,11 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from PIL import Image
 
-from agent.consistency import (
+from core.consistency import (
     BrowserUseCloudReader, ConsistencySpec, EDRWDClientReader,
     Snapshot, SnapshotPending, check_consistency,
 )
-from agent.recording.mcp_runtime import MCPObservationProvider
+from core.recording.mcp_runtime import MCPObservationProvider
 
 
 pytestmark = pytest.mark.unit

@@ -2,7 +2,7 @@
 
 背景（2026-10-30 晚轮审计）：§6y 修复了 ``run_recording_ui_bridge`` 收集链
 （UI 停止路径）的裸 ``call_tool`` 缺口——``_RetryingAgent`` 给每个收集调用
-独立连续失败预算。但 ``agent/cli.py`` 的 ``record stop`` 分支（人肉 CLI 停止
+独立连续失败预算。但 ``scripts/core/cli.py`` 的 ``record stop`` 分支（人肉 CLI 停止
 路径）同样调用 ``collect_recording_artifacts``——逐帧 ``get_recording_capture``
 在收集链路上裸执行：一条隧道抖动把整个 ``record stop`` 打死，操作者只看到
 ``recording_persistence_failed``，产物全部留在目标端 pending（无人 mark，
@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from agent import cli
+from core import cli
 
 
 def _png(color):
@@ -144,7 +144,7 @@ def test_cli_stop_persistent_failure_is_structured_not_a_crash(monkeypatch, tmp_
 
 def test_ui_bridge_reconnect_semantics_unchanged():
     """修复不得动 §6y 的桥路径契约：_RetryingAgent 仍是收集链路的恢复件。"""
-    from agent.recording.ui_bridge import _RetryingAgent
+    from core.recording.ui_bridge import _RetryingAgent
 
     class _AlwaysFail:
         def call_tool(self, name, arguments=None, timeout=None):

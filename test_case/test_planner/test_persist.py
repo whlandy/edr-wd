@@ -14,17 +14,17 @@ import pytest
 
 
 _REPO = Path(__file__).resolve().parents[2]
-for p in (str(_REPO / "target"), str(_REPO / "agent")):
+for p in (str(_REPO / "scripts/target"), str(_REPO / "scripts/core")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
 
-from agent.redaction import (  # noqa: E402
+from core.redaction import (  # noqa: E402
     RedactionAuditReport,
     RedactionRegistry,
     default_registry,
 )
-from agent.trace.redaction import TextRule  # noqa: E402
+from core.trace.redaction import TextRule  # noqa: E402
 from planner.persist import (  # noqa: E402
     PLAN_EVENT_TYPES,
     PLANNER_EVENT_SCHEMA_VERSION,
@@ -378,7 +378,7 @@ def test_persist_is_deterministic():
 
 
 def test_redaction_registry_is_constructible():
-    """P2.4 spec called for `agent/redaction.py` with
+    """P2.4 spec called for `scripts/core/redaction.py` with
     `RedactionRegistry`; this commit ships it."""
     # The raw pattern r"\\d+" is the 4-char regex `\\d+`
     # (literal backslash + d+) — does NOT match digits.

@@ -51,13 +51,13 @@ P0.3 does NOT:
   produced (in tests, synthetic dicts simulate the backend output).
 - depend on private symbols from `protocol_models.models`; the
   strict-helper machinery is duplicated in
-  `target/observations/_strict.py` and `ProtocolModelError` (the
+  `scripts/target/observations/_strict.py` and `ProtocolModelError` (the
   stable public type) is the only cross-package import.
 
 ## Module layout
 
 ```
-target/observations/
+scripts/target/observations/
     __init__.py          # public surface
     _strict.py           # local strict-mode helpers (no protocol_models._)
     enums.py             # TARGET_KIND_*, ARCHITECTURE_P0_3_OBSERVATION_CODES, strategies
@@ -89,7 +89,7 @@ test_case/fixtures/observation/
 | **Blocker 2**: `STABLE_FIELDS` mixed identity and ownership (pid / process_name); an EDR client restart would invalidate every target | Split into `IDENTITY_FIELDS` (`automation_id`, `native_window_id`, `control_type`, `title`, `text`, `kind`) and `OWNERSHIP_FIELDS` (`process_name`, `pid`). Fingerprint uses identity only. Ownership is checked at resolver step 1, never in fingerprint. `STABLE_FIELDS` retained as a back-compat alias for `IDENTITY_FIELDS`. |
 | **Blocker 3**: rect fallback used center-to-center distance | Replaced with containment-based check: query rect's center point must fall inside target rect. When multiple candidates contain the query center, pick the smallest-area (deepest nested) target. Tie-break by `target_id` for determinism. |
 | **Issue 4**: `STRATEGY_SELECTOR` ambiguous | Renamed to `STRATEGY_BACKEND_NATIVE_SELECTOR = "backend_native_selector"`. |
-| **Issue 5**: `ObservationRef` imported private P0.2 helpers | Added `target/observations/_strict.py` with local minimal helpers (`_require_str`, `_allow_none_or_str`, `_require_int_or_none`, `_strict_from_dict_kwargs`). Only `ProtocolModelError` (P0.2 public surface) is imported. |
+| **Issue 5**: `ObservationRef` imported private P0.2 helpers | Added `scripts/target/observations/_strict.py` with local minimal helpers (`_require_str`, `_allow_none_or_str`, `_require_int_or_none`, `_strict_from_dict_kwargs`). Only `ProtocolModelError` (P0.2 public surface) is imported. |
 
 ## P0.3 invariants (locked by tests)
 

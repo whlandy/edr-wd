@@ -7,18 +7,18 @@ from pathlib import Path
 import pytest
 import jsonschema
 
-from agent.recording.compiler import coalesce_events, compile_recording, events_for_compiled_steps
-from agent.recording.artifacts import write_compilation_artifacts
-from agent.recording.generate_pytest import (
+from core.recording.compiler import coalesce_events, compile_recording, events_for_compiled_steps
+from core.recording.artifacts import write_compilation_artifacts
+from core.recording.generate_pytest import (
     render_conftest,
     render_pytest,
     render_pytest_ini,
 )
-from agent.recording.models import GoldenTrace, RecordedTestCase, ReplayEvaluation, ReplaySelector
-from agent.recording.replay import _verifier_expectation
-from agent.execution.expectations import evaluate_control_text_time_range
-from agent.execution.models import StepStatus
-from agent.cli import main as cli_main
+from core.recording.models import GoldenTrace, RecordedTestCase, ReplayEvaluation, ReplaySelector
+from core.recording.replay import _verifier_expectation
+from core.execution.expectations import evaluate_control_text_time_range
+from core.execution.models import StepStatus
+from core.cli import main as cli_main
 from target.recording.models import RawRecording, RecordingModelError
 
 pytestmark = pytest.mark.unit
@@ -637,7 +637,7 @@ def test_golden_loader_rejects_invalid_verifier_before_replay_can_mutate_ui():
 def test_generated_pytest_is_valid_and_only_uses_public_replay_api():
     source = render_pytest("Policy Flow")
     ast.parse(source)
-    assert "from agent.recording.replay import replay_golden_trace" in source
+    assert "from core.recording.replay import replay_golden_trace" in source
     assert "AtomicExecutor" not in source and "target_id" not in source
 
 
@@ -684,7 +684,7 @@ def test_offline_compilation_writes_complete_rebuildable_artifact_set(tmp_path):
     # maa 节点表是附加产物：转换器在 edr-cloud-recorder 那边，本机没有就不写。
     # 写死进集合的话，这条测试会在没装录制器的机器上红 —— 那是环境问题，
     # 不是产物集合的问题。
-    from agent.recording.maa_export import recorder_home
+    from core.recording.maa_export import recorder_home
 
     if recorder_home() is not None:
         expected.add("trace.json")

@@ -15,7 +15,7 @@ from target import product_policy
 from target.product_profiles import ProductWindowRole, get_capability
 from target.windowing.models import WindowIdentity, WindowIdentityError
 from target.windowing.runtime import WindowSession
-from agent.recording.models import GoldenTrace
+from core.recording.models import GoldenTrace
 
 
 class FakeBackend:

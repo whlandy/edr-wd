@@ -2,7 +2,7 @@
 
 日期：2026-11-10。状态：设计分析与实施方案，尚未实现或验收。
 
-最新收敛稿已按用户要求放到[`doc/unified-v3-trajectory-design.md`](../../doc/unified-v3-trajectory-design.md)：唯一主轨迹统一v3，原子说明和MAA仅为派生用途视图。本文件保留为分析过程，实施以该待审稿为准。
+最新收敛稿已按用户要求放到[`docs/design/unified-v3-trajectory-design.md`](../design/unified-v3-trajectory-design.md)：唯一主轨迹统一v3，原子说明和MAA仅为派生用途视图。本文件保留为分析过程，实施以该待审稿为准。
 
 本文件是用户对设计13的进一步决策：对外不是同时提供 golden v1/v2/v3，而是按用途提供三种轨迹。与13冲突时以本文件为准，13的原件保护、单夹布局、无损去重、迁移保护继续适用。
 

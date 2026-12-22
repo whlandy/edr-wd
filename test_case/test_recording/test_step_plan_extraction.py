@@ -13,8 +13,8 @@ import json
 import os
 import unittest
 
-from agent.recording.compiler import compile_recording
-from agent.recording.step_plan import (
+from core.recording.compiler import compile_recording
+from core.recording.step_plan import (
     StepPlanError,
     extract_step_plan,
     recording_sha256,

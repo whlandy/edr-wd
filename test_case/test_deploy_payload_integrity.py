@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.lifecycle.payload import (CORE_REQUIRED_FILES, MACOS_REQUIRED_FILES,
+from core.lifecycle.payload import (CORE_REQUIRED_FILES, MACOS_REQUIRED_FILES,
                                      REQUIRED_RUNTIME_TOOLS, WINDOWS_REQUIRED_FILES,
                                      validate_local_payload,
                                      verify_runtime_tools)
@@ -20,14 +20,14 @@ pytestmark = pytest.mark.unit
 def test_required_target_modules_are_in_tracked_only_payload():
     root = Path(__file__).resolve().parents[1]
     listed = subprocess.run(
-        ["git", "ls-files", "--", "target"], cwd=root,
+        ["git", "ls-files", "--", "scripts/target"], cwd=root,
         capture_output=True, text=True, check=True,
     )
     tracked = set(listed.stdout.splitlines())
-    assert all((root / "target" / name).is_file() for name in CORE_REQUIRED_FILES)
-    assert {"target/" + name for name in CORE_REQUIRED_FILES} <= tracked
-    validate_local_payload(root / "target", WINDOWS_REQUIRED_FILES)
-    validate_local_payload(root / "target", MACOS_REQUIRED_FILES)
+    assert all((root / "scripts/target" / name).is_file() for name in CORE_REQUIRED_FILES)
+    assert {"scripts/target/" + name for name in CORE_REQUIRED_FILES} <= tracked
+    validate_local_payload(root / "scripts/target", WINDOWS_REQUIRED_FILES)
+    validate_local_payload(root / "scripts/target", MACOS_REQUIRED_FILES)
 
 
 def test_required_runtime_tools_are_registered_by_current_server():
@@ -38,7 +38,7 @@ def test_required_runtime_tools_are_registered_by_current_server():
 
 
 def test_local_preflight_rejects_missing_or_untracked_required_file(monkeypatch, tmp_path):
-    from agent.lifecycle import payload
+    from core.lifecycle import payload
 
     target = tmp_path / "target"
     target.mkdir()
@@ -56,7 +56,7 @@ def test_local_preflight_rejects_missing_or_untracked_required_file(monkeypatch,
 
 @pytest.mark.parametrize("platform", ["windows", "macos"])
 def test_deploy_stops_before_remote_io_when_local_payload_is_incomplete(monkeypatch, platform):
-    from agent.lifecycle import macos, windows
+    from core.lifecycle import macos, windows
 
     module = windows if platform == "windows" else macos
     lifecycle = windows.WindowsLifecycle() if platform == "windows" else macos.MacOSLifecycle()
@@ -74,7 +74,7 @@ def test_deploy_stops_before_remote_io_when_local_payload_is_incomplete(monkeypa
 
 def test_windows_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
         monkeypatch):
-    from agent.lifecycle import windows
+    from core.lifecycle import windows
 
     monkeypatch.setattr(windows, "scp_dir_to", lambda *_args, **_kwargs: (0, "uploaded"))
 
@@ -94,7 +94,7 @@ def test_windows_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
 
 def test_macos_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
         monkeypatch):
-    from agent.lifecycle import macos
+    from core.lifecycle import macos
 
     monkeypatch.setattr(macos, "scp_dir_to", lambda *_args, **_kwargs: (0, "uploaded"))
     monkeypatch.setattr(
@@ -111,7 +111,7 @@ def test_macos_deploy_rejects_missing_runtime_module_even_when_ssh_exits_zero(
 
 
 def test_tracked_only_upload_rejects_empty_manifest(monkeypatch, tmp_path):
-    from agent import ssh_runner
+    from core import ssh_runner
 
     source = tmp_path / "target"
     source.mkdir()
@@ -129,7 +129,7 @@ def test_tracked_only_upload_rejects_empty_manifest(monkeypatch, tmp_path):
 
 
 def test_windows_running_server_does_not_bypass_target_payload_integrity(monkeypatch):
-    from agent.lifecycle import windows
+    from core.lifecycle import windows
 
     expected = {"ok": False, "stage": "integrity",
                 "code": "target_payload_incomplete", "error": "missing current module"}
@@ -148,7 +148,7 @@ def test_windows_running_server_does_not_bypass_target_payload_integrity(monkeyp
 
 
 def test_macos_running_server_does_not_bypass_target_payload_integrity(monkeypatch):
-    from agent.lifecycle import macos
+    from core.lifecycle import macos
 
     expected = {"ok": False, "stage": "integrity",
                 "code": "target_payload_incomplete", "error": "missing current module"}
@@ -170,7 +170,7 @@ def test_macos_running_server_does_not_bypass_target_payload_integrity(monkeypat
 
 
 def test_runtime_tool_probe_rejects_stale_server(monkeypatch):
-    from agent import mcp_manager
+    from core import mcp_manager
 
     monkeypatch.setattr(mcp_manager, "initialize", lambda _name: {
         "ok": True, "data": {"session_id": "session", "mcp_url": "http://target/mcp"},
@@ -189,7 +189,7 @@ def test_runtime_tool_probe_rejects_stale_server(monkeypatch):
 
 
 def test_runtime_tool_probe_accepts_current_tool_set(monkeypatch):
-    from agent import mcp_manager
+    from core import mcp_manager
 
     monkeypatch.setattr(mcp_manager, "initialize", lambda _name: {
         "ok": True, "data": {"session_id": "session", "mcp_url": "http://target/mcp"},
@@ -205,7 +205,7 @@ def test_runtime_tool_probe_accepts_current_tool_set(monkeypatch):
 
 
 def test_runtime_tool_probe_fails_closed_on_transport_error(monkeypatch):
-    from agent import mcp_manager
+    from core import mcp_manager
 
     monkeypatch.setattr(mcp_manager, "initialize",
                         lambda _name: (_ for _ in ()).throw(TimeoutError("MCP timeout")))
@@ -216,7 +216,7 @@ def test_runtime_tool_probe_fails_closed_on_transport_error(monkeypatch):
 
 @pytest.mark.parametrize("platform", ["windows", "macos"])
 def test_running_server_rejects_missing_runtime_tools(monkeypatch, platform):
-    from agent.lifecycle import macos, windows
+    from core.lifecycle import macos, windows
 
     expected = {"ok": False, "code": "runtime_capabilities_missing",
                 "missing_tools": ["observe_window_bundle"]}

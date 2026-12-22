@@ -18,6 +18,13 @@ python check.py --target TARGET --config /path/to/targets.local.json
 脚本内的 WORKFLOW 可直接审阅和编辑，运行时由受控执行器重新定位控件并验证断言。
 脚本可以单独复制到已安装本版本运行库的机器。最后一条命令会操作实际设备。
 
+## 发布目录
+
+运行 `python scripts/build_skill.py /tmp/edr-gui-automation.zip` 生成发布包。
+解压后在 Skill 根目录执行 `python -m pip install ./scripts`。
+`scripts/core/` 是控制端代码，`scripts/target/` 是端侧代码，`agents/openai.yaml` 仅保存界面元数据。
+私有配置请通过 `--config` 指定。开发文档集中在 `docs/`。
+
 ## Framework internals for maintainers
 
 The following sections document the underlying framework and compatibility interfaces.
@@ -53,10 +60,10 @@ register everything the target needs):
 
 ```bash
 # Windows target
-agent/deploy.ps1
+scripts/core/deploy.ps1
 
 # macOS target
-agent/edr-ga.sh
+scripts/core/edr-ga.sh
 ```
 
 ## Configure

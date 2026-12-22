@@ -30,7 +30,7 @@ from __future__ import annotations
 def test_windows_ensure_refuses_when_payload_incomplete(monkeypatch):
     """Missing target payload → ensure_server_running returns
     target_payload_incomplete WITHOUT scp_to or schtasks /Run."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     calls: list[str] = []
     scp_calls: list[tuple] = []
@@ -62,9 +62,9 @@ def test_windows_ensure_refuses_when_payload_incomplete(monkeypatch):
         scp_calls.append((args, kwargs))
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_to", fake_scp_to)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_dir_to", fake_scp_dir_to)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.windows.scp_dir_to", fake_scp_dir_to)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -77,7 +77,7 @@ def test_windows_ensure_refuses_when_payload_incomplete(monkeypatch):
 
     assert result["ok"] is False
     assert result["code"] == "target_payload_incomplete"
-    from agent.lifecycle.payload import WINDOWS_REQUIRED_FILES
+    from core.lifecycle.payload import WINDOWS_REQUIRED_FILES
     assert len(result["data"]["missing"]) == len(WINDOWS_REQUIRED_FILES)
     # CRITICAL: zero scp_to / scp_dir_to calls
     assert scp_calls == [], (
@@ -93,7 +93,7 @@ def test_windows_ensure_refuses_when_payload_incomplete(monkeypatch):
 def test_windows_ensure_proceeds_when_payload_complete(monkeypatch):
     """All 5 payload files present → ensure_server_running proceeds
     through port-kill and schtasks /Run; still no scp_to."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     calls: list[str] = []
     scp_calls: list[tuple] = []
@@ -134,10 +134,10 @@ def test_windows_ensure_proceeds_when_payload_complete(monkeypatch):
         scp_calls.append((args, kwargs))
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_to", fake_scp_to)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_dir_to", fake_scp_dir_to)
-    monkeypatch.setattr("agent.lifecycle.windows.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.windows.scp_dir_to", fake_scp_dir_to)
+    monkeypatch.setattr("core.lifecycle.windows.time.sleep", lambda _seconds: None)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -164,7 +164,7 @@ def test_windows_ensure_proceeds_when_payload_complete(monkeypatch):
 def test_windows_stop_refuses_when_payload_incomplete(monkeypatch):
     """Missing target payload → stop_server returns
     target_payload_incomplete WITHOUT scp_to or stop_server.ps1 execution."""
-    from agent.lifecycle.windows import WindowsLifecycle
+    from core.lifecycle.windows import WindowsLifecycle
 
     calls: list[str] = []
     scp_calls: list[tuple] = []
@@ -181,8 +181,8 @@ def test_windows_stop_refuses_when_payload_incomplete(monkeypatch):
         scp_calls.append((args, kwargs))
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.windows.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.windows.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.windows.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.windows.scp_to", fake_scp_to)
 
     lifecycle = WindowsLifecycle()
     cfg = {
@@ -212,7 +212,7 @@ def test_windows_stop_refuses_when_payload_incomplete(monkeypatch):
 def test_macos_ensure_refuses_when_payload_incomplete(monkeypatch):
     """Missing target payload → macOS ensure_server_running returns
     target_payload_incomplete WITHOUT scp_to or launchctl kickstart."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     calls: list[str] = []
     scp_calls: list[tuple] = []
@@ -248,12 +248,12 @@ def test_macos_ensure_refuses_when_payload_incomplete(monkeypatch):
         scp_calls.append((args, kwargs))
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.macos.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.scp_to", fake_scp_to)
     # macOS lifecycle uses scp_to only (no scp_dir_to).
 
     # Make local port listening check return False (port not open)
-    monkeypatch.setattr("agent.lifecycle.macos._is_port_listening", lambda *a, **k: False)
+    monkeypatch.setattr("core.lifecycle.macos._is_port_listening", lambda *a, **k: False)
 
     lifecycle = MacOSLifecycle()
     cfg = {
@@ -266,7 +266,7 @@ def test_macos_ensure_refuses_when_payload_incomplete(monkeypatch):
 
     assert result["ok"] is False
     assert result["code"] == "target_payload_incomplete"
-    from agent.lifecycle.payload import MACOS_REQUIRED_FILES
+    from core.lifecycle.payload import MACOS_REQUIRED_FILES
     assert len(result["data"]["missing"]) == len(MACOS_REQUIRED_FILES)
     # CRITICAL: zero scp_to / scp_dir_to
     assert scp_calls == [], (
@@ -280,7 +280,7 @@ def test_macos_ensure_refuses_when_payload_incomplete(monkeypatch):
 def test_macos_stop_refuses_when_payload_incomplete(monkeypatch):
     """Missing target payload → macOS stop_server returns
     target_payload_incomplete WITHOUT scp_to or stop_server.sh execution."""
-    from agent.lifecycle.macos import MacOSLifecycle
+    from core.lifecycle.macos import MacOSLifecycle
 
     calls: list[str] = []
     scp_calls: list[tuple] = []
@@ -297,8 +297,8 @@ def test_macos_stop_refuses_when_payload_incomplete(monkeypatch):
         scp_calls.append((args, kwargs))
         return (0, "")
 
-    monkeypatch.setattr("agent.lifecycle.macos.run_ssh", fake_run_ssh)
-    monkeypatch.setattr("agent.lifecycle.macos.scp_to", fake_scp_to)
+    monkeypatch.setattr("core.lifecycle.macos.run_ssh", fake_run_ssh)
+    monkeypatch.setattr("core.lifecycle.macos.scp_to", fake_scp_to)
 
     lifecycle = MacOSLifecycle()
     cfg = {

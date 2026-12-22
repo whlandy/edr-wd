@@ -26,7 +26,7 @@ import json
 def test_stop_server_repair_false_does_not_cascade(monkeypatch):
     """repair=False: lifecycle payload_incomplete surfaces unchanged;
     repair_target is never called."""
-    from agent import target_manager
+    from core import target_manager
 
     repair_calls = []
 
@@ -69,7 +69,7 @@ def test_stop_server_repair_false_does_not_cascade(monkeypatch):
 def test_stop_server_repair_true_cascades_on_incomplete(monkeypatch):
     """repair=True AND lifecycle code=target_payload_incomplete:
     delegate to repair_target and report the cascade."""
-    from agent import target_manager
+    from core import target_manager
 
     repair_calls = []
 
@@ -132,7 +132,7 @@ def test_stop_server_repair_true_recoverable_flag_set(monkeypatch):
     This prevents false-positive error popups when the operation
     ultimately succeeded through the repair channel.
     """
-    from agent import target_manager
+    from core import target_manager
 
     class FakeTargetConfig:
         def get_default_target(self):
@@ -173,7 +173,7 @@ def test_stop_server_repair_true_recoverable_flag_set(monkeypatch):
 
 def test_stop_server_failed_repair_is_not_recoverable(monkeypatch):
     """A failed repair must remain a hard failure."""
-    from agent import target_manager
+    from core import target_manager
 
     class FakeTargetConfig:
         def get_default_target(self):
@@ -215,7 +215,7 @@ def test_stop_server_non_cascade_errors_have_no_recoverable_flag(monkeypatch):
     """Other lifecycle errors (SSH failure etc.) MUST NOT be marked
     recoverable — they did NOT recover, they simply failed.
     """
-    from agent import target_manager
+    from core import target_manager
 
     class FakeTargetConfig:
         def get_default_target(self):
@@ -249,7 +249,7 @@ def test_stop_server_non_cascade_errors_have_no_recoverable_flag(monkeypatch):
 def test_stop_server_repair_true_does_not_cascade_on_other_errors(monkeypatch):
     """repair=True but lifecycle error is SSH failure (not payload_incomplete):
     surface lifecycle error unchanged; do NOT cascade."""
-    from agent import target_manager
+    from core import target_manager
 
     repair_calls = []
 
@@ -295,7 +295,7 @@ def test_stop_server_repair_true_does_not_cascade_on_other_errors(monkeypatch):
 def test_restart_server_repair_false_forwards_to_both(monkeypatch):
     """restart_server(repair=False) forwards repair=False to both
     stop_server and ensure_server_running. No cascade logic of its own."""
-    from agent import target_manager
+    from core import target_manager
 
     forwarded = []
 
@@ -322,7 +322,7 @@ def test_restart_server_repair_false_forwards_to_both(monkeypatch):
 def test_restart_server_repair_true_forwards_to_both(monkeypatch):
     """restart_server(repair=True) forwards repair=True to both
     stop_server and ensure_server_running."""
-    from agent import target_manager
+    from core import target_manager
 
     forwarded = []
 
@@ -349,7 +349,7 @@ def test_restart_server_repair_true_forwards_to_both(monkeypatch):
 def test_restart_server_short_circuits_when_stop_fails(monkeypatch):
     """restart_server must short-circuit on stop failure and NOT call
     ensure_server_running."""
-    from agent import target_manager
+    from core import target_manager
 
     forwarded = []
 
@@ -374,7 +374,7 @@ def test_restart_server_short_circuits_when_stop_fails(monkeypatch):
 
 def test_restart_server_continues_after_successful_repair_cascade(monkeypatch):
     """A repaired stop returns ok=True, allowing restart to ensure again."""
-    from agent import target_manager
+    from core import target_manager
 
     forwarded = []
 

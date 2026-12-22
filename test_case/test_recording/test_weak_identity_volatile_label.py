@@ -1,7 +1,7 @@
 """Weak-identity dynamic-label honesty: a label that changes inside the
 recording must not compile to a promised-`ready` step.
 
-The replay locator itself documents (``agent/locator/hybrid.py``) that
+The replay locator itself documents (``scripts/core/locator/hybrid.py``) that
 "Recorded labels (notably clocks, log rows and status text) may legitimately
 change by replay" — and therefore drops the ``name`` comparison only for
 strong-ID controls. A weak-identity control (no automationId/identifier)
@@ -46,9 +46,9 @@ from typing import Any
 
 import pytest
 
-# Module-identity trap (pyproject pythonpath has both agent/ and ./):
+# Module-identity trap (pyproject pythonpath has both scripts/core/ and ./):
 # always import through `agent.*`.
-from agent.recording.compiler import compile_recording
+from core.recording.compiler import compile_recording
 from target.recording.models import (
     CaptureScope,
     ObservedTarget,

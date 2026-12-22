@@ -53,9 +53,9 @@ The selected suite includes:
 | Page/API plus locked-client end–cloud comparison | `test_case/test_end_cloud_consistency.py`, `test_case/test_bundle_provider.py` |
 
 The target deployment allowlist (`git ls-files -- target`) contains the new
-`target/time_assertions.py`, `target/windowing/*`, `target/automation/ocr.py`,
-`target/product_profiles.py`, `target/product_policy.py`, and
-`target/product_specs/apps.json`. This only proves local packaging eligibility,
+`scripts/target/time_assertions.py`, `scripts/target/windowing/*`, `scripts/target/automation/ocr.py`,
+`scripts/target/product_profiles.py`, `scripts/target/product_policy.py`, and
+`scripts/target/product_specs/apps.json`. This only proves local packaging eligibility,
 not upload or successful target import.
 
 Deployment now refuses an empty tracked-only manifest, checks every current
@@ -136,11 +136,11 @@ inputs, not offline proof.
 
 ## Live gates not yet passed
 
-- `python3 -m agent.cli --target 11.26-desktop-s917l7s-win10 status` again
+- `python3 -m core.cli --target 11.26-desktop-s917l7s-win10 status` again
   returned `stage=probe`, `SSH connection timed out` (2026-10-16, latest probe
   after the pre-action template fix). No deployment
   or live EDRClient run was attempted after this failure.
-- `python3 -m agent.cli --target mac-dev status` also returned an SSH timeout.
+- `python3 -m core.cli --target mac-dev status` also returned an SSH timeout.
   `/Applications/HiSecEndpoint.app` is absent on the local host.
 - The 28 deselected tests are live/integration tests. They include Windows and
   macOS HiSec activation/window checks, the opt-in recording lifecycle, and a
@@ -344,7 +344,7 @@ The 11.26 status probe in this continuation again returned `stage=probe`,
 is claimed from this check.
 
 Later on 2026-10-19, the 11.26 SSH connection and remote identity probe
-recovered. `python3 -m agent.cli --target 11.26-desktop-s917l7s-win10 status`
+recovered. `python3 -m core.cli --target 11.26-desktop-s917l7s-win10 status`
 now reaches the host but returns `code=python_not_found`: the configured
 Python 3.11 executable path does not exist. Read-only remote checks found no
 `python.exe` or `py.exe` on PATH, no Python installation at the configured
@@ -543,7 +543,7 @@ a different interpreter path). No other remote change was made.
 
 Fifth 2026-10-20 round: the component-ID / image-template replay path
 was reviewed end to end — `generate_redacted_templates`
-(redact-then-crop, target/redaction overlap refusal, digests computed on
+(redact-then-crop, scripts/target/redaction overlap refusal, digests computed on
 the stored bytes), `PillowTemplateMatcher` (per-scale IoU seeding,
 ±stride refinement, final dedup), and `SafeVisualResolver` (all gates
 fail closed) — all sound. The compile-time promotion in
@@ -965,14 +965,14 @@ post-click `Log Center` title with the pre-click main-window root
 Fixes landed (reviewed this round, regression-tested, now committed):
 (1) the correlator stamps the mouse-down window on pointer events and no
 longer reclassifies a release against a window that already changed
-title/content (`target/recording/windows.py`); (2) a root-identified
+title/content (`scripts/target/recording/windows.py`); (2) a root-identified
 window selector no longer carries the post-action title — title is a
 fallback only when no stable root exists
-(`agent/recording/selectors.py`); (3) the `log_center` role now matches
-the English build's `Log Center` title (`target/product_specs/apps.json`);
+(`scripts/core/recording/selectors.py`); (3) the `log_center` role now matches
+the English build's `Log Center` title (`scripts/target/product_specs/apps.json`);
 (4) the control tree reports live `checked` state for CheckBox
 (toggle 0/1, indeterminate stays unknown) and RadioButton
-(selection fallback) (`target/pywinauto_client.py`); (5) the `status`
+(selection fallback) (`scripts/target/pywinauto_client.py`); (5) the `status`
 tool queries the action catalog by the startup-resolved `_backend_kind`
 instead of the adapter's engine string, so the `unknown backend 'uia'`
 crash that killed both long-lived servers (documented in the fourteenth
@@ -1109,7 +1109,7 @@ fixed (minimal-fix round, P1×4 + P2×1) in `edr-cloud-recorder` (branch
 `maa-dp`), working tree deliberately left uncommitted for independent
 re-verification.
 
-The 2026-10-21 acceptance review (`doc/dsh-acceptance-20261021.md`, against
+The 2026-10-21 acceptance review (`docs/design/dsh-acceptance-20261021.md`, against
 `1775283`) ruled the upgraded assertion layer "not passing yet" with five
 reproducible defects. Each was fixed with a failing regression first:
 
@@ -1297,7 +1297,7 @@ Post-fix live re-run of the crashing command returns the clean JSON.
 
 Suites: focused CLI/replay contracts **96 passed**; full offline suite
 **2026 passed, 613 deselected**. Working-tree surface this round:
-`agent/cli.py` (+1/−1) and the new test file only; parallel-thread WIP
+`scripts/core/cli.py` (+1/−1) and the new test file only; parallel-thread WIP
 untouched; workspace uncommitted by instruction.
 
 Twenty-first 2026-10-21 round: 跨窗录制 + 实时视觉候选 under the current
@@ -1366,8 +1366,8 @@ Turned the round-21 coarse-grid top-32 seed starvation into a repeatable
 offline failing regression (synthetic dense same-family cluster + off-grid
 unique target, no /tmp dependency:
 `test_case/test_recording/test_visual_seed_coverage.py`, RED confirmed
-against `git show HEAD:agent/recording/pillow_matcher.py`, GREEN on the
-fixed tree). Fix (only `agent/recording/pillow_matcher.py`, +47/-1):
+against `git show HEAD:scripts/core/recording/pillow_matcher.py`, GREEN on the
+fixed tree). Fix (only `scripts/core/recording/pillow_matcher.py`, +47/-1):
 seed the strict local maxima of the coarse score grid (highest first,
 capped) alongside the score-ordered seeds — a unique exact match is always
 a local maximum, a look-alike plateau at most one per tile — plus stride
@@ -1410,7 +1410,7 @@ window-scoped observation's verified UIA control tree: in the RUN3
 snapshot "Log Center" is unique tree-wide with rect == the true candidate
 rect, while every look-alike tile carries different text ("Quarantine &
 Blocking Area", "Trusted List", "Quick Scan"). Minimal resolver extension
-(`agent/recording/visual.py` only): at the refused pixel-margin gate and
+(`scripts/core/recording/visual.py` only): at the refused pixel-margin gate and
 NOWHERE else, a fail-closed text confirmation — the recorded
 `selector.control.name` must equal the text of exactly one control inside
 the locked window, which must confirm exactly one candidate at/above

@@ -1,4 +1,4 @@
-from agent.trace.recovery_markdown import _event_payload_str
+from core.trace.recovery_markdown import _event_payload_str
 
 
 def test_recovery_payload_is_markdown_and_html_escaped():

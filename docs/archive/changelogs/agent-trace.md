@@ -17,7 +17,7 @@ pytest -q test_case/               -> 456 passed, 27 skipped
 ## Public surface
 
 ```
-agent/trace/
+scripts/core/trace/
     __init__.py
     ids.py            — sortable unique event/trace/branch/plan/call ids
                         (12 hex ms + 4 hex random; lex-sortable across
@@ -112,7 +112,7 @@ byte-identical output (FR-P1.3-08).
 | Blocker 1: UUIDv7/ULID monotonic semantics | ✅ | `ids.py` now uses `<12 hex ms> <4 hex counter> <4 hex random>` with a per-process monotonic counter. Same-ms emissions sort by insertion order; counter overflow bumps the timestamp. |
 | Blocker 2: Manifest round-trip | ✅ | `IntegrityIssue.from_dict` and `IntegrityReport.from_dict` added; `ManifestRecord.from_dict` uses them. Round-trip tests cover all three. |
 | Required fix: EventType count wording | ✅ | Both `test_integrity.py` docstring and this CHANGELOG say "26 = 25 + 1". |
-| Observation: trace namespace collision | ⚠ deferred | P1.3 keeps the package name `agent/trace` (architecture-mandated). Tests pin the import path; future review may rename if collisions become routine. |
+| Observation: trace namespace collision | ⚠ deferred | P1.3 keeps the package name `scripts/core/trace` (architecture-mandated). Tests pin the import path; future review may rename if collisions become routine. |
 
 ## Out of Scope (deferred)
 

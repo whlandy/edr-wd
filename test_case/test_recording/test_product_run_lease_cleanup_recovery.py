@@ -21,10 +21,10 @@ from types import SimpleNamespace
 import pytest
 
 from action_dispatcher import ActionReceipt
-from agent.execution import AtomicExecutor
-from agent.recording.models import GoldenTrace, RecordedStep, ReplaySelector
-from agent.recording.replay import ReplayRuntime, replay_golden_trace
-from agent.recording.runtime import build_replay_runtime
+from core.execution import AtomicExecutor
+from core.recording.models import GoldenTrace, RecordedStep, ReplaySelector
+from core.recording.replay import ReplayRuntime, replay_golden_trace
+from core.recording.runtime import build_replay_runtime
 
 
 def _selector():
@@ -169,7 +169,7 @@ def test_exhausted_end_product_run_budget_does_not_mask_original_error(tmp_path)
         raise OSError("evaluation.json persistence failed")
 
     with pytest.MonkeyPatch.context() as patcher:
-        patcher.setattr("agent.recording.replay.tempfile.mkstemp", disk_full)
+        patcher.setattr("core.recording.replay.tempfile.mkstemp", disk_full)
         with pytest.raises(OSError, match="evaluation.json"):
             replay_golden_trace(runtime, _golden())
     assert target.end_calls > 1, "cleanup still retried, but the original error surfaces"

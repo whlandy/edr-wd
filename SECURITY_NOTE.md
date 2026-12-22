@@ -7,8 +7,8 @@ Sensitive configuration files containing real credentials were previously presen
 - `config/targets.json`
 - `config/targets.local.json`
 - `config/test_machines.json`
-- `target/config.json`
-- `target/config/test_machines.json`
+- `scripts/target/config.json`
+- `scripts/target/config/test_machines.json`
 
 All remote branches (`main`, `hermes`, `mcp_auto_v1.0`, `mcp_manual`) were force-rewritten using `git-filter-repo` to remove these files from full history.
 

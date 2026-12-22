@@ -9,26 +9,26 @@
 
 ## What landed
 
-### New files — `target/protocol_models/` (parallel to `target/action_catalog/`)
+### New files — `scripts/target/protocol_models/` (parallel to `scripts/target/action_catalog/`)
 
-- `target/protocol_models/__init__.py` — public API surface; re-exports
+- `scripts/target/protocol_models/__init__.py` — public API surface; re-exports
   everything tests/server-side consumers need.
-- `target/protocol_models/enums.py` — V1 enum sets:
+- `scripts/target/protocol_models/enums.py` — V1 enum sets:
   - 10 expectation types (architecture §9.3)
   - 4 `on_error` policies
   - 10 transition kinds (architecture §15.1)
   - 7 step statuses, 4 case outcomes
   - 4 evidence-screenshot override values
   - 2 target kinds
-- `target/protocol_models/ids.py` — sortable, stdlib-only ID
+- `scripts/target/protocol_models/ids.py` — sortable, stdlib-only ID
   generators. Format: `{seq:08x}-{scope}-{uuid4_hex}`. The monotonic
   `seq` is at the front so string-compare sort matches insertion
   order within one process.
-- `target/protocol_models/canonical_json.py` — generic deterministic
+- `scripts/target/protocol_models/canonical_json.py` — generic deterministic
   JSON + sha256 helper (architecture §10 step 1). Supports dataclass
   / dict / list / tuple / set / frozenset / int / float / str / bool /
   None; rejects NaN, Inf, and unsupported types.
-- `target/protocol_models/models.py` — strict frozen dataclasses with
+- `scripts/target/protocol_models/models.py` — strict frozen dataclasses with
   unknown-field rejection at `from_dict` time:
   - `ActionSequence`, `ActionStep`, `TargetRef`, `Expectation`,
     `Transition`, `EvidenceSpec`, `AtomicTestStep`, `TestCase`,
@@ -37,11 +37,11 @@
     that raises `ProtocolModelError(code="unknown_field", path=...)`
     on any unknown key.
   - All model errors carry a stable `code` + `path` (FR-P0.2-03).
-- `target/protocol_models/expectations.py` — typed expectation
+- `scripts/target/protocol_models/expectations.py` — typed expectation
   registry (`EXPECTATION_TYPE_REGISTRY`) with `validate_expectation_type`
   + `iter_expectation_types`. Actual evaluator implementations land
   in P1.2.
-- `target/protocol_models/validator.py` — schema / catalog / DAG
+- `scripts/target/protocol_models/validator.py` — schema / catalog / DAG
   validation:
   - `validate_plan(plan, catalog=None, *, backend=None)` → `list[ValidationError]`.
   - `validate_case(case, catalog=None, *, backend=None)`.
@@ -54,7 +54,7 @@
   - Dependency DAG: three-color DFS, cycle reports the closed loop.
   - `re_raise_protocol_model_error` maps model-layer errors to
     validator-layer codes.
-- `target/protocol_models/dry_run.py` — `dry_run(plan, catalog=None,
+- `scripts/target/protocol_models/dry_run.py` — `dry_run(plan, catalog=None,
   *, backend=None, on_backend_called=None) -> DryRunResult` and
   `dry_run_case(case, ...)`. Never touches a backend (FR-P0.2-05).
 
@@ -96,8 +96,8 @@
 
 Recorded per architecture §P0.2:
 
-1. **Top-level `shared/` vs `target/protocol.py`** — chose
-   `target/protocol_models/` (parallel to `target/action_catalog/`).
+1. **Top-level `shared/` vs `scripts/target/protocol.py`** — chose
+   `scripts/target/protocol_models/` (parallel to `scripts/target/action_catalog/`).
    Avoids cross-package dependencies and matches P0.1's per-feature
    package layout. The `target/` directory is already on sys.path for
    `server.py`, so adding the package costs nothing.
