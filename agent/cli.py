@@ -1708,7 +1708,13 @@ def _recover_scope_title(recording) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    from agent.target_config import runtime_config
 
+    with runtime_config(args.config):
+        return _dispatch_command(parser, args)
+
+
+def _dispatch_command(parser, args):
     if args.command == "memory":
         from agent.recording.case_memory import CaseMemory
         import sqlite3

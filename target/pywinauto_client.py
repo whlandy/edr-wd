@@ -522,7 +522,7 @@ class WindowsGUI:
         Activate the Windows HiSec EDR GUI and verify both desktop windows.
 
         Flow:
-          1. Ensure HisecEndpointAgent.exe is visible via `cmd ui`.
+          1. Show the entry window via the installed launcher or legacy agent.
           2. Prefer `EDRClient.exe 17 --show` to open the EDRClient window.
           3. Fall back to clicking HisecEndpointAgent's edrWidget.
           4. Optionally connect EDRClient for follow-up dump/click/restore.
@@ -582,11 +582,16 @@ class WindowsGUI:
             if not service_check.get("ok"):
                 agent_error = service_check.get("error")
             else:
-                launched, launch_error = _launch(
-                    [exe, "cmd", "ui"], cwd=os.path.dirname(exe) or None,
-                )
+                # Current HiSec desktop shortcuts use the launcher. Directly
+                # executing the protected agent can fail with WinError 5.
+                entry_dir = os.path.dirname(exe)
+                launcher = os.path.join(entry_dir, "HiSecEndpointLauncher.exe")
+                registered = os.path.normcase(exe) == os.path.normcase(application["entry_path"])
+                command = ([launcher, "ui"] if registered and os.path.isfile(launcher)
+                           else [exe, "cmd", "ui"])
+                launched, launch_error = _launch(command, cwd=entry_dir or None)
                 if not launched:
-                    agent_error = f"failed to launch HisecEndpointAgent: {launch_error}"
+                    agent_error = f"failed to launch {command[0]}: {launch_error}"
                 elif wait:
                     hisec_win = self.wait_window(
                         process_name="HisecEndpointAgent.exe", timeout=timeout,

@@ -38,6 +38,8 @@ import re
 import shutil
 import sys
 import tempfile
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Optional
 
@@ -125,6 +127,22 @@ def verify_observed_identity(
 
 # ── Config discovery ──────────────────────────────────────────────────────────
 
+_runtime_config = ContextVar("edr_runtime_config", default=None)
+
+
+@contextmanager
+def runtime_config(path):
+    """Scope an explicit CLI config to nested lifecycle and MCP clients."""
+    if not path:
+        yield
+        return
+    token = _runtime_config.set(Path(path).expanduser().resolve())
+    try:
+        yield
+    finally:
+        _runtime_config.reset(token)
+
+
 def _find_config() -> Path | None:
     """
     Find the first existing config file for runtime use, in priority order:
@@ -135,6 +153,11 @@ def _find_config() -> Path | None:
     Do NOT fall back to targets.example.json — it contains placeholder values
     and must not be used as a real target.
     """
+    explicit = _runtime_config.get()
+    if explicit is not None:
+        if not explicit.is_file():
+            raise ConfigNotFound(f"Target config not found: {explicit}")
+        return explicit
     # 1. EDR_WD_CONFIG env var — if set, it is an explicit intent; must exist
     env_path = os.environ.get("EDR_WD_CONFIG")
     if env_path:

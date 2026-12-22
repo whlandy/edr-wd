@@ -13,6 +13,8 @@ import os
 
 import pytest
 
+from target.recording.models import RawRecording
+
 from test_case.conftest import is_server_online, live_mcp_client_or_skip
 
 
@@ -97,8 +99,9 @@ def test_live_recording_lifecycle_and_permissions(client):
 
     assert stopped.get("ok") is True, stopped
     assert stopped.get("state") == "stopped"
-    assert stopped["recording"]["schema"] == "edr.desktop-recording/v1"
-    assert stopped["recording"]["captureDiagnostics"] == {
-        "droppedPackets": 0,
-        "correlationErrorCount": 0,
-    }
+    recording = RawRecording.from_dict(stopped["recording"])
+    if backend == "windows_pywinauto":
+        assert recording.schema == "edr.desktop-recording/v2"
+        assert recording.window_timeline is not None
+    assert recording.capture_diagnostics["droppedPackets"] == 0
+    assert recording.capture_diagnostics["correlationErrorCount"] == 0

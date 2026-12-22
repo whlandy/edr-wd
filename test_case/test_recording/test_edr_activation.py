@@ -168,3 +168,25 @@ def test_a_running_service_with_no_listener_names_the_port():
     check = client._ensure_ui_service("HiSec OneAgent Service", 58299, 1.0)
     assert check["stage"] == "ui_service_ipc_unreachable"
     assert "58299" in check["error"]
+
+
+@pytest.mark.parametrize("installed,override,tail", [
+    (True, None, ["ui"]),
+    (True, "registered", ["ui"]),
+    (False, None, ["cmd", "ui"]),
+    (True, "custom.exe", ["cmd", "ui"]),
+])
+def test_entry_launch_respects_installed_launcher_and_override(
+        patched_launch, monkeypatch, installed, override, tail):
+    client = _Client(service_state="running")
+    patched_launch["client"] = client
+    module = sys.modules["target.pywinauto_client"]
+    monkeypatch.setattr(module.os.path, "isfile", lambda path: installed)
+    if override == "registered":
+        from target.product_profiles import INSTALLED_PRODUCT_SPECS
+        override = INSTALLED_PRODUCT_SPECS[("windows_hisec", "windows_pywinauto")]["application"]["entry_path"]
+    client.activate_edr(exe_path=override, wait=False)
+    entry = client.launched[0]
+    assert entry[1:] == tail
+    assert entry[0].endswith("HiSecEndpointLauncher.exe" if tail == ["ui"] else
+                             override or "HisecEndpointAgent.exe")

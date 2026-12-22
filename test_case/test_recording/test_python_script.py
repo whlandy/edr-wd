@@ -107,3 +107,22 @@ def test_visual_assets_survive_move_and_tampering_blocks_execution(tmp_path, mon
     with pytest.raises(ValueError, match="digest"):
         run_python(module["WORKFLOW"], {image.name: base64.b64encode(b"tamper")},
                    module["MODE"], "lab")
+
+
+def test_explicit_config_reaches_nested_lifecycle_clients(monkeypatch, tmp_path):
+    from agent.target_config import TargetConfig
+
+    def write_config(name):
+        path = tmp_path / (name + ".json")
+        path.write_text(json.dumps({"default_target": name, "targets": {name: {}}}))
+        return str(path)
+
+    monkeypatch.setenv("EDR_WD_CONFIG", write_config("ambient"))
+
+    def probe(name):
+        assert TargetConfig().get_default_target() == name == "chosen"
+        return {"ok": True}
+
+    monkeypatch.setattr(cli.target_manager, "probe_target", probe)
+    assert cli.main(["--config", write_config("chosen"), "status"]) == 0
+    assert TargetConfig().get_default_target() == "ambient"

@@ -421,3 +421,25 @@ def test_edrclient_catalog_resolves_window_titles_from_existing_recordings():
         ("main", "EDRClient.exe", "logo1"),
         ("log_center", "EDRClient.exe", "日志中心"),
     }
+
+
+def test_windows_hisec_english_entry_allows_log_center_verification():
+    from target.product_profiles import INSTALLED_PRODUCT_SPECS
+    key = ("windows_hisec", "windows_pywinauto")
+    application = INSTALLED_PRODUCT_SPECS[key]["application"]
+    backend = FakeBackend()
+    backend.windows[0]["title"] = "Huawei HiSec Endpoint"
+    backend.windows.extend([
+        dict(backend.windows[0], handle=2, pid=11, title="HiSec Endpoint",
+             process_name="HiSecEndpointAgent.exe"),
+        dict(backend.windows[0], handle=3, title="Log Center", parent_native_id="1"),
+    ])
+    session = WindowSession("english", "windows_pywinauto", backend)
+    observed = session.observe_product_windows(
+        get_capability(*key), application,
+        process_exe=lambda pid: application["entry_path" if pid == 11 else "path"],
+    )
+    assert {(w.title, w.role) for w in observed} == {
+        ("HiSec Endpoint", "entry"), ("Huawei HiSec Endpoint", "main"),
+        ("Log Center", "log_center"),
+    }
