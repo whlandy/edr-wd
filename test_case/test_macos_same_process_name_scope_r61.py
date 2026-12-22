@@ -52,6 +52,8 @@ def _backend_locked_to(pid: int, title: str, rect: dict) -> MacOSAccessibilityBa
         "ok": True, "process_name": "Calculator", "pid": pid, "title": title,
         "rectangle": rect, "handle": 4415, "rectangle_verified": True,
     }
+    backend._list_windows_cg = lambda: [
+        {"pid": pid, "handle": 4415, "window_title": title, "rectangle": rect}]
     return backend
 
 
@@ -85,6 +87,5 @@ def test_connected_pid_is_available_to_the_tree_enumeration():
     backend = _backend_locked_to(29766, "Calculator", rect)
 
     script = backend._ax_tree_script("Calculator", 4)
-    assert "29766" not in script, (
-        "documented baseline: today's script carries no pid at all")
+    assert "first application process whose unix id is 29766" in script
     assert backend._connected_pid == 29766

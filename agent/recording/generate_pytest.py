@@ -71,6 +71,8 @@ def render_conftest() -> str:
         "def edr_ga_target(edr_ga_golden):\n"
         "    config = TargetConfig(os.environ.get(\"EDR_WD_CONFIG\"))\n"
         "    target = os.environ.get(\"EDR_WD_TARGET\") or config.get_default_target()\n"
+        "    if not target:\n"
+        "        pytest.skip('no replay target configured')\n"
         "    agent = TargetSubAgent(target, config=config)\n"
         "    ready = agent.ensure_ready()\n"
         "    if not ready.get(\"ok\"):\n"

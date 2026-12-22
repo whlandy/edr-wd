@@ -1382,7 +1382,10 @@ def region_confirm_action() -> str:
 def region_save_action(draft: str) -> str:
     import uuid as _uuid
     try:
-        parsed = json.loads(draft) if isinstance(draft, str) else draft
+        try:
+            parsed = json.loads(draft) if isinstance(draft, str) else draft
+        except json.JSONDecodeError:
+            raise ValueError("draft_must_be_json_object") from None
         if not isinstance(parsed, dict):
             raise ValueError("draft_must_be_json_object")
         result = _recording_ui_controller.apply_ui_request(

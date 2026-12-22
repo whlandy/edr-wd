@@ -383,9 +383,9 @@ def test_product_window_inventory_mcp_uses_active_run_and_installed_spec(monkeyp
 
 
 def test_edrclient_catalog_resolves_window_titles_from_existing_recordings():
-    root = Path(__file__).resolve().parents[1] / "recordings"
+    root = Path(__file__).resolve().parent / "fixtures" / "desktop"
     recorded = set()
-    for name in ("hisec_final", "e2e_hisec_flow"):
+    for name in ("hisec_final", "e2e_hisec_flow", "log_center"):
         golden = GoldenTrace.from_dict(json.loads(
             (root / name / "golden-trace.json").read_text(encoding="utf-8")
         ))

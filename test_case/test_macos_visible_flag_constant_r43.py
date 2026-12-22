@@ -37,8 +37,13 @@ EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round43"
 SOURCE = REPO / "target" / "automation" / "macos_accessibility.py"
 
 
-def _listed_windows() -> list[dict]:
-    return json.loads((EVIDENCE / "mac_list_windows_round43.json").read_text())["windows"]
+def _listed_windows():
+    from unittest.mock import patch
+    from target.automation import macos_accessibility as mac
+    backend = mac.MacOSAccessibilityBackend()
+    with patch.object(mac, "_run_osascript", return_value=(0, "Probe\t42\tHidden")), \
+            patch.object(backend, "_list_windows_cg", return_value=[]):
+        return backend.list_windows()["windows"]
 
 
 def test_rows_without_handle_or_rectangle_are_not_reported_visible():

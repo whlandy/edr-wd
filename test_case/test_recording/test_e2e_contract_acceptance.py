@@ -4,7 +4,7 @@
 （那部分由 `test_case/test_recording/` 的大量单元测试覆盖），而是验证三段
 跨层契约：
 
-1. 真实录制数据的可复现编译：对 `recordings/<case>/recording.json` 重新离线编译，
+1. 固定录制样本的可复现编译：对 `test_case/fixtures/desktop/<case>/recording.json` 重新离线编译，
    断言得到的 golden 状态与仓库已存的 `golden-trace.json.status` 完全一致（编译是
    确定性的，而不是随执行环境的偶然产物）。
 2. 产物结构完整性：编译产出的 golden-trace 能被反序列化回模型、能转成 `TestCase`、
@@ -29,7 +29,7 @@ from target.recording.models import RawRecording, RecordingModelError
 
 # 仓库根：test_case/test_recording/ -> 上两级的仓库根
 REPO = Path(__file__).resolve().parents[2]
-RECORDINGS = REPO / "recordings"
+RECORDINGS = REPO / "test_case" / "fixtures" / "desktop"
 
 pytestmark = pytest.mark.unit
 
@@ -55,11 +55,11 @@ def _stored_golden(case_dir: Path):
 
 
 # --------------------------------------------------------------------------- #
-# 1. 真实录制数据：可复现编译 + 状态与仓库产物一致
+# 1. 固定录制样本：可复现编译 + 状态与仓库产物一致
 # --------------------------------------------------------------------------- #
 @pytest.mark.parametrize("case_name,recording", REAL_CASES, ids=[c for c, _ in REAL_CASES])
 def test_real_recording_recompiles_matching_stored_golden_status(case_name, recording):
-    """对真实 recording.json 离线重编译，golden 状态必须与仓库已存产物一致。
+    """对固定样本 recording.json 离线重编译，golden 状态必须与仓库已存产物一致。
 
     状态一致说明：编译链是确定性的、当前实现复现了当初产生该 golden 的语义，
     而不是因为实现漂移产生了不同（甚至更宽松/更严格）的结果。

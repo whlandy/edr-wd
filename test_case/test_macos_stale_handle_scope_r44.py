@@ -28,7 +28,7 @@ from pathlib import Path
 from target.automation.macos_accessibility import MacOSAccessibilityBackend
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round44"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round44"
 
 
 def _ev(name: str) -> dict:
@@ -47,6 +47,9 @@ def _backend(lock: dict, live_rect: dict, live_title: str) -> MacOSAccessibility
         "handle": lock["handle"],
         "rectangle_verified": True,
     }
+    backend._list_windows_cg = lambda: [
+        {"pid": backend._connected_window_snapshot["pid"], "handle": lock["handle"] + 1,
+         "window_title": live_title, "rectangle": live_rect}]
     return backend
 
 

@@ -140,7 +140,7 @@ def _parse_system_events_window_triple(out: str, app_name: str) -> list[dict]:
             "handle": None,
             "process_id": owner_pid,
             "rectangle": rect,
-            "visible": True,
+            "visible": w > 0 and h > 0,
             "enabled": True,
         })
     return windows
@@ -177,7 +177,10 @@ class _MacOSConnectedApp:
 
     def windows(self) -> list:
         """Return list of proxy window objects (minimal interface)."""
-        return [_MacOSWindowProxy(w, self._backend) for w in self._cg_windows_for_app()]
+        snapshot = getattr(self._backend, "_connected_window_snapshot", None) or {}
+        handle = snapshot.get("handle")
+        return [_MacOSWindowProxy(w, self._backend) for w in self._cg_windows_for_app()
+                if w.get("rectangle") and (handle is None or w.get("handle") == handle)]
 
     def is_minimized(self) -> bool:
         """Best-effort: check if all app windows have y >= 1 (screen visible)."""
@@ -237,6 +240,8 @@ class _MacOSWindowProxy:
 
 class MacOSAccessibilityBackend:
     """AutomationBackend implementation for macOS targets."""
+
+    _connected_window_snapshot: Optional[dict] = None
 
     @property
     def backend(self) -> str:
@@ -444,8 +449,7 @@ class MacOSAccessibilityBackend:
         snapshot = getattr(self, "_connected_window_snapshot", None)
         if not isinstance(snapshot, dict):
             return False
-        if snapshot.get("rectangle_verified") is True:
-            return True
+        snapshot["rectangle_verified"] = False
         pid = snapshot.get("pid") or getattr(self, "_connected_pid", None)
         owner = str(snapshot.get("owner") or getattr(self, "_connected_app", None) or "").lower()
         title = str(snapshot.get("title") or "")
@@ -619,6 +623,16 @@ class MacOSAccessibilityBackend:
 
     def verify_window_lock(self, activate: bool = True) -> dict:
         result = self._evaluate_window_lock(activate=activate)
+        if result.get("locked") and result.get("ok"):
+            lock = self._window_lock
+            snapshot = getattr(self, "_connected_window_snapshot", None)
+            if (isinstance(snapshot, dict) and lock.get("handle") is not None
+                    and snapshot.get("handle") == lock["handle"]
+                    and snapshot.get("pid") == lock.get("pid")):
+                if self._refresh_connected_window_rectangle():
+                    lock["snapshot"] = dict(snapshot)
+                else:
+                    lock["snapshot"] = {**snapshot, "rectangle": None}
         if result.get("ok") is not True:
             # A refused verification also drops the lock (same rule lock_window
             # applies to its own failed verify).  Reporting locked:true here let
@@ -835,7 +849,7 @@ class MacOSAccessibilityBackend:
                 "class_name": app_name,
                 "process_id": pid,
                 "rectangle": None,
-                "visible": True,
+                "visible": False,
                 "enabled": True,
             })
 
@@ -896,6 +910,7 @@ class MacOSAccessibilityBackend:
                     existing["handle"] = item["handle"]
                     enriched = True
                 if enriched:
+                    existing["visible"] = bool(existing.get("handle") and existing.get("rectangle"))
                     existing["source"] = "system_events+cgwindowlist"
             else:
                 # Unequal counts or missing native IDs are ambiguous. Expose
@@ -1043,7 +1058,7 @@ print(String(data: data, encoding: .utf8) ?? "[]")
                     # title changes that a title-keyed scope cannot follow.
                     "handle": int(number) if number else None,
                     "rectangle": rectangle,
-                    "visible": True,
+                    "visible": bool(number and rectangle),
                     "enabled": True,
                     "source": "cgwindowlist",
                 })
@@ -1099,7 +1114,7 @@ print(String(data: data, encoding: .utf8) ?? "[]")
                                     "w": rect.width(),
                                     "h": rect.height(),
                                 },
-                                "visible": True,
+                                "visible": rect.width() > 0 and rect.height() > 0,
                                 "enabled": True,
                             })
                         except Exception:
@@ -2581,16 +2596,10 @@ print("")
                     if not act["ok"]:
                         return {"ok": False, "error": f"connect: process not visible and activate failed: {act.get('error')}"}
                     # Re-check after activate
-                    r = self.is_window_open(process_name=process_name)
+                    r = self.is_window_open(process_name=process_name, title_re=title_re)
                     if not r.get("found"):
-                        # A product adapter may have activated and connected this process already.
-                        if hasattr(self, "_connected_pid") and self._connected_pid and                            self._connected_app and process_name.lower() in self._connected_app.lower():
-                            return {"ok": True, "matched": "process_name", "pid": self._connected_pid}
                         return {"ok": False, "error": f"connect: no visible window for {process_name} after activate"}
                 else:
-                    # A product adapter may have activated and connected this process already.
-                    if hasattr(self, "_connected_pid") and self._connected_pid and                        self._connected_app and process_name.lower() in self._connected_app.lower():
-                        return {"ok": True, "matched": "process_name", "pid": self._connected_pid}
                     return {"ok": False, "error": f"connect: no visible window for {process_name}"}
             first_window = r["windows"][0]
             self._connected_pid = first_window.get("pid") or self._pid_for_app(process_name)
@@ -2627,6 +2636,8 @@ print("")
             r = self.is_window_open(title_re=title_re)
             if not r.get("found"):
                 return {"ok": False, "error": f"connect: no window matching {title_re!r}"}
+            if len(r["windows"]) != 1:
+                return {"ok": False, "code": "window_identity_ambiguous"}
             w = r["windows"][0]
             self._connected_pid = w["pid"]
             self._connected_app = w["app_name"]
@@ -2685,6 +2696,9 @@ print("")
     def _ax_tree_script(self, process_name: str, max_depth: int) -> str:
         process_name = self._escape_applescript_string(process_name)
         max_depth = max(0, int(max_depth))
+        pid = getattr(self, "_connected_pid", None)
+        process_ref = (f"(first application process whose unix id is {pid})"
+                       if type(pid) is int and pid > 0 else f'process "{process_name}"')
         return f'''
 on cleanText(v)
     if v is missing value then return ""
@@ -2761,6 +2775,14 @@ on describeElement(e, depth, pathText, controlId, windowName)
             set focusedText to "false"
         end if
     end try
+    set visibleText to "unknown"
+    try
+        tell application "System Events"
+            set axVisible to value of attribute "AXVisible" of e
+            if axVisible is true then set visibleText to "true"
+            if axVisible is false then set visibleText to "false"
+        end tell
+    end try
     set selectedText to "unknown"
     try
         if selected of e then
@@ -2792,7 +2814,7 @@ on describeElement(e, depth, pathText, controlId, windowName)
             set hText to (item 2 of sizeValue) as text
         end tell
     end try
-    return (controlId as text) & tab & (depth as text) & tab & cleanText(windowName) & tab & roleText & tab & subroleText & tab & titleText & tab & descText & tab & valueText & tab & identifierText & tab & enabledText & tab & xText & tab & yText & tab & wText & tab & hText & tab & focusedText & tab & selectedText & tab & pathText
+    return (controlId as text) & tab & (depth as text) & tab & cleanText(windowName) & tab & roleText & tab & subroleText & tab & titleText & tab & descText & tab & valueText & tab & identifierText & tab & enabledText & tab & xText & tab & yText & tab & wText & tab & hText & tab & focusedText & tab & selectedText & tab & pathText & tab & visibleText
 end describeElement
 
 on walkElement(e, depth, pathText, windowName)
@@ -2823,7 +2845,7 @@ set nextId to 1
 set depthLimit to {max_depth}
 
 tell application "System Events"
-    tell process "{process_name}"
+    tell {process_ref}
         -- Deliberately does NOT set `frontmost`. Enumerating the
         -- accessibility tree is a read; raising the window is a side effect
         -- on the user's desktop. Recording captures evidence after every
@@ -2917,7 +2939,8 @@ return outText
                     True if enabled_value == "true"
                     else False if enabled_value == "false" else None
                 ),
-                "is_visible": rect is not None,
+                "read_gap": not parts[8] and rect is None,
+                "is_visible": _ax_bool(parts[17]) if len(parts) > 17 else None,
                 "rectangle": rect,
                 "focused": _ax_bool(parts[14]),
                 "selected": _ax_bool(parts[15]),
@@ -2947,6 +2970,10 @@ return outText
         matches = []
         for root in controls:
             if root.get("depth") != 0 or not re.fullmatch(r"w\d+", str(root.get("path") or "")):
+                continue
+            root_title = root.get("window_title") or root.get("title")
+            if (snapshot.get("title") and root_title and root_title != "missing value"
+                    and snapshot["title"] != root_title):
                 continue
             ax_rect = root.get("rectangle")
             if not isinstance(ax_rect, dict):
@@ -3098,7 +3125,13 @@ return outText
                 "control_count": len(controls),
             }, None
         scored.sort(key=lambda item: item[0], reverse=True)
-        return None, scored[0][1]
+        winners = [item for score, item in scored if score == scored[0][0]]
+        if len(winners) != 1:
+            return {"ok": False, "code": "control_ambiguous",
+                    "error": "Several AX controls matched equally",
+                    "candidates": [{"control_id": c.get("control_id"), "path": c.get("path")}
+                                   for c in winners]}, None
+        return None, winners[0]
 
     def recorder_ui_rectangles(self) -> Optional[list]:
         """Screen rects of the recorder's own always-on-top windows.
@@ -3436,10 +3469,16 @@ return outText
         text: Optional[str] = None,
         class_name: Optional[str] = None,
     ) -> dict:
-        return {
-            "ok": False,
-            "error": "get_text is not supported by the macos_accessibility backend in v1.",
-        }
+        if control_id is None and not text and not class_name:
+            return {"ok": False, "code": "control_selector_required"}
+        error, control = self._find_ax_control(control_id=control_id, text=text,
+                                               class_name=class_name)
+        if error:
+            return error
+        if control.get("protected"):
+            return {"ok": False, "code": "protected_control"}
+        return {"ok": True, "text": control.get("text") or control.get("title") or "",
+                "control_id": control.get("control_id")}
 
     # ── Identity / status helpers ────────────────────────────────────────────
 

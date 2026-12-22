@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "matches": [
+    {
+      "control_id": 3,
+      "depth": 1,
+      "window_title": "",
+      "role": "",
+      "class_name": "",
+      "subrole": "",
+      "title": "Dialog probe: EDR-GA-PROBE-R56",
+      "text": "Dialog probe: EDR-GA-PROBE-R56",
+      "description": "",
+      "value": "",
+      "automation_id": "",
+      "identifier": "",
+      "is_enabled": true,
+      "is_visible": true,
+      "rectangle": {
+        "x": 257,
+        "y": 715,
+        "w": 386,
+        "h": 26
+      },
+      "focused": false,
+      "selected": false,
+      "checked": null,
+      "path": "w1.2",
+      "protected": false
+    }
+  ],
+  "count": 1,
+  "error": null
+}

@@ -36,7 +36,7 @@ def transfer_root() -> Path:
 
 
 def _safe_path(relative_path: str) -> tuple[Path, str]:
-    if not isinstance(relative_path, str) or not relative_path.strip():
+    if not isinstance(relative_path, str) or not relative_path.strip() or "\x00" in relative_path:
         raise TransferError("invalid_path", "relative_path must be a non-empty string")
     normalized = relative_path.strip().replace("\\", "/")
     if normalized.startswith("/") or normalized.startswith("//"):

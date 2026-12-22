@@ -47,7 +47,7 @@ import pytest
 from target.automation.macos_accessibility import MacOSAccessibilityBackend
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round69"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round69"
 
 
 def _ev(name: str) -> dict:

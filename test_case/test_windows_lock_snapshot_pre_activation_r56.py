@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round56"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round56"
 
 if "pyautogui" not in sys.modules:  # Windows-only dep, absent on macOS dev hosts
     _pag = sys.modules.setdefault("pyautogui", type("pyautogui_stub", (), {})())

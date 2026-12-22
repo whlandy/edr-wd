@@ -1,0 +1,56 @@
+{
+  "schema": "edr.desktop-recording/v1",
+  "sessionId": "REC-1",
+  "name": "policy flow",
+  "captureDiagnostics": {
+    "droppedPackets": 0,
+    "correlationErrorCount": 0
+  },
+  "windows": [],
+  "controlSnapshots": [],
+  "rejections": [],
+  "events": [
+    {
+      "sequence": 1,
+      "wallTime": "2026-08-17T00:00:01Z",
+      "monotonicMs": 1000,
+      "type": "pointer_click",
+      "scope": {
+        "target": "win",
+        "backend": "windows_pywinauto",
+        "processName": "EDRClient.exe",
+        "windowTitle": "^logo1$"
+      },
+      "input": {},
+      "observedTarget": {
+        "snapshotId": "OBS-1",
+        "targetId": "T0001",
+        "fingerprint": "sha256:button",
+        "controlType": "Button",
+        "automationId": "btnApply",
+        "identifier": null,
+        "text": "应用",
+        "rect": null,
+        "ancestry": [],
+        "protected": false,
+        "sameNameSiblings": null
+      },
+      "evidence": {
+        "capture": {
+          "id": "CAP-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "width": 800,
+          "height": 600,
+          "origin": [
+            0,
+            0
+          ],
+          "redacted": true,
+          "redactions": []
+        }
+      },
+      "causalId": "cause-1",
+      "assertion": null
+    }
+  ]
+}

@@ -42,7 +42,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round50"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round50"
 
 
 def _ev(name: str) -> dict:

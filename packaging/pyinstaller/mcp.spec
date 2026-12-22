@@ -42,6 +42,7 @@ hiddenimports = [
     "agent.lifecycle.payload",
     "agent.recording.maa_export",
     "agent.recording.generate_pytest",
+    "agent.recording.python_script",
     "agent.subagent.target_agent",
     "agent.products.edrclient",
     "agent.products.generic",
@@ -127,17 +128,17 @@ def _is_forbidden(rel_posix: str) -> bool:
     if name.endswith((".pyc", ".pyo", ".log", ".pid")):
         return True
     dotted = rel_posix.replace("/", ".")
-    return dotted in forbidden_names
+    return name in forbidden_names or dotted in forbidden_names or any(
+        dotted.endswith("." + suffix) for suffix in forbidden_names
+    )
 
 kept = []
 for dep in a.datas:
     src = dep[0].replace("\\", "/")
-    rel = src
-    marker = "/target/"
-    if marker in src:
-        rel = "target/" + src.split(marker, 1)[1]
-    elif src.startswith("target/"):
-        rel = src
+    # PyInstaller supplies bundle-relative destinations. During a source
+    # analysis, normalize absolute paths under the project root first.
+    root_prefix = REPO_ROOT.as_posix().rstrip("/") + "/"
+    rel = src[len(root_prefix):] if src.startswith(root_prefix) else src
     if _is_forbidden(rel):
         continue
     kept.append(dep)

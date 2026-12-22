@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "lock": {
+    "title_re": "EDR\\-GA\\-PROBE\\-R44\\-DLG",
+    "process_name": "probe",
+    "pid": 7283,
+    "handle": 4190,
+    "snapshot": {
+      "rectangle": {
+        "x": 360,
+        "y": 30,
+        "w": 360,
+        "h": 232
+      }
+    }
+  },
+  "verify": {
+    "locked": true
+  }
+}

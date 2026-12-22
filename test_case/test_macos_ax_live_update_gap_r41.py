@@ -28,7 +28,7 @@ from __future__ import annotations
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round41"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round41"
 
 
 def _rows(path: Path) -> dict[str, list[str]]:

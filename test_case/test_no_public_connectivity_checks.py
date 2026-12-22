@@ -41,6 +41,10 @@ FORBIDDEN_PATTERNS = {
 
 def _iter_project_files():
     for path in ROOT.rglob("*"):
+        # Local runtime observations include AX paths such as w1.1.1.1.
+        # These ignored desktop captures are not source or test fixtures.
+        if path.relative_to(ROOT).parts[0] == "recordings" and path.suffix in {".json", ".md"}:
+            continue
         if any(part in SKIP_DIRS for part in path.parts):
             continue
         if path.relative_to(ROOT) in ALLOWLIST_FILES:

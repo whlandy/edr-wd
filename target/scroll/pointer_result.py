@@ -60,6 +60,7 @@ STABLE_POINTER_CODES = frozenset(
     {
         CODE_OK,
         CODE_TARGET_OCCLUDED,
+        "pointer_target_occluded",
         CODE_TARGET_AMBIGUOUS,
         CODE_VERIFICATION_UNAVAILABLE,
         CODE_NO_EFFECT,
@@ -94,7 +95,7 @@ def code_for(payload: Mapping) -> str:
         return existing
     if payload.get("ok") is False:
         error = str(payload.get("error") or "").lower()
-        if "occlud" in error or "occluded" in error:
+        if "occlud" in error or "covered" in error:
             return CODE_TARGET_OCCLUDED
         if "ambiguous" in error:
             return CODE_TARGET_AMBIGUOUS

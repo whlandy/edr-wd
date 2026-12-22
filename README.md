@@ -146,6 +146,13 @@ rebuild, disable switch, and the explicit limits of this first version.
 
 ## Development
 
+For the optional MAA projection tests, check out
+[edr-cloud-recorder](https://github.com/whlandy/edr-cloud-recorder/tree/9b6728d7f67ed051c65bd981642c998779362a4f)
+at revision `9b6728d7f67ed051c65bd981642c998779362a4f` in the sibling
+directory or set `EDR_RECORDER_HOME` to its root. The Windows native hotkey
+smoke test requires Windows. Use `python3 -m pytest -q -m regression` to
+run only the regression matrices.
+
 ```bash
 pip install -e ".[test]"
 python3 -m pytest -q                                  # fast offline gate

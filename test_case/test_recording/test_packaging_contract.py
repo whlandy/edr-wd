@@ -167,7 +167,10 @@ class TestSpecContract:
         }
         exec(compile(_spec_text(), "mcp.spec", "exec"), spec_globals)
         a = spec_globals["a"]
-        names = [d[0].replace("\\", "/") for d in a.datas]
+        # Only the path inside the checkout can be a payload directory.
+        # A checkout under /tmp must still reject target/tmp, not target/server.py.
+        names = ["/" + Path(d[0]).resolve().relative_to(REPO_ROOT).as_posix()
+                 for d in a.datas]
 
         forbidden = [
             n for n in names

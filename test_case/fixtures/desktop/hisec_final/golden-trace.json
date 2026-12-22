@@ -1,0 +1,46 @@
+{
+  "schema": "edr.desktop-golden-trace/v1",
+  "status": "ready",
+  "name": "policy flow",
+  "sourceRecording": {
+    "schema": "edr.desktop-recording/v1",
+    "sha256": "sha256:36b9c52a708907c91320d4a144bffe08e14003c22cdc2511a4ecbc3a0e8f4865"
+  },
+  "catalog": {
+    "version": "1.0.1",
+    "digest": "sha256:0ecbda1584b1baa0cf8ada2c38fc6c2037b7f2f8334c34b33f682a0ae9e28d07"
+  },
+  "environment": {
+    "backend": "windows_pywinauto",
+    "application": "EDRClient.exe",
+    "target": "win"
+  },
+  "entry": "step-0001",
+  "steps": {
+    "step-0001": {
+      "stepId": "step-0001",
+      "actionId": "gui.click",
+      "args": {},
+      "selector": {
+        "window": {
+          "processName": "EDRClient.exe",
+          "titleRegex": "^logo1$"
+        },
+        "control": {
+          "automationId": "btnApply",
+          "controlType": "Button",
+          "name": "应用",
+          "fingerprint": "sha256:button"
+        },
+        "visual": null
+      },
+      "endSelector": null,
+      "verifiers": [],
+      "required": true,
+      "status": "ready",
+      "issues": [],
+      "next": null
+    }
+  },
+  "cleanup": []
+}

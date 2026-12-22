@@ -273,7 +273,7 @@ class _ScriptedAgent:
 
 
 def test_bridge_collects_after_panel_stop_and_prints_real_path(tmp_path, capsys):
-    doc = json.loads((REPO / "recordings" / "endcloud_demo_20261022_r2" /
+    doc = json.loads((REPO / "test_case/fixtures/desktop/hisec_final" /
                       "recording.json").read_text(encoding="utf-8"))
     session_id = doc["sessionId"]
     agent = _ScriptedAgent(session_id, doc)
@@ -294,7 +294,7 @@ def test_bridge_collects_after_panel_stop_and_prints_real_path(tmp_path, capsys)
 
 
 def test_bridge_reconnects_on_transient_errors(tmp_path):
-    doc = json.loads((REPO / "recordings" / "endcloud_demo_20261022_r2" /
+    doc = json.loads((REPO / "test_case/fixtures/desktop/hisec_final" /
                       "recording.json").read_text(encoding="utf-8"))
     session_id = doc["sessionId"]
 

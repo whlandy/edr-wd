@@ -46,6 +46,23 @@ def to_maa_nodes(golden: Mapping[str, Any]) -> tuple[dict | None, str]:
     except Exception as error:                        # 依赖不全也只是跳过
         return None, f"导入转换器失败：{type(error).__name__}: {error}"
     try:
+        # Older converters accept only the shared v1 step graph. Keep the
+        # original window bindings in provenance, never claim native execution.
+        if golden.get("schema") == "edr.desktop-golden-trace/v3":
+            from .models import GoldenTrace
+            GoldenTrace.from_dict(dict(golden))
+            graph = dict(golden)
+            sequence = graph.pop("windowSequence")
+            # A v1-only converter cannot encode window changes or effects.
+            # Never silently discard them in a supposedly native pipeline.
+            bindings = sequence.get("steps", []) + sequence.get("cleanup", [])
+            if len(sequence.get("windows", [])) != 1 or any(b.get("effects") for b in bindings):
+                return convert(dict(golden)), "ok"
+            graph["schema"] = "edr.desktop-golden-trace/v1"
+            nodes = convert(graph)
+            provenance = nodes["$meta"]["attach"]["provenance"]
+            provenance.update(sourceSchema=golden["schema"], windowSequence=sequence)
+            return nodes, "ok"
         return convert(dict(golden)), "ok"
     except Exception as error:
         # 这个要显眼：轨迹**本身**有问题，不是环境问题

@@ -236,7 +236,8 @@ def test_dispatch_token_checked_before_cache_and_scoped_between_runs():
     backend = Backend()
     set_backend_resolver(lambda: product_policy.GuardedBackend(backend))
     args = dict(action_id="gui.click", args={"control_id": 1},
-                target_ref={"selector_hint": {"control_id": 1}}, request_id="same")
+                target_ref={"selector_hint": {"control_id": 1}}, request_id="same",
+                has_window_lock=True)
     first = product_policy.begin_product_run(cap.profile_id, cap.digest)
     assert dispatch(run_token=first.run_token, **args).ok
     assert dispatch(run_token=first.run_token, **args).ok

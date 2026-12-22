@@ -26,7 +26,7 @@ from agent.recording.ui_bridge import UIBridgeError, run_recording_ui_bridge
 REPO = Path(__file__).resolve().parents[2]
 
 RECORDING_DOC = json.loads(
-    (REPO / "recordings" / "endcloud_demo_20261022_r2" / "recording.json")
+    (REPO / "test_case/fixtures/desktop/hisec_final" / "recording.json")
     .read_text(encoding="utf-8"))
 
 
@@ -81,7 +81,7 @@ def test_collection_transient_failure_recovers_and_collects(tmp_path):
         reconnect_tries=10, log=lambda m: None)
     assert result["ok"] is True
     assert result["sessionId"] == RECORDING_DOC["sessionId"]
-    assert Path(result["directory"]) / "golden-trace.json"
+    assert (Path(result["directory"]) / "golden-trace.json").is_file()
     # 重试确实发生了（收集链路重试过，而不是一次通过）
     assert sum(1 for n, _ in agent.calls if n == "get_recording_result") >= 3
 

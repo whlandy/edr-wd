@@ -1,0 +1,24 @@
+{
+  "owners_front_to_back": [
+    {
+      "owner": "UURemoteServer",
+      "layer": 2147483631,
+      "rect": [
+        0,
+        0,
+        1680,
+        1050
+      ]
+    },
+    {
+      "owner": "explore_probe_dialog",
+      "layer": 0,
+      "rect": [
+        300,
+        298,
+        420,
+        252
+      ]
+    }
+  ]
+}

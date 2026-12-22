@@ -30,7 +30,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round40"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round40"
 
 
 def _stack() -> dict:

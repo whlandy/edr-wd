@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "method": "cliclick",
+  "x": 876,
+  "y": 718,
+  "event_dispatched": true,
+  "code": "ok",
+  "scope": "screen_unscoped",
+  "tool": "click_at"
+}

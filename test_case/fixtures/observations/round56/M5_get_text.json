@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "get_text is not supported by the macos_accessibility backend in v1."
+}

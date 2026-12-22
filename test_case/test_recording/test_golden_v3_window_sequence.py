@@ -250,10 +250,7 @@ def test_effects_only_from_explicit_assertion_not_temporal():
 def test_insufficient_evidence_stays_incomplete_consistently():
     """title-only 步骤无 root/complete 证据 → incomplete 且三方一致
     (supervised_1102b 定位)。"""
-    import os
-    path = "recordings/supervised_1102b/recording.json"
-    if not os.path.exists(path):
-        pytest.skip("历史样本不在本环境")
+    path = "test_case/fixtures/desktop/weak_identity/recording.json"
     from target.recording.models import RawRecording as Raw
     recording = Raw.from_dict(json.load(open(path)))
     result = compile_recording(recording, profile="windows_hisec")
@@ -1246,7 +1243,7 @@ def test_1140_v1_v2_still_validate():
     """§9 兼容:v1/v2 产物继续过 schema。"""
     result = compile_recording(
         RawRecording.from_dict(json.load(
-            open("recordings/supervised_1102b/recording.json"))),
+            open("test_case/fixtures/desktop/weak_identity/recording.json"))),
         profile="windows_hisec")
     _validate_schema(result.golden.to_dict(), "desktop-golden-trace.schema.json")
     v2_doc = _compile_minimal_v3(handle=100, root="EdrMainWindow").golden.to_dict()
@@ -2546,7 +2543,24 @@ def test_v3_compilation_lands_maa_projection_in_revision_exports():
         assert report["maaExport"]["path"] == "trace.json"
 
 
-def test_v3_compilation_leaves_exports_empty_when_converter_absent():
+@pytest.fixture
+def initial_projection(monkeypatch):
+    """Provide a prior projection for stale-file tests on converter-free hosts.
+
+    With the converter installed both passes exercise real artifact production.
+    Otherwise only the prerequisite first export uses a fixed click node.
+    """
+    from agent.recording import maa_export
+    if maa_export.recorder_home() is None:
+        def project(golden):
+            step = golden["steps"]["step-0001"]
+            assert step["actionId"] == "gui.click"
+            return {"step_0001": {"action": {"type": "Click"}, "next": [],
+                                  "attach": {"provenance": {"sourceStepId": step["stepId"]}}}}, "ok"
+        monkeypatch.setattr(maa_export, "to_maa_nodes", project)
+
+
+def test_v3_compilation_leaves_exports_empty_when_converter_absent(initial_projection):
     """转换器缺席负例:首次编译转换器在位(平铺 trace.json 与 TRJ-0001
     投影落盘),二次编译 to_maa_nodes 返回 (None, note) 时 exports/maa/
     如实为空——不落 pipeline.json、不留占位(§5"生成前该文件不存在"),
@@ -2759,7 +2773,7 @@ def test_v3_maa_capabilities_declare_bridged_nodes_and_decline_without_facts():
                     / "capabilities.json").exists()
 
 
-def test_v3_compilation_leaves_capabilities_absent_when_projection_absent():
+def test_v3_compilation_leaves_capabilities_absent_when_projection_absent(initial_projection):
     """链级负例(轮次 35 负例镜像):首次编译投影与能力声明全落(场景前提),
     二次编译转换器缺席 → TRJ-0002 无 pipeline.json 也无 capabilities.json
     ——陈旧平铺字节不冒充本次投影,能力声明不以缺失的投影为据;核心产物

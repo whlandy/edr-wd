@@ -471,6 +471,8 @@ class RecordingService:
 
 
 def error_result(exc: Exception) -> dict:
+    if isinstance(exc, ValueError) and str(exc) == "draft_must_be_json_object":
+        return {"ok": False, "code": "recording_assertion_invalid", "error": str(exc)}
     if isinstance(exc, RecordingModelError):
         return {"ok": False, "code": exc.code, "error": str(exc), "path": exc.path}
     return {"ok": False, "code": "recording_internal_error", "error": str(exc)}

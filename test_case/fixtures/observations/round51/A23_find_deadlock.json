@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "matches": [
+    {
+      "control_id": 2,
+      "depth": 1,
+      "window_title": "Probe Details R51",
+      "role": "AXStaticText",
+      "class_name": "AXStaticText",
+      "subrole": "",
+      "title": "details body #3",
+      "text": "details body #3",
+      "description": "",
+      "value": "details body #3",
+      "automation_id": "probe-details-body",
+      "identifier": "probe-details-body",
+      "is_enabled": true,
+      "is_visible": true,
+      "rectangle": {
+        "x": 657,
+        "y": 565,
+        "w": 338,
+        "h": 26
+      },
+      "focused": false,
+      "selected": false,
+      "checked": null,
+      "path": "w1.1",
+      "protected": false
+    }
+  ],
+  "count": 1,
+  "error": null
+}

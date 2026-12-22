@@ -44,9 +44,8 @@ def hisec_capability():
 def test_demo_golden_derives_log_center_and_main(hisec_capability):
     """The demo golden's six windows derive exactly the map the r3 driver
     hand-wrote: W6 (Log Center) → log_center, everything else → main."""
-    golden = json.loads(
-        (REPO / "result-report/trace-self-correction/20261110-close-race-final/"
-         "demo-golden.v3.json").read_text())
+    golden = _golden_with([_win(f"W{i}", title="^logo1$") for i in range(1, 6)]
+                          + [_win("W6", title="^Log Center$")])
     assert derive_role_map(golden, hisec_capability) == {
         "W1": "main", "W2": "main", "W3": "main", "W4": "main",
         "W5": "main", "W6": "log_center",

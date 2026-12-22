@@ -114,7 +114,8 @@ def test_activate_app_uses_exact_window_owner_pid(monkeypatch):
         "ok": True,
         "windows": [
             {"app_name": "HiSecEndpointAgent", "pid": 906},
-            {"app_name": "HiSecEndpoint", "pid": 89316},
+            {"app_name": "HiSecEndpoint", "pid": 89316, "handle": 302,
+             "rectangle": {"x": 0, "y": 0, "w": 640, "h": 480}},
         ],
     })
     monkeypatch.setattr(backend, "_frontmost_window_state", lambda: {
@@ -246,12 +247,12 @@ def test_window_lock_uses_pid_as_canonical_process_identity():
         {
             "ok": True,
             "process_name": "EDRClient",
-            "pid": 89316,
+            "pid": 89316, "handle": 302,
             "title": "HiSec Endpoint",
         },
         {
             "process_name": "HiSecEndpoint",
-            "pid": 89316,
+            "pid": 89316, "handle": 302,
             "title_re": "^HiSec Endpoint$",
         },
     )
@@ -374,6 +375,9 @@ def test_ax_tree_and_control_lookup_are_scoped_to_connected_native_window(monkey
     ]
     monkeypatch.setattr(macos_accessibility, "_run_osascript",
                         lambda _script, timeout=20: (0, "tree"))
+    monkeypatch.setattr(backend, "_list_windows_cg", lambda: [
+        {"pid": 42, "handle": 202, "window_title": "日志中心",
+         "rectangle": {"x": 300, "y": 0, "w": 100, "h": 100}}])
     monkeypatch.setattr(backend, "_parse_ax_tree_lines", lambda _out: controls)
 
     tree = backend.dump_tree(max_depth=2)
@@ -397,6 +401,9 @@ def test_ax_tree_refuses_ambiguous_same_geometry_window_roots(monkeypatch):
     ]
     monkeypatch.setattr(macos_accessibility, "_run_osascript",
                         lambda _script, timeout=20: (0, "tree"))
+    monkeypatch.setattr(backend, "_list_windows_cg", lambda: [
+        {"pid": 42, "handle": 202, "window_title": "日志中心",
+         "rectangle": {"x": 300, "y": 0, "w": 100, "h": 100}}])
     monkeypatch.setattr(backend, "_parse_ax_tree_lines", lambda _out: controls)
     assert backend.dump_tree()["code"] == "window_control_scope_ambiguous"
 

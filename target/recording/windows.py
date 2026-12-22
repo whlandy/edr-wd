@@ -2390,6 +2390,16 @@ class WindowsUIACorrelator:
         process_name = stamped.get("processName")
         pid = stamped.get("pid")
         stamped_handle = stamped.get("handle")
+        # A retired handle is no longer in the live index. Require the
+        # original PID and title as well to reject unrelated handle reuse.
+        if isinstance(stamped_handle, int) and not isinstance(stamped_handle, bool):
+            for prior in reversed(self.window_registry):
+                if prior.get("handle") == stamped_handle:
+                    if prior.get("closed"):
+                        return (isinstance(pid, int) and pid > 0 and prior.get("pid") == pid
+                                and prior.get("title") == stamped.get("windowTitle")
+                                and (not process_name or prior.get("processName") == process_name))
+                    break
         if not isinstance(process_name, str) or not process_name:
             # A handle the correlator already indexed is in-scope by
             # construction (instances are only declared for scope windows).

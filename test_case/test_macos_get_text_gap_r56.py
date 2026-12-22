@@ -30,14 +30,14 @@ from pathlib import Path
 from target.automation.macos_accessibility import MacOSAccessibilityBackend
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "recordings" / "exploration" / "evidence" / "round56"
+EVIDENCE = REPO / "test_case/fixtures/observations" / "round56"
 
 
 def _ev(name: str) -> dict:
     return json.loads((EVIDENCE / name).read_text())
 
 
-def test_get_text_stub_refuses_a_readable_control():
+def test_get_text_returns_a_readable_control(monkeypatch):
     """RED: get_text must not refuse a control whose text is already readable."""
     dump = _ev("M6_dump.json")
     target = next(c for c in dump["controls"] if c["control_id"] == 3)
@@ -50,7 +50,10 @@ def test_get_text_stub_refuses_a_readable_control():
 
     # Contract: a control with readable text must not be refused as
     # "not supported" just because the selector is a control_id.
-    result = _ev("M5_get_text.json")
+    backend = MacOSAccessibilityBackend()
+    monkeypatch.setattr(backend, "_load_ax_controls", lambda **kw: (None, dump["controls"]))
+    result = backend.get_text(control_id=3)
+    assert result["text"] == readable
     assert result.get("ok") is True
 
 

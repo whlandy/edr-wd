@@ -1,8 +1,7 @@
 """Second independent review: downstream contracts, not UI/remote automation."""
 import json
 import os
-import runpy
-from pathlib import Path
+from test_case.test_recording.test_user_path_acceptance import form as make_form
 from types import SimpleNamespace
 
 import pytest
@@ -12,9 +11,6 @@ from target.recording.assertion_draft import build_assertion_draft, preview_asse
 from target.recording.result_store import RecordingResultStore
 from target.recording.service import RecordingService
 from target.recording.ui_controller import RecorderUIController
-
-REPO = Path(__file__).resolve().parents[2]   # 复制进正式回归后的仓库根
-HELPERS = runpy.run_path(str(REPO / "result-report/2026-10-22_23-20-15/recording-usability-review/test_independent_acceptance.py"))
 
 
 @pytest.mark.parametrize("failure", ["unreachable", "rejected", "exception"])
@@ -64,7 +60,7 @@ def test_failed_focus_prevents_starting_capture():
 
 def test_subprocess_emit_is_not_a_successful_save_ack():
     from dataclasses import replace
-    _, indicator, _, _ = HELPERS["form"]()
+    _, indicator, _, _ = make_form()
     sent = []
     # Actual _indicator_child_main callback emits JSON then returns None.
     indicator.callbacks = replace(indicator.callbacks,
@@ -79,7 +75,7 @@ def test_subprocess_emit_is_not_a_successful_save_ack():
 
 
 def test_ack_for_other_request_does_not_close_current_form():
-    _, indicator, _, _ = HELPERS["form"]()
+    _, indicator, _, _ = make_form()
     form = indicator._assertion_dialog["dialog"]
     indicator._assertion_dialog["requestId"] = "current-save"
     indicator._apply_assert_ack({"ok": True, "requestId": "other-save", "sequence": 1})

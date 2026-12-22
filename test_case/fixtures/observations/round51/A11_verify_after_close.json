@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "locked": true,
+  "error": "Window lock mismatch",
+  "active": {
+    "ok": true,
+    "pid": 17418,
+    "handle": 4292
+  },
+  "lock": {
+    "title_re": "^Probe Details R51$",
+    "process_name": "probe_r51",
+    "pid": 17418,
+    "handle": 4301,
+    "snapshot": {
+      "rectangle": {
+        "x": 640,
+        "y": 478,
+        "w": 380,
+        "h": 232
+      }
+    }
+  },
+  "activation": null
+}

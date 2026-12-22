@@ -390,10 +390,30 @@ class RealSample0046Test(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        if not os.path.exists(cls.SAMPLE):
-            raise unittest.SkipTest("0046 sample not present")
-        with open(cls.SAMPLE) as f:
-            cls.raw_doc = json.load(f)
+        if os.path.exists(cls.SAMPLE):
+            with open(cls.SAMPLE, encoding="utf-8") as f:
+                cls.raw_doc = json.load(f)
+        else:
+            # The live report is private. Reconstruct the coverage contract
+            # with synthetic actions, window transitions and a weak final click.
+            from test_case.test_recording.test_phase0_recording import _event, _recording
+            events = []
+            clicks = set(range(1, 26, 2)) | {36}
+            for seq in range(1, 40):
+                event = _event(seq)
+                event["wallTime"] = f"2026-11-06T00:00:{seq:02d}Z"
+                if seq not in clicks:
+                    event.update(type="window_transition", observedTarget=None,
+                                 causalId=events[-1]["causalId"],
+                                 input={"kind": "opened", "processName": "EDRClient.exe",
+                                        "titleRegex": f"^Panel {seq}$",
+                                        "source": "native_transition"})
+                elif seq == 36:
+                    event["observedTarget"].pop("automationId")
+                else:
+                    event["observedTarget"]["automationId"] = f"btn{seq}"
+                events.append(event)
+            cls.raw_doc = _recording(*events).to_dict()
         cls.rec = RawRecording.from_dict(cls.raw_doc)
         cls.result = compile_recording(cls.rec)
         cls.plan = extract_step_plan(cls.rec, cls.result)

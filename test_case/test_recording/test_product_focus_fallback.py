@@ -27,7 +27,6 @@ import pytest
 
 from agent.execution.executor import AtomicExecutor, BackendUnavailable
 from agent.recording.mcp_runtime import MCPObservationProvider
-from agent.recording.replay import load_golden_trace
 from target.action_dispatcher.conditions import check_product_action
 from target.product_policy import ProductRunContext
 from target.product_profiles import get_capability
@@ -36,7 +35,7 @@ from agent.trace.store import TraceStore
 pytestmark = pytest.mark.unit
 
 TITLE = "edr-gui-automation Native Recording QA [qa-dsh-fixed-1025]"
-TITLE_REGEX = r"^EDR\-WD Native Recording QA \[qa\-dsh\-fixed\-1025\]$"
+TITLE_REGEX = r"^edr-gui-automation Native Recording QA \[qa\-dsh\-fixed\-1025\]$"
 PROCESS = "powershell.exe"
 
 
@@ -194,9 +193,6 @@ def test_run_case_preserves_original_probe_code_in_blocked_steps(tmp_path):
 
 def test_resolve_entry_role_matches_single_process_role():
     from agent.recording.runtime import _resolve_entry_role
-    golden = load_golden_trace(Path(
-        "result-report/20261025-0520-replay-profile-binding"
-        "/recompile-qa-profile/independent_unique_0426/golden-trace.json"))
     assert _resolve_entry_role(
         "qa_recording_fixture", "windows_pywinauto", PROCESS) == "main"
     # EDR profile 多角色共享进程 → 不解析（回退不可用，主路径不受影响）

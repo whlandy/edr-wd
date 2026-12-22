@@ -1,0 +1,27 @@
+{
+  "ok": false,
+  "locked": true,
+  "error": "Window lock mismatch",
+  "active": {
+    "ok": true,
+    "pid": 51914
+  },
+  "lock": {
+    "title_re": "The\\ Wireshark\\ Network\\ Analyzer",
+    "process_name": "Wireshark",
+    "pid": 51914,
+    "handle": 3858,
+    "snapshot": {
+      "rectangle": {
+        "x": 642,
+        "y": 186,
+        "w": 690,
+        "h": 583
+      }
+    }
+  },
+  "activation": {
+    "ok": true,
+    "window_found": true
+  }
+}
