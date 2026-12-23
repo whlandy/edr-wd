@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "edr-gui-automation"
 FILES = {
-    "SKILL.md", "agents/openai.yaml", "scripts/edr_ga.py",
+    "SKILL.md", "examples/open_logs.py", "scripts/edr_ga.py",
     "scripts/legacy_workflow.py", "references/element-click.md",
     "references/recording.md", "references/target-config.md",
     "scripts/target/product_specs/apps.json",

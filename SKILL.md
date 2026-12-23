@@ -16,7 +16,7 @@ description: Control Windows or macOS EDR clients (HiSecEndpoint and EDRClient) 
 先用 `edr-ga --target TARGET status` 确认设备。无法确定目标时先澄清。
 配置字段见 [目标配置](references/target-config.md)。不要把凭据写进脚本。
 
-发布包可在 Skill 根目录执行 `python -m pip install ./scripts` 安装运行库。依赖已就绪时也可用 `python scripts/edr_ga.py` 代替下文的 `edr-ga`。安装后使用 `--config /path/to/targets.local.json` 显式指定配置。
+发布包可在 Skill 根目录执行 `python -m pip install ./scripts` 安装运行库。依赖已就绪时也可用 `python scripts/edr_ga.py` 代替下文的 `edr-ga`。将发布包中的配置模板 `assets/targets.example.json` 复制到 `~/.config/edr-gui-automation/targets.local.json` 并填写实际设备信息。也可用 `--config /path/to/targets.local.json` 指定其他配置。
 
 ## 1. 操作 EDR 客户端
 
@@ -48,3 +48,14 @@ python policy_flow.py --target TARGET --config /path/to/targets.local.json
 需要额外确认的动作须获得对应授权后才可传入 `--confirm-action ACTION_ID`。
 说明实机验证范围。导出文件内含流程和必要模板，运行环境需安装本分支运行库并配置目标，无需原录制目录、pytest 或大模型。
 录制租约、断言和失败诊断见[录制参考](references/recording.md)。
+
+## 运行示例
+
+[打开日志中心](examples/open_logs.py) 适用于已打开英文版 Huawei HiSec Endpoint 主窗口的 Windows 设备。先安装运行库，将 TARGET 替换为配置中的设备名。
+
+```bash
+python examples/open_logs.py --help
+python examples/open_logs.py --target TARGET
+```
+
+第二条命令会点击 Log Center 并检查窗口是否属于 EDRClient.exe。验证成功时脚本返回 0。

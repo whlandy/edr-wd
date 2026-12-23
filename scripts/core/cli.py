@@ -713,7 +713,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="edr-ga",
         description="Configure, operate, and test edr-gui-automation (edr-ga) targets.",
     )
-    parser.add_argument("--config", help="Target config path (defaults to EDR_WD_CONFIG or config/targets.local.json)")
+    parser.add_argument("--config", help="Target config path (defaults to EDR_WD_CONFIG or the private targets.local.json file)")
     parser.add_argument("--target", help="Target name (defaults to default_target)")
     sub = parser.add_subparsers(dest="command", required=True)
 

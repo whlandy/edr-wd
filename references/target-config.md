@@ -9,13 +9,15 @@ In the published Skill, the example and JSON schema live under `assets/`. In the
 
 `TargetConfig` loads runtime config in this order:
 
-1. `EDR_WD_CONFIG`
-2. `config/targets.local.json`
+1. Explicit `--config` path
+2. `EDR_WD_CONFIG`
+3. Existing `config/targets.local.json` for older installations and source checkouts
+4. `~/.config/edr-gui-automation/targets.local.json` for the published Skill and installed CLI
 
-`config/targets.example.json` is for `--init` and documentation only. It must
+`assets/targets.example.json` is for `--init` and documentation only. It must
 not be used as a real target source.
 
-`config/targets.schema.json` is the editor schema. The example and generated
+`assets/targets.schema.json` is the editor schema. The example and generated
 config include `$schema`, so compatible editors provide completion and validate
 required fields and enums while the file is edited.
 
@@ -128,7 +130,7 @@ Prefer inline password auth:
 All SSH command execution and file transfer goes through Paramiko. `password_env`
 and key auth remain compatibility paths, but are not the default workflow. Do
 not print real credentials in assistant responses, logs intended for sharing, or
-docs committed to the repository. Keep real values in `config/targets.local.json`
+docs committed to the repository. Keep real values in `~/.config/edr-gui-automation/targets.local.json`
 or the file pointed to by `EDR_WD_CONFIG`, and make sure those files stay local.
 
 Config mutations use an atomic replace, create a user-only `.bak`, and enforce

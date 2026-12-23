@@ -1,7 +1,7 @@
 """
 target_config.py — edr-gui-automation target registry and configuration loader.
 
-Runtime config is loaded from EDR_WD_CONFIG or config/targets.local.json.
+Runtime config is loaded from an explicit path, EDR_WD_CONFIG or the default config file.
 targets.example.json is only used by --init / documentation and is NEVER used
 for real operations.
 
@@ -155,7 +155,7 @@ def _find_config() -> Path | None:
     Find the first existing config file for runtime use, in priority order:
 
       1. EDR_WD_CONFIG env var (explicit path, if set and exists)
-      2. config/targets.local.json (must exist for real operations)
+      2. The default private file for this installation
 
     Do NOT fall back to targets.example.json — it contains placeholder values
     and must not be used as a real target.
@@ -172,12 +172,11 @@ def _find_config() -> Path | None:
         if not p.exists():
             raise ConfigNotFound(
                 f"EDR_WD_CONFIG is set to '{env_path}' but the file does not exist. "
-                f"Please create the file or unset EDR_WD_CONFIG to use config/targets.local.json."
+                f"Please create the file or unset EDR_WD_CONFIG to use {_default_config_path()}."
             )
         return p
     # 2. targets.local.json (required for real operations)
-    base = _config_root()
-    local = base / "config" / "targets.local.json"
+    local = _default_config_path()
     if local.exists():
         return local
     return None
@@ -199,7 +198,10 @@ def _find_example() -> Path | None:
 
 def _default_config_path() -> Path:
     base = _config_root()
-    return base / "config" / "targets.local.json"
+    legacy = base / "config" / "targets.local.json"
+    if legacy.is_file() or (base / "config" / "targets.example.json").is_file():
+        return legacy
+    return Path.home() / ".config" / "edr-gui-automation" / "targets.local.json"
 
 
 def _secure_mode(path: Path) -> None:
@@ -450,7 +452,7 @@ def _print_guide() -> None:
     print("1. Generate a skeleton config:")
     print("   edr-ga config --init")
     print("")
-    print("2. Edit config/targets.local.json with real values:")
+    print(f"2. Edit {_default_config_path()} with real values:")
     print("   - default_target")
     print("   - identity.hostname / identity.os_version (major only, e.g. win11)")
     print("   - ssh.host / ssh.user / ssh.auth")
@@ -970,7 +972,7 @@ def run_config_command(args: argparse.Namespace) -> int:
             example = _find_example()
             if example:
                 print("  (no targets.local.json found — showing targets.example.json for reference)")
-                print(f"  Copy '{example}' to 'config/targets.local.json' and edit it.")
+                print(f"  Copy '{example}' to '{_default_config_path()}' and edit it.")
                 print("  Then run: python -m core.target_config --list")
         return 0
 

@@ -22,7 +22,7 @@ python check.py --target TARGET --config /path/to/targets.local.json
 
 运行 `python scripts/build_skill.py /tmp/edr-gui-automation.zip` 生成发布包。
 解压后在 Skill 根目录执行 `python -m pip install ./scripts`。
-`scripts/core/` 是控制端代码，`scripts/target/` 是端侧代码，`agents/openai.yaml` 仅保存界面元数据。
+`scripts/core/` 是控制端代码，`scripts/target/` 是端侧代码，`SKILL.md` 包含元数据和操作指令，`examples/open_logs.py` 提供完整的回放示例。
 私有配置请通过 `--config` 指定。开发文档集中在 `docs/`。
 
 ## Framework internals for maintainers
