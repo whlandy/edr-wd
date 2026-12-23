@@ -1941,20 +1941,29 @@ def restore_edr() -> str:
         if connected_app is None:
             return json.dumps({"ok": False, "error": "Not connected"})
 
-        wins = connected_app.windows()
-        if not wins:
-            return json.dumps({"ok": False, "error": "No windows found"})
+        # Prefer the connected main window; connected_app.windows()[0] can be
+        # a sibling window such as EDRClient's Log Center.
+        win = getattr(_backend, "main_window", None)
+        if win is None:
+            wins = connected_app.windows()
+            if not wins:
+                return json.dumps({"ok": False, "error": "No windows found"})
+            win = wins[0]
 
-        win = wins[0]
         rect_attr = getattr(win, "rectangle", None)
         rect = rect_attr() if callable(rect_attr) else rect_attr
-        # Force-refresh window state
+        # Restore the window using the same restore() call as
+        # WindowsPywinautoBackend._activate_locked_window. The Windows UIA
+        # wrapper has no wait_for_minimized method, so calling it first raised
+        # AttributeError and skipped restore() entirely.
         try:
-            win.wait_for_minimized(timeout=0.5)
             win.restore()
+        except Exception:
+            pass
+        try:
             win.wait_for_not_minimized(timeout=5)
         except Exception:
-            pass  # Not minimized, continue
+            pass
 
         if rect is None:
             return json.dumps({"ok": False, "error": "Window rectangle unavailable"})

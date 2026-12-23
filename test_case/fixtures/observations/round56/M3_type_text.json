@@ -1,4 +1,0 @@
-{
-  "ok": false,
-  "error": "type_text is not supported by the macos_accessibility backend in v1. Use osascript 'keystroke' from the agent, or extend this backend to drive System Events keyboard input."
-}

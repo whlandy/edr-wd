@@ -1,5 +1,0 @@
-{
-  "ok": false,
-  "code": "window_control_scope_unavailable",
-  "error": "AX tree cannot be bound to exactly one connected CG window"
-}

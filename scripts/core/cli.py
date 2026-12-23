@@ -1912,6 +1912,9 @@ def _dispatch_command(parser, args):
         )
         if not connected.get("ok"):
             return _print_result(connected)
+        # A minimized window is still reported visible; restore it before
+        # the screenshot (restore_edr is the documented pre-screenshot call).
+        agent.call_tool("restore_edr", {})
         screenshot = agent.call_tool("screenshot", {}, timeout=60.0)
         artifact = _save_screenshot_result(screenshot, target) if screenshot.get("ok") else None
         return _print_result({

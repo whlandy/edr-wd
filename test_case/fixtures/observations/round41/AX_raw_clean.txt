@@ -1,5 +1,0 @@
-1	0	EDR-GA-PROBE-R41A	AXWindow	AXStandardWindow	EDR-GA-PROBE-R41A				unknown	300	158	520	392	unknown	unknown	w1
-2	1	EDR-GA-PROBE-R41A	AXStaticText		async:630		async:630	probe-async-label	unknown	317	509	486	26	unknown	unknown	w1.1
-3	1	EDR-GA-PROBE-R41A	AXStaticText		state:changed		state:changed	probe-state-label	unknown	317	473	486	26	unknown	unknown	w1.2
-4	1	EDR-GA-PROBE-R41A	AXButton		Toggle			probe-toggle	unknown	315	417	142	34	unknown	unknown	w1.3
-5	1	EDR-GA-PROBE-R41A	AXButton		Late Disable			probe-late-disable	unknown	315	369	162	34	unknown	unknown	w1.4

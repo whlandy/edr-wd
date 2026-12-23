@@ -132,15 +132,26 @@ _runtime_config = ContextVar("edr_runtime_config", default=None)
 
 @contextmanager
 def runtime_config(path):
-    """Scope an explicit CLI config to nested lifecycle and MCP clients."""
+    """Scope an explicit CLI config to nested lifecycle and MCP clients.
+
+    Also export the same path through EDR_WD_CONFIG so child processes
+    (for example the Paramiko tunnel server) resolve the same target config.
+    """
     if not path:
         yield
         return
-    token = _runtime_config.set(Path(path).expanduser().resolve())
+    resolved = Path(path).expanduser().resolve()
+    token = _runtime_config.set(resolved)
+    previous = os.environ.get("EDR_WD_CONFIG")
+    os.environ["EDR_WD_CONFIG"] = str(resolved)
     try:
         yield
     finally:
         _runtime_config.reset(token)
+        if previous is None:
+            os.environ.pop("EDR_WD_CONFIG", None)
+        else:
+            os.environ["EDR_WD_CONFIG"] = previous
 
 
 def _config_root() -> Path:

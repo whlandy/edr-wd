@@ -297,6 +297,15 @@ class WindowsPywinautoBackend:
         strict: bool = True,
         activate: bool = True,
     ) -> dict:
+        # A minimized window reports its app name instead of its title through
+        # UIA (e.g. "EDRClient" rather than "Huawei HiSec Endpoint"), which
+        # fails the criteria check. Restore it first via the existing
+        # activate helper, then read the live state.
+        try:
+            if self._gui.is_minimized():
+                self._activate_locked_window()
+        except Exception:
+            pass
         state = self._connected_window_state()
         if not state.get("ok"):
             state = self._active_window_state()

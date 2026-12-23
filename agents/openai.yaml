@@ -1,7 +1,0 @@
-interface:
-  display_name: "EDR GUI Automation"
-  short_description: "Control EDR clients and export Python workflows"
-  default_prompt: "Use $edr-gui-automation to check endpoint protection status or turn a recorded EDR workflow into a Python script."
-
-policy:
-  allow_implicit_invocation: true

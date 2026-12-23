@@ -1,0 +1,42 @@
+[project]
+name = "edr-gui-automation"
+version = "0.1.0"
+description = "Cross-platform EDR GUI automation, test execution, traces, and reports"
+requires-python = ">=3.9"
+dependencies = [
+    "fastmcp>=3.1.0",
+    # 1.43 fixes Python 3.10 SelectableGroups deprecation in entry-point lookup.
+    "opentelemetry-api>=1.43.0; python_version >= '3.10'",
+    "pywinauto>=0.6.8",
+    "psutil>=5.9.0",
+    "Pillow>=10.0.0",
+    "paramiko>=3.4.0",
+    "PyAutoGUI>=0.9.54",
+    "PyYAML>=6.0",
+    "pyobjc-framework-Quartz>=10.0; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=10.0; sys_platform == 'darwin'",
+    # Supplies AXIsProcessTrusted for the recording permission preflight;
+    # pyobjc-framework-Quartz 12.x no longer re-exports it.
+    "pyobjc-framework-ApplicationServices>=10.0; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-asyncio>=0.21", "jsonschema>=4.0", "httpx>=0.27"]
+
+[project.scripts]
+edr-ga = "core.cli:main"
+edr-gui-automation = "core.cli:main"
+edr-ga-config = "core.target_config:main"
+edr-ga-target = "target.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core", "target", "test_case"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"legacy_workflow.py" = "agent/recording/python_script.py"
+"../assets/targets.example.json" = "core/assets/targets.example.json"
+"../assets/targets.schema.json" = "core/assets/targets.schema.json"

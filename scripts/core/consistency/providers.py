@@ -123,7 +123,7 @@ class BrowserUseCloudReader:
                                    api.observed_at, *api.supporting_times))
 
 
-class EDRWDClientReader:
+class EDRGAClientReader:
     """Read one validated locked-window bundle, then extract client/log fields."""
 
     def __init__(self, observation_provider: Any,
@@ -148,6 +148,6 @@ class EDRWDClientReader:
         extracted = self._extract(bundle)
         if extracted is None:
             raise SnapshotPending("client", "client_event_not_visible",
-                                  (f"edrwd:{observation_id}", str(digest)))
-        return _snapshot("client", extracted, (f"edrwd:{observation_id}",
+                                  (f"edr-ga:{observation_id}", str(digest)))
+        return _snapshot("client", extracted, (f"edr-ga:{observation_id}",
                                               str(bundle["screenshot_sha256"])))
