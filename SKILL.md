@@ -18,6 +18,9 @@ description: Control Windows or macOS EDR clients (HiSecEndpoint and EDRClient) 
 
 发布包可在 Skill 根目录执行 `python -m pip install ./scripts` 安装运行库。依赖已就绪时也可用 `python scripts/edr_ga.py` 代替下文的 `edr-ga`。将发布包中的配置模板 `assets/targets.example.json` 复制到 `~/.config/edr-gui-automation/targets.local.json` 并填写实际设备信息。也可用 `--config /path/to/targets.local.json` 指定其他配置。
 
+Windows 使用 `py -3.11 -m pip install ./scripts`。已备齐依赖的离线机器可以安装随版本提供的 wheel。用 `edr-ga --help` 和 `edr-ga record export-python --help` 验证入口。
+部署、连接与维护步骤见[操作指南](references/agent-workflow.md)。使用底层 `edr-ga test` 时请先安装测试依赖 `python -m pip install "./scripts[test]"`，并配置可用目标。按产品选择的实机检查会操作目标桌面。
+
 ## 1. 操作 EDR 客户端
 
 1. 用 `edr-ga --target TARGET call list_windows` 定位窗口。根据[控件操作指南](references/element-click.md)区分入口进程和 EDRClient，连接并锁定预期窗口。

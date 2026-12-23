@@ -1830,13 +1830,19 @@ def _dispatch_command(parser, args):
     if args.command == "repair":
         return _print_result(target_manager.repair_target(target, repair=True))
     if args.command == "test":
-        runner = Path(__file__).resolve().parents[2] / "test_case" / "run_tests.py"
+        runtime = Path(__file__).resolve().parents[1]
+        runner = runtime / "test_case" / "run_tests.py"
+        if not runner.is_file():
+            runner = runtime.parent / "test_case" / "run_tests.py"
         cmd = [sys.executable, str(runner), "--target", target]
         if args.profile:
             cmd.extend(["--profile", args.profile])
         if args.verbose:
             cmd.append("-v")
-        return subprocess.run(cmd, check=False).returncode
+        env = os.environ.copy()
+        if args.config:
+            env["EDR_WD_CONFIG"] = str(Path(args.config).resolve())
+        return subprocess.run(cmd, check=False, env=env).returncode
     if args.command == "tools":
         agent = _target_agent(target, args.config)
         ready = agent.ensure_ready()
